@@ -13,6 +13,11 @@
       "name": "common",
       "description": "Hooks and skills for commits, PRs, linting, and notifications",
       "version": "1.0.0"
+    },
+    {
+      "name": "frontend",
+      "description": "Frontend development tools: FSD architecture, build checks, and test runners",
+      "version": "1.0.0"
     }
   ]
 }

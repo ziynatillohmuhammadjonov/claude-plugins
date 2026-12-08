@@ -6,30 +6,43 @@ A collection of [Claude Code](https://docs.anthropic.com/en/docs/claude-code) pl
 
 ```
 plugins/
-  common/
-    hooks/hooks.json         # Hook definitions (PreToolUse, Notification)
-    bin/lint-before-pr.sh    # Auto-lint before opening a PR
-    bin/notify-question.sh   # Desktop notification when Claude asks a question
+  common/                        # Umumiy — har qanday loyihada ishlaydi
+    hooks/hooks.json
+    bin/lint-before-pr.sh
+    bin/notify-question.sh
     skills/
-      commit/SKILL.md        # /commit — Conventional Commits skill
-      pr/SKILL.md            # /pr — Structured PR creation skill
+      commit/SKILL.md            # /commit — Conventional Commits
+      pr/SKILL.md                # /pr — Structured PR creation
+
+  frontend/                      # Frontend loyihalar uchun
+    skills/
+      fsd/SKILL.md               # /fsd — Feature-Sliced Design generator
+      build/SKILL.md             # /build — Build runner
+      test/SKILL.md              # /test — Test runner
 ```
 
-## Features
+## Plugins
 
-### Skills
+### common
+
+Har qanday loyihada ishlaydigan umumiy toollar.
+
+| Skill/Hook | Type | Description |
+|------------|------|-------------|
+| `/commit <description>` | Skill | Git commit following [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). Auto-detects type, scope, authorship. |
+| `/pr <description>` | Skill | GitHub PR with structured title and body (Summary, Changes, Test plan). |
+| Lint before PR | Hook | Runs the project's linter before `gh pr create`. Blocks PR if lint fails. |
+| Notification | Hook | Desktop notification (Linux/macOS/WSL) when Claude asks a question. |
+
+### frontend
+
+Frontend loyihalar uchun (React, Next.js, Vue, Vite).
 
 | Skill | Command | Description |
 |-------|---------|-------------|
-| **Commit** | `/commit <description>` | Creates a git commit following [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). Auto-detects type, scope, and handles AI/human authorship attribution. |
-| **PR** | `/pr <description>` | Opens a GitHub PR with a Conventional Commits-style title and structured body (Summary, Changes, Test plan). Handles branch pushing and attribution. |
-
-### Hooks
-
-| Hook | Event | Description |
-|------|-------|-------------|
-| **Lint before PR** | `PreToolUse` (Bash) | Automatically runs the project's linter (`npm`, `pnpm`, `yarn`, `bun`, `eslint`, or `biome`) before `gh pr create`. Blocks the PR if lint fails. |
-| **Notification** | `Notification` | Sends a desktop notification (Linux/macOS/WSL) when Claude is waiting for your input. |
+| **FSD** | `/fsd <layer> <name>` | Feature-Sliced Design slice generator. Layers: `page`, `widget`, `feature`, `entity`, `shared`. |
+| **Build** | `/build` | Detects package manager and framework, runs build, reports errors. |
+| **Test** | `/test [pattern]` | Runs tests (Vitest, Jest, Playwright), reports failures. |
 
 ## Installation
 
