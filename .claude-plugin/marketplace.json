@@ -1,18 +1,18 @@
 {
-  "name":"claude-code-plugins",
-  "owner":{
-    "name":"Ziynatilloh Muhamamdjonov",
-    "email":"ziynatillomuhammadjonov@gmail.com",
+  "name": "claude-code-plugins",
+  "owner": {
+    "name": "Ziynatilloh Muhammadjonov",
+    "email": "ziynatillomuhammadjonov@gmail.com"
   },
-  "metadata":{
-    "description":"All stack plugin who i learned",
-    "pluginRoot":"./plugins"
+  "metadata": {
+    "description": "A collection of Claude Code plugins for everyday development workflows",
+    "pluginRoot": "./plugins"
   },
-  "plugins":[
+  "plugins": [
     {
-    "name":"common",
-    "description":"This repo has many claude code tools for use projetcts",
-    "version":"1.0.0",
+      "name": "common",
+      "description": "Hooks and skills for commits, PRs, linting, and notifications",
+      "version": "1.0.0"
     }
   ]
 }

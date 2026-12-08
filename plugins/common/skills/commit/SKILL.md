@@ -82,7 +82,7 @@ This is important — look at the conversation history to figure out who made th
 
 - **AI-authored**: Claude wrote the code in this session (you edited files, generated code, applied fixes). Add the co-author trailer:
   ```
-  Co-Authored-By: Claude <co-authored-by-claude@anthropic.com>
+  Co-Authored-By: Claude <noreply@anthropic.com>
   ```
 
 - **Human-authored**: The user wrote the code themselves (they asked you to commit their work, or the changes were already there when the conversation started). Do NOT add any Co-Authored-By line — the commit belongs to the user alone via their git config.

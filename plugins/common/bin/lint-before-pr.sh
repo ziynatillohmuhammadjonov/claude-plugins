@@ -5,12 +5,6 @@
 set -euo pipefail
 
 INPUT=$(cat)
-COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command // ""')
-
-# Only run when the command is creating a PR
-if ! echo "$COMMAND" | grep -qE 'gh\s+pr\s+create'; then
-  exit 0
-fi
 
 LINT_CMD=""
 LINT_LABEL=""
