@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash bin/lint-before-pr.sh",
+            "timeout": 120,
+            "statusMessage": "Running linter before PR..."
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash bin/notify-question.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
