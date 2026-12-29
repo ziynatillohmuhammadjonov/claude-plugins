@@ -26,14 +26,14 @@ Bir ikkita gap, nima va nimaga bu foydalanuvchiga kerak.
 Feature ichiga nimalar kirishi - aniq ro'yxati
 
 ## Skoup ichida emas
-Bu itteratsiyada nimalar qilmaslik kerak
+Bu iteratsiyada nimalar qilmaslik kerak
 
 ## Texnik cheklovlar
 Hisobga olinishi kerak bo'lgan aniq cheklovlar
 
-## Tayyor bo'lish me'zonlari
-- [ ] Me'zon 1
-- [ ] Me'zon 2
+## Tayyor bo'lish mezonlari
+- [ ] Mezon 1
+- [ ] Mezon 2
 
 ## Qoidalar 
 - Aniq, ortiqcha so‘zlarsiz yozish.

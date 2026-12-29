@@ -15,6 +15,7 @@ plugins/
       pr/SKILL.md                # /pr — Structured PR creation
       prd/SKILL.md               # /prd — Feature talablari (PRD)
       feature/SKILL.md           # /feature — Feature texnik rejasi
+      plan-phase/SKILL.md        # /plan-phase — PRD'ni fazalarga bo'lish
       fixes/SKILL.md             # /fixes — Xatolarni topib hujjatlashtirish
 
   frontend/                      # Frontend loyihalar uchun
@@ -36,6 +37,7 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 | `/pr <description>` | Skill | GitHub PR with structured title and body (Summary, Changes, Test plan). |
 | `/prd <feature>` | Skill | Feature talablarini `docs/prd-<nom>.md` ga yozadi. |
 | `/feature <feature>` | Skill | Feature texnik rejasini `docs/feature-<nom>.md` ga yozadi. |
+| `/plan-phase <PRD fayli>` | Skill | PRD'ni bajarish fazalariga bo'lib, `docs/plan-phase-<nom>.md` ga yozadi. |
 | `/fixes [qamrov]` | Skill | Xatolarni topib, har birini alohida `docs/fix-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. |
 | Lint before PR | Hook | Runs the project's linter before `gh pr create`. Blocks PR if lint fails. |
 | Notification | Hook | Desktop notification (Linux/macOS/WSL) when Claude asks a question. |
