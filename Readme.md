@@ -13,6 +13,9 @@ plugins/
     skills/
       commit/SKILL.md            # /commit — Conventional Commits
       pr/SKILL.md                # /pr — Structured PR creation
+      prd/SKILL.md               # /prd — Feature talablari (PRD)
+      feature/SKILL.md           # /feature — Feature texnik rejasi
+      fixes/SKILL.md             # /fixes — Xatolarni topib hujjatlashtirish
 
   frontend/                      # Frontend loyihalar uchun
     skills/
@@ -31,6 +34,9 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 |------------|------|-------------|
 | `/commit <description>` | Skill | Git commit following [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). Auto-detects type, scope, authorship. |
 | `/pr <description>` | Skill | GitHub PR with structured title and body (Summary, Changes, Test plan). |
+| `/prd <feature>` | Skill | Feature talablarini `docs/prd-<nom>.md` ga yozadi. |
+| `/feature <feature>` | Skill | Feature texnik rejasini `docs/feature-<nom>.md` ga yozadi. |
+| `/fixes [qamrov]` | Skill | Xatolarni topib, har birini alohida `docs/fix-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. |
 | Lint before PR | Hook | Runs the project's linter before `gh pr create`. Blocks PR if lint fails. |
 | Notification | Hook | Desktop notification (Linux/macOS/WSL) when Claude asks a question. |
 
