@@ -2,11 +2,12 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash(gh pr create)",
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "bash bin/lint-before-pr.sh",
+            "if": "Bash(gh pr create *)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/bin/lint-before-pr.sh\"",
             "timeout": 120,
             "statusMessage": "Running linter before PR..."
           }
@@ -19,7 +20,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash bin/notify-question.sh",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/bin/notify-question.sh\"",
             "timeout": 10
           }
         ]

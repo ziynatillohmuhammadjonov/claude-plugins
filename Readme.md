@@ -67,7 +67,7 @@ Or add it directly to your project's `.claude/settings.json`:
 ## Requirements
 
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI
-- `jq` (used by hook scripts to parse JSON input)
+- `jq` or `node` (used by hook scripts to parse JSON)
 - `gh` CLI (for the PR skill)
 - `notify-send` (Linux), `osascript` (macOS), or `powershell.exe` (WSL) for desktop notifications
 
