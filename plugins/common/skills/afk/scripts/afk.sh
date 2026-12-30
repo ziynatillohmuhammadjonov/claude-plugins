@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AFK (Ralph) loop: runs every phase of a plan, one fresh Claude session at a time.
+# AFK (Ralph) loop: runs every phase of a plan, one fresh Claude session per task.
 # Phase PRs are merged by this script into afk/<name>, never into the main branch.
 # A phase that fails is set aside; phases that do not depend on it still run.
 # Safe to run again after a stop: progress is read from the plan and GitHub.
@@ -16,7 +16,7 @@ usage() {
 Foydalanish: afk.sh <reja fayli> [parametrlar]
 
   --timeout <vaqt>   bitta Claude sessiyasi uchun chegara: 2m, 90m, 3h (standart: 2h)
-  --fixes <son>      bir fazada xatoni tuzatish urinishlari (standart: 2)
+  --fixes <son>      bitta topshiriqda xatoni tuzatish urinishlari (standart: 2)
   --check <buyruq>   tekshiruv buyrug'i, bir necha marta berish mumkin.
                      Berilmasa, package.json dagi lint, typecheck, test, build olinadi
   --setup <buyruq>   tekshiruvlardan oldin bajariladi (standart: paketlarni o'rnatish).
@@ -229,18 +229,35 @@ fail() { FAILURE=$1; return 1; }
 
 open_tasks() { plan_phases "$1" 2> /dev/null | awk -F'\t' -v n="$2" '$1 == n { print $2 }'; }
 
-# Finished work: clean tree, everything pushed, tasks ticked, PR open
-gate_pr() {
-  local n=$1 branch=$2 try
+tasks_left() { if remote_has "$2"; then open_tasks "origin/$2" "$1"; else open_tasks "origin/$BASE" "$1"; fi; }
+
+# Nothing left behind: clean tree, every commit pushed
+gate_pushed() {
+  local branch=$1
   git fetch -q origin || return 2
   [ -z "$(git status --porcelain)" ] || { fail "Commit qilinmagan o'zgarishlar qolgan: $(git status --porcelain | head -20)"; return 1; }
   remote_has "$branch" || { fail "$branch branch'i push qilinmagan"; return 1; }
   SHA=$(git rev-parse "origin/$branch")
-  # A phase that is retried later may have been started from an older base
-  git merge-base --is-ancestor "origin/$BASE" "$SHA" || { fail "$BASE oldinga ketgan. origin/$BASE ni $branch ga merge qil, conflict bo'lsa hal qil va push qil"; return 1; }
   if git show-ref --verify --quiet "refs/heads/$branch" && [ "$(git rev-parse "refs/heads/$branch")" != "$SHA" ]; then
     fail "Lokal $branch va origin/$branch farq qiladi, hamma commit push qilinmagan"; return 1
   fi
+}
+
+# One more task is ticked than before the session
+gate_task() {
+  local n=$1 branch=$2 before=$3 now
+  gate_pushed "$branch" || return
+  now=$(open_tasks "$SHA" "$n")
+  [[ $now =~ ^[0-9]+$ ]] || { fail "$PLAN formati buzilgan, $n-fazani o'qib bo'lmadi"; return 1; }
+  [ "$now" -lt "$before" ] || fail "$PLAN da $n-fazaning navbatdagi topshirig'i [x] qilinmagan"
+}
+
+# The whole phase is finished and its PR is open
+gate_pr() {
+  local n=$1 branch=$2 try
+  gate_pushed "$branch" || return
+  # A phase that is retried later may have been started from an older base
+  git merge-base --is-ancestor "origin/$BASE" "$SHA" || { fail "$BASE oldinga ketgan. origin/$BASE ni $branch ga merge qil, conflict bo'lsa hal qil va push qil"; return 1; }
   [ "$(open_tasks "$SHA" "$n")" = 0 ] || { fail "$PLAN da $n-fazaning hamma topshirig'i [x] qilinmagan"; return 1; }
   # GitHub can take a moment to notice a push
   for try in 1 2 3 4 5; do
@@ -328,8 +345,8 @@ restore() {
 
 # Returns 1 when this phase cannot be finished. Problems that would hit every phase stop the loop.
 run_phase() {
-  local n=$1 title=$2 branch="feat/$NAME-faza-$1" attempt=1 code prompt
-  local max=$((FIXES + 1)) need_session=1 session_state
+  local n=$1 title=$2 branch="feat/$NAME-faza-$1" attempt=1 code prompt label session_state
+  local max=$((FIXES + 1)) left total what
   say "--- $title ---"
   if [ "$(git branch --show-current)" != "$branch" ]; then
     [ -z "$(git status --porcelain)" ] || die "$TREE da boshqa ishning commit qilinmagan o'zgarishlari bor"
@@ -337,32 +354,55 @@ run_phase() {
   fi
   restore "$n" "$branch"
   rm -f .claude/afk/failure.md
-  # After a restart the PR may already be complete
-  if gate_pr "$n" "$branch"; then need_session=0; say "PR #$PR tayyor, tekshiruvdan davom etaman"; fi
+  total=$(plan_phases "origin/$BASE" | awk -F'\t' -v n="$n" '$1 == n { print $2 + $3 }')
 
+  # One fresh session per task, then one that checks the phase and opens the PR
   while :; do
+    # While something is being fixed, stay on the same task
+    if [ "$attempt" -eq 1 ]; then
+      left=$(tasks_left "$n" "$branch")
+      [[ $left =~ ^[0-9]+$ ]] || die "$title: rejani $branch da o'qib bo'lmadi"
+    fi
+    if [ "$left" -gt 0 ]; then
+      what="topshiriq $((total - left + 1))/$total" label="faza-$n-topshiriq-$((total - left + 1))"
+    else
+      what="PR" label="faza-$n-pr"
+    fi
+
     session_state=ok
-    if [ "$need_session" -eq 1 ]; then
+    # After a restart the PR may already be complete
+    if [ "$left" -eq 0 ] && [ "$attempt" -eq 1 ] && gate_pr "$n" "$branch"; then
+      say "PR #$PR tayyor, tekshiraman"
+    else
       prompt="/common:implement $PLAN $n --afk $BASE"
       [ "$attempt" -eq 1 ] || prompt+=" --fix .claude/afk/failure.md"
-      session "faza-$n-urinish-$attempt" "$DONE_SCHEMA" "$prompt" --permission-mode auto
+      session "$label-urinish-$attempt" "$DONE_SCHEMA" "$prompt" --permission-mode auto
       session_state=$S_STATE
-      if [ "$S_STATE" = ok ] && [ "$S_STATUS" = blocked ]; then PHASE_ERROR="Claude davom eta olmadi: $S_REASON"; return 1; fi
+      if [ "$S_STATE" = ok ] && [ "$S_STATUS" = blocked ]; then PHASE_ERROR="$what: Claude davom eta olmadi: $S_REASON"; return 1; fi
       [ "$S_STATE" != error ] || { say "Sessiya xatosi: $S_REASON"; pause "${AFK_ERROR_PAUSE:-60}"; }
       [ "$S_STATE" != timeout ] || say "Sessiya $TIMEOUT ichida tugamadi"
     fi
-    need_session=1
 
     FAILURE=""
-    gate_pr "$n" "$branch" && gate_checks && gate_ci && gate_review "$n" "$title"
+    if [ "$left" -gt 0 ]; then
+      gate_task "$n" "$branch" "$left" && gate_checks
+    else
+      gate_pr "$n" "$branch" && gate_checks && gate_ci && gate_review "$n" "$title"
+    fi
     code=$?
-    [ "$code" -ne 0 ] || break
+    if [ "$code" -eq 0 ]; then
+      [ "$left" -gt 0 ] || break
+      say "✓ $title: $what"
+      rm -f .claude/afk/failure.md
+      attempt=1
+      continue
+    fi
     [ "$code" -eq 1 ] || die "$title: tekshiruvni bajarib bo'lmadi (git, GitHub yoki Claude xatosi)"
     [ "$session_state" != timeout ] || FAILURE="Oldingi sessiya vaqt chegarasida to'xtatildi. $FAILURE"
-    say "O'tmadi ($attempt/$max): $(head -n 1 <<< "$FAILURE")"
+    say "O'tmadi ($what, $attempt/$max): $(head -n 1 <<< "$FAILURE")"
     if [ "$attempt" -ge "$max" ]; then
       [ "$session_state" != error ] || die "$title: Claude sessiyasi xato bilan tugayapti, keyingi fazalarda ham shunday bo'ladi"
-      PHASE_ERROR="$max urinishdan keyin ham o'tmadi: $(head -n 1 <<< "$FAILURE")"
+      PHASE_ERROR="$what: $max urinishdan keyin ham o'tmadi: $(head -n 1 <<< "$FAILURE")"
       return 1
     fi
     printf '%s\n' "$FAILURE" > .claude/afk/failure.md

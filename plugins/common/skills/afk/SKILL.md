@@ -24,6 +24,7 @@ Loop'ni foydalanuvchi o'z terminalida ishga tushiradi. Skriptni `--dry-run` siz 
 
 ## Foydalanuvchiga eslat
 
+- Har issue yangi Claude sessiyasida bajariladi, `--timeout` bitta issue uchun. Har issue'dan keyin tekshiruvlar ishlaydi, faza oxirida review ham.
 - Faza PR'lari `afk/<nom>` ga merge bo'ladi. `main` ga yakuniy PR ochiladi, uni foydalanuvchi o'zi merge qiladi.
 - Faza yiqilsa, unga bog'liq bo'lmagan fazalar davom etadi. `**Bog'liqlik:**` maydoni yo'q eski rejada har faza oldingilariga bog'liq deb olinadi.
 - Hamma faza tugamaguncha yakuniy PR ochilmaydi. Buyruq qayta berilsa, faqat qolganlari bajariladi.

@@ -114,16 +114,16 @@ Kompyuterni qoldirib ketmoqchi bo'lsangiz, 3.5-qadamdan keyin `/implement` o'rni
 
 Skill hammasi tayyorligini tekshirib, terminalda ishga tushiriladigan buyruqni beradi. Loop'ni o'zi boshlamaydi. Loop har faza uchun:
 
-1. Yangi Claude sessiyasida `/implement` ni bajaradi.
-2. Testlarni, CI'ni va alohida sessiyadagi review'ni tekshiradi. O'tmasa, 2 martagacha tuzattiradi, keyin bu fazani chetga qo'yadi va unga bog'liq bo'lmagan fazalarga o'tadi.
+1. Har issue'ni yangi Claude sessiyasida bajaradi (avval test, keyin kod) va testlarni o'zi tekshiradi.
+2. Issue'lar tugagach PR ochadi, CI'ni va alohida sessiyadagi review'ni tekshiradi. Biror qadam o'tmasa, 2 martagacha tuzattiradi, keyin bu fazani chetga qo'yadi va unga bog'liq bo'lmagan fazalarga o'tadi.
 3. PR'ni `afk/user-login` branch'iga merge qiladi va keyingi fazaga o'tadi.
 
 Hamma faza tugagach, `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, merge qilasiz, issue'lar shunda yopiladi.
 
 | Parametr | Vazifasi |
 |---|---|
-| `--timeout 90m` | Bitta sessiya chegarasi (`2m`, `90m`, `3h`). Standart: `2h` |
-| `--fixes 2` | Tuzatish urinishlari soni |
+| `--timeout 90m` | Bitta sessiya (bitta issue) chegarasi (`2m`, `90m`, `3h`). Standart: `2h` |
+| `--fixes 2` | Bitta issue'dagi tuzatish urinishlari soni |
 | `--check '<buyruq>'` | Tekshiruv buyrug'i. Berilmasa, `package.json` dan olinadi |
 | `--setup '<buyruq>'` | Tekshiruvdan oldingi tayyorgarlik, masalan `.env` ni nusxalash |
 | `--model <model>` | Claude modeli |
