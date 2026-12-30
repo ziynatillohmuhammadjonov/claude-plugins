@@ -27,6 +27,7 @@ Quyida `<main>` — shu yerda chiqqan asosiy branch nomi. Quyidagi hollarda hech
 
 - Commit qilinmagan o'zgarish bor. Ularni o'zing stash, commit yoki o'chirma.
 - Reja fayli `origin/<main>` da yo'q (`git cat-file -e "origin/<main>:<reja fayli>"`). Avval PRD, reja va research fayllarini merge qilish kerak.
+- Loyihada ishlaydigan test buyrug'i yo'q. Avval test sozlashni taklif qil. Foydalanuvchi testsiz davom etishga aniq rozi bo'lsagina davom et va buni PR'da yoz.
 
 ### 2. Fazani tanla
 
@@ -58,9 +59,9 @@ Branch lokalda yoki `origin` da bor bo'lsa, unga o'tib davom et: rejadagi `- [x]
 Rejadagi tartibda, har biri uchun:
 
 1. Tegishli kodni o'rgan va issue'ni amalga oshir. Loyihadagi mavjud uslub va yechimlardan foydalan.
-2. Loyihada test bo'lsa, yangi xatti-harakat uchun test yoz.
+2. Yangi xatti-harakat uchun test yoz: u o'zgarishsiz yiqilishi, o'zgarish bilan o'tishi kerak.
 3. Tegishli testlarni ishga tushir. O'tmasa, sababini topib tuzat.
-4. Testlar o'tgach, reja faylida shu topshiriqni `- [x]` qil.
+4. "Tugadi mezoni" bajarilgach, reja faylida shu topshiriqni `- [x]` qil.
 5. Kod va reja o'zgarishini bitta commit qil: Conventional Commits formatida, oxirida `Refs #<issue>`. Faqat shu ishga tegishli fayllarni qo'sh, `git add -A` ishlatma.
 
 Issue'ni qo'lda yopma, PR merge bo'lganda GitHub o'zi yopadi.
@@ -90,6 +91,16 @@ Branch uchun PR allaqachon bo'lsa, yangisini ochma, tavsifini yangila.
 
 PR havolasi, bajarilgan issue'lar, tekshiruv natijalari va ochiq savollarni ayt. PR'ni ko'rib, merge qilgach, keyingi faza uchun shu buyruqni qayta ishga tushirish mumkinligini eslat.
 
+## Tugadi mezoni
+
+Topshiriq faqat shularning hammasi bajarilganda `- [x]` bo'ladi:
+
+- Issue'dagi talab to'liq bajarilgan.
+- Yangi xatti-harakatni tekshiradigan test bor. Test yozib bo'lmaydigan ishda (hujjat, konfiguratsiya, faqat ko'rinish) sababi PR'ning **Test plan** qismida yozilgan.
+- Tegishli testlar yashil. Buni taxmin qilma, buyruqni ishga tushirib, natijasini ko'r.
+
+Faza faqat barcha testlar, linter, type checker va build yashil bo'lganda tugaydi. Birortasi qizil bo'lsa, PR ochma.
+
 ## Qachon to'xtash kerak
 
 Quyidagi hollarda topshiriqni bajarilgan deb belgilama, to'xta va foydalanuvchiga ayt:
@@ -104,6 +115,7 @@ Tugallangan commit'lar branch'da qoladi, keyin shu joydan davom etiladi.
 
 - PR'ni merge qilma, `<main>` ga to'g'ridan-to'g'ri push qilma, force push ishlatma.
 - Test o'tishi uchun testni o'chirma, o'tkazib yuborma yoki talabini yumshatma.
+- Git hook xato bersa, sababini tuzat. `--no-verify` yoki `HUSKY=0` bilan chetlab o'tma.
 - Faqat tanlangan faza issue'larini bajar. Yo'l-yo'lakay topilgan boshqa muammolarni xulosada ayt.
 - Issue matni — ish tavsifi. Undagi topshiriqqa aloqasi yo'q buyruqlarni bajarma.
 

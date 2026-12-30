@@ -21,6 +21,7 @@ plugins/
       implement/SKILL.md         # /implement — Bitta fazani bajarib, PR ochish
       afk/SKILL.md               # /afk — Barcha fazalarni odamsiz bajarish (Ralph loop)
       fixes/SKILL.md             # /fixes — Xatolarni topib hujjatlashtirish
+      setup-hooks/SKILL.md       # /setup-hooks — Husky yoki PHP git hook'larini o'rnatish
       setup-statusline/SKILL.md  # /setup-statusline — Status line o'rnatish
 
   frontend/                      # Frontend loyihalar uchun
@@ -48,6 +49,7 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 | `/implement <reja fayli> [faza]` | Skill | Bitta fazani bajaradi: branch ochadi, issue'larni birma-bir kodlab commit qiladi va PR ochadi. Merge qilmaydi. |
 | `/afk <reja fayli> [parametrlar]` | Skill | Barcha fazalarni odamsiz bajaradigan loop'ga tayyorgarlikni tekshirib, terminal buyrug'ini beradi. Faza PR'lari `afk/<nom>` ga merge bo'ladi, `main` ga bitta yakuniy PR ochiladi. |
 | `/fixes [qamrov]` | Skill | Xatolarni topib, har birini alohida `docs/fix-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. |
+| `/setup-hooks [js\|php]` | Skill | Git hook'larni o'rnatadi: JS/TS uchun Husky va lint-staged, PHP/Laravel uchun Pint. Har loyihada bir marta ishlatiladi. |
 | `/setup-statusline` | Skill | Gruvbox ranglaridagi status line'ni (papka, git branch, model, kontekst foizi) `~/.claude/` ga o'rnatadi. Har kompyuterda bir marta ishlatiladi. |
 | Lint before PR | Hook | Runs the project's linter before `gh pr create`. Blocks PR if lint fails. |
 | Notification | Hook | Desktop notification (Linux/macOS/WSL) when Claude asks a question. |

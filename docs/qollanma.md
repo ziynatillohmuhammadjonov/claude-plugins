@@ -17,6 +17,13 @@ Status line kerak bo'lsa, Claude Code ichida `/common:setup-statusline` ni ishga
 
 > Plugin orqali o'rnatilganda buyruqning to'liq nomi plugin nomi bilan yoziladi: `/common:prd`, `/frontend:build`. Quyida qisqalik uchun `/prd` deb yozilgan.
 
+Har bir loyihada bir marta `/common:setup-hooks` ni ishga tushiring:
+
+- **React, Next.js, NestJS:** Husky va lint-staged. Commit'dan oldin linter, push'dan oldin type check va testlar.
+- **PHP, Laravel:** `.githooks/`. Commit'dan oldin Pint, push'dan oldin PHPStan (bo'lsa) va testlar. PHP Docker konteynerida bo'lsa ham ishlaydi, konteyner yoqilgan bo'lishi kerak.
+
+Keyin o'zgargan fayllarni commit qiling.
+
 ## 2. Umumiy tartib
 
 ```
@@ -157,6 +164,7 @@ Avtomatik ishlaydiganlar:
 | `/implement`: reja `main` da topilmadi | 3.5-qadamni bajaring |
 | `/implement`: milestone yoki issue topilmadi | `/issues` ni ishga tushiring. Rejada nomlar o'zgargan bo'lsa, GitHub'dagi nomlar bilan moslang |
 | `/implement` yarmida to'xtadi | Sababini hal qilib, o'sha buyruqni qayta yozing. Mavjud branch'dan davom etadi |
+| `/implement`: test buyrug'i yo'q | Avval test sozlang: topshiriq faqat testlar yashil bo'lganda tugagan hisoblanadi |
 | AFK loop to'xtab qoldi | `.claude/afk/<nom>/afk.log` oxiridagi `TO'XTADI` sababini hal qilib, o'sha buyruqni qayta bering |
 | PR linter tufayli ochilmadi | Linter xatolarini tuzating, keyin PR'ni qayta oching |
 | `gh` ruxsat xatosi berdi | `gh auth status` bilan tekshiring, kerak bo'lsa `gh auth login` |
