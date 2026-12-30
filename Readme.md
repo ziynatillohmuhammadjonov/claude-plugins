@@ -20,6 +20,7 @@ plugins/
       issues/SKILL.md            # /issues — Rejadan GitHub milestone va issue'lar
       implement/SKILL.md         # /implement — Bitta fazani bajarib, PR ochish
       afk/SKILL.md               # /afk — Barcha fazalarni odamsiz bajarish (Ralph loop)
+      ralph/SKILL.md             # /ralph — Zaxira loop: Stop hook'li klassik Ralph
       fixes/SKILL.md             # /fixes — Xatolarni topib hujjatlashtirish
       setup-hooks/SKILL.md       # /setup-hooks — Husky yoki PHP git hook'larini o'rnatish
       setup-statusline/SKILL.md  # /setup-statusline — Status line o'rnatish
@@ -48,6 +49,7 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 | `/issues <reja fayli>` | Skill | Rejadagi fazalardan GitHub milestone, topshiriqlardan issue yaratadi. Avval tasdiq so'raydi. |
 | `/implement <reja fayli> [faza]` | Skill | Bitta fazani bajaradi: branch ochadi, issue'larni birma-bir kodlab commit qiladi va PR ochadi. Merge qilmaydi. |
 | `/afk <reja fayli> [parametrlar]` | Skill | Barcha fazalarni odamsiz bajaradigan loop'ga tayyorgarlikni tekshirib, terminal buyrug'ini beradi. Faza PR'lari `afk/<nom>` ga merge bo'ladi, `main` ga bitta yakuniy PR ochiladi. |
+| `/ralph <reja fayli>` | Skill | `/afk` ning zaxirasi: Stop hook'li klassik Ralph loop. Loyihaga sozlama yozib, terminal buyrug'ini beradi. [Qo'llanma](docs/ralph.md). |
 | `/fixes [qamrov]` | Skill | Xatolarni topib, har birini alohida `docs/fix-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. |
 | `/setup-hooks [js\|php]` | Skill | Git hook'larni o'rnatadi: JS/TS uchun Husky va lint-staged, PHP/Laravel uchun Pint. Har loyihada bir marta ishlatiladi. |
 | `/setup-statusline` | Skill | Gruvbox ranglaridagi status line'ni (papka, git branch, model, kontekst foizi) `~/.claude/` ga o'rnatadi. Har kompyuterda bir marta ishlatiladi. |

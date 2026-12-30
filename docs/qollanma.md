@@ -139,6 +139,7 @@ Bilib qo'ying:
 - Log: `.claude/afk/<nom>/afk.log`. Har sessiyaning token sarfi: `.claude/afk/<nom>/usage.tsv`.
 - Yakuniy PR merge bo'lgach, tozalash: `git worktree remove ../<repo>-afk-<nom>`.
 - Birinchi marta kichik reja bilan, kompyuter yonida turib sinang.
+- Zaxira variant: Stop hook'li klassik loop, [`/ralph`](ralph.md).
 
 ## 4. Boshqa skill'lar
 
