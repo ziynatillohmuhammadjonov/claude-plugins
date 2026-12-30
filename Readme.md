@@ -52,6 +52,8 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 
 Feature ustida ishlash tartibi: `/prd` → `/plan-phase` → `/research` → `/issues` → `/implement` (har bir faza uchun).
 
+Misollar va muammolar yechimi bilan batafsil: [Foydalanish qo'llanmasi](docs/qollanma.md).
+
 ### frontend
 
 Frontend loyihalar uchun (React, Next.js, Vue, Vite).

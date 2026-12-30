@@ -1,0 +1,139 @@
+# Foydalanish qo'llanmasi
+
+Bu qo'llanma g'oyadan tayyor pull request'gacha bo'lgan yo'lni ko'rsatadi. Misol sifatida "email va parol bilan login" feature'i olingan.
+
+## 1. O'rnatish
+
+Har bir kompyuterda bir marta:
+
+```bash
+gh auth login
+claude plugin marketplace add ziynatillohmuhammadjonov/claude-plugins
+claude plugin install common@ziynatilloh-plugins
+claude plugin install frontend@ziynatilloh-plugins   # faqat frontend loyihalar uchun
+```
+
+Status line kerak bo'lsa, Claude Code ichida `/common:setup-statusline` ni ishga tushiring.
+
+> Plugin orqali o'rnatilganda buyruqning to'liq nomi plugin nomi bilan yoziladi: `/common:prd`, `/frontend:build`. Quyida qisqalik uchun `/prd` deb yozilgan.
+
+## 2. Umumiy tartib
+
+```
+/prd → /plan-phase → /research → /issues → hujjatlarni merge qilish → /implement (har faza uchun)
+```
+
+| Bosqich | Savol | Natija |
+|---|---|---|
+| `/prd` | Nima va nima uchun? | `docs/prd-<nom>.md` |
+| `/plan-phase` | Qanday bosqichlarda? | `docs/plan-phase-<nom>.md` |
+| `/research` | Qaysi texnik yechim bilan? | `docs/research-<nom>.md` |
+| `/issues` | GitHub'da kuzatish | Milestone va issue'lar |
+| `/implement` | Bajarish | Branch, commit'lar va PR |
+
+Har bosqichdan keyin natijani o'qib chiqing. Xatoni hujjatda tuzatish kodda tuzatishdan ancha oson.
+
+## 3. Qadamma-qadam misol
+
+### 3.1. Talablarni yozish
+
+```
+/prd email va parol bilan login, 5 ta xato urinishdan keyin 15 daqiqa bloklash
+```
+
+Tavsif qancha aniq bo'lsa, savol shuncha kam bo'ladi. Natijada "Skoup ichida emas" va "Tayyor bo'lish mezonlari" bo'limlarini albatta tekshiring.
+
+### 3.2. Fazalarga bo'lish
+
+```
+/plan-phase docs/prd-user-login.md
+```
+
+Har bir faza ishlaydigan natija berishini va 5 tadan ortiq topshiriq yo'qligini tekshiring.
+
+### 3.3. Texnik yechimni tanlash
+
+```
+/research docs/plan-phase-user-login.md
+```
+
+"Rejaga taklif qilinadigan o'zgarishlar" bo'limi bo'lsa, ma'qullarini issue yaratishdan **oldin** rejaga kiriting. Yechimi aniq, kichik feature'larda bu bosqichni o'tkazib yuborish mumkin.
+
+Birinchi marta ishlatilganda loyihaning `CLAUDE.md` fayliga bitta qoida qo'shiladi.
+
+### 3.4. Issue'larni yaratish
+
+```
+/issues docs/plan-phase-user-login.md
+```
+
+Avval ro'yxat ko'rsatiladi, siz tasdiqlagandan keyingina GitHub'ga yoziladi.
+
+> Shundan keyin rejadagi faza va topshiriq nomlarini o'zgartirmang: `/implement` milestone va issue'larni nomi bo'yicha topadi.
+
+### 3.5. Hujjatlarni merge qilish
+
+`/implement` rejani asosiy branch'dan (`main`) o'qiydi. Shuning uchun `docs/` va `CLAUDE.md` o'zgarishlarini PR qilib, merge qiling:
+
+```
+/pr login uchun PRD, reja va research hujjatlari
+```
+
+### 3.6. Fazani bajarish
+
+```
+/implement docs/plan-phase-user-login.md
+```
+
+Skill birinchi tugallanmagan fazani oladi, `feat/user-login-faza-1` branch'ini ochadi, issue'larni birma-bir bajaradi va PR ochadi. Aniq fazani tanlash uchun raqamini qo'shing: `/implement docs/plan-phase-user-login.md 2`.
+
+### 3.7. Tekshirish va davom etish
+
+1. PR'ni ko'rib chiqing va merge qiling. Issue'larni GitHub o'zi yopadi.
+2. `/clear` bilan yangi sessiya boshlang.
+3. Keyingi faza uchun `/implement` ni o'sha buyruq bilan qayta ishga tushiring.
+
+## 4. Boshqa skill'lar
+
+| Buyruq | Qachon ishlatiladi |
+|---|---|
+| `/feature <tavsif>` | Fazalarga bo'lish shart bo'lmagan bitta feature'ga texnik reja kerak bo'lganda |
+| `/fixes [papka yoki modul]` | Koddagi xatolarni topib, `docs/fix-<nom>.md` ga yozish uchun. Kodni tuzatmaydi |
+| `/commit <tavsif>` | O'zgarishlarni Conventional Commits formatida commit qilish uchun |
+| `/pr <tavsif>` | `/implement` dan tashqari ishlarga PR ochish uchun |
+| `/fsd <layer> <name>` | Feature-Sliced Design slice'ini yaratish uchun, masalan `/fsd feature auth-form` |
+| `/build`, `/test [pattern]` | Frontend loyihada build yoki testlarni ishga tushirish uchun |
+
+Avtomatik ishlaydiganlar:
+
+- **PR oldidan linter:** loyihada linter bo'lsa, `gh pr create` dan oldin ishga tushadi. Xato chiqsa, PR ochilmaydi.
+- **Bildirishnoma:** Claude sizdan javob kutsa, desktop'da xabar chiqadi.
+
+## 5. Qaysi yo'lni tanlash
+
+- **Katta feature, bir nechta PR:** to'liq tartib.
+- **O'rtacha feature, bitta PR:** `/feature`, keyin Claude'dan rejani bajarishni so'rang, oxirida `/pr`.
+- **Kichik tuzatish:** Claude'ga to'g'ridan-to'g'ri ayting, keyin `/commit` va `/pr`.
+
+## 6. Muammolar va yechimlar
+
+| Muammo | Yechim |
+|---|---|
+| `/implement`: commit qilinmagan o'zgarish bor | Ularni commit yoki stash qiling, keyin qayta ishga tushiring |
+| `/implement`: reja `main` da topilmadi | 3.5-qadamni bajaring |
+| `/implement`: milestone yoki issue topilmadi | `/issues` ni ishga tushiring. Rejada nomlar o'zgargan bo'lsa, GitHub'dagi nomlar bilan moslang |
+| `/implement` yarmida to'xtadi | Sababini hal qilib, o'sha buyruqni qayta yozing. Mavjud branch'dan davom etadi |
+| PR linter tufayli ochilmadi | Linter xatolarini tuzating, keyin PR'ni qayta oching |
+| `gh` ruxsat xatosi berdi | `gh auth status` bilan tekshiring, kerak bo'lsa `gh auth login` |
+| Status line ranglari noto'g'ri | tmux'da `~/.tmux.conf` ga `set -as terminal-features ",*:RGB"` qo'shib, tmux'ni qayta ishga tushiring |
+
+## 7. Plugin'ni yangilash
+
+```bash
+claude plugin marketplace update ziynatilloh-plugins
+claude plugin update common@ziynatilloh-plugins
+```
+
+Keyin Claude Code'ni qayta oching. Status line skripti o'zgargan bo'lsa, `/common:setup-statusline` ni ham qayta ishga tushiring.
+
+Plugin'ni o'zgartirsangiz, `plugin.json` va `marketplace.json` dagi `version` ni oshiring, aks holda boshqa kompyuterlarda yangilanish ko'rinmasligi mumkin.
