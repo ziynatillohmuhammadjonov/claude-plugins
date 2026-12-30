@@ -19,6 +19,7 @@ plugins/
       research/SKILL.md          # /research — Reja bo'yicha texnik yechim tanlash
       issues/SKILL.md            # /issues — Rejadan GitHub milestone va issue'lar
       implement/SKILL.md         # /implement — Bitta fazani bajarib, PR ochish
+      afk/SKILL.md               # /afk — Barcha fazalarni odamsiz bajarish (Ralph loop)
       fixes/SKILL.md             # /fixes — Xatolarni topib hujjatlashtirish
       setup-statusline/SKILL.md  # /setup-statusline — Status line o'rnatish
 
@@ -37,7 +38,7 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 
 | Skill/Hook | Type | Description |
 |------------|------|-------------|
-| `/commit <description>` | Skill | Git commit following [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). Auto-detects type, scope, authorship. |
+| `/commit <description>` | Skill | Git commit following [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). Auto-detects type and scope. |
 | `/pr <description>` | Skill | GitHub PR with structured title and body (Summary, Changes, Test plan). |
 | `/prd <feature>` | Skill | Feature talablarini `docs/prd-<nom>.md` ga yozadi. |
 | `/feature <feature>` | Skill | Feature texnik rejasini `docs/feature-<nom>.md` ga yozadi. |
@@ -45,12 +46,13 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 | `/research <reja fayli>` | Skill | Reja bo'yicha texnik yechimlarni solishtirib, tanlovni `docs/research-<nom>.md` ga yozadi. Kod yozmaydi. |
 | `/issues <reja fayli>` | Skill | Rejadagi fazalardan GitHub milestone, topshiriqlardan issue yaratadi. Avval tasdiq so'raydi. |
 | `/implement <reja fayli> [faza]` | Skill | Bitta fazani bajaradi: branch ochadi, issue'larni birma-bir kodlab commit qiladi va PR ochadi. Merge qilmaydi. |
+| `/afk <reja fayli> [parametrlar]` | Skill | Barcha fazalarni odamsiz bajaradigan loop'ga tayyorgarlikni tekshirib, terminal buyrug'ini beradi. Faza PR'lari `afk/<nom>` ga merge bo'ladi, `main` ga bitta yakuniy PR ochiladi. |
 | `/fixes [qamrov]` | Skill | Xatolarni topib, har birini alohida `docs/fix-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. |
 | `/setup-statusline` | Skill | Gruvbox ranglaridagi status line'ni (papka, git branch, model, kontekst foizi) `~/.claude/` ga o'rnatadi. Har kompyuterda bir marta ishlatiladi. |
 | Lint before PR | Hook | Runs the project's linter before `gh pr create`. Blocks PR if lint fails. |
 | Notification | Hook | Desktop notification (Linux/macOS/WSL) when Claude asks a question. |
 
-Feature ustida ishlash tartibi: `/prd` → `/plan-phase` → `/research` → `/issues` → `/implement` (har bir faza uchun).
+Feature ustida ishlash tartibi: `/prd` → `/plan-phase` → `/research` → `/issues` → `/implement` (har bir faza uchun) yoki `/afk` (hammasi birdaniga).
 
 Misollar va muammolar yechimi bilan batafsil: [Foydalanish qo'llanmasi](docs/qollanma.md).
 
@@ -82,7 +84,8 @@ To set up the status line on a new machine, run `/common:setup-statusline` once 
 
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI
 - `jq` or `node` (used by hook scripts to parse JSON)
-- `gh` CLI, authenticated (for `/pr`, `/issues`, and `/implement`)
+- `gh` CLI, authenticated (for `/pr`, `/issues`, `/implement`, and `/afk`)
+- `node`, `timeout`, and `flock` (for `/afk`)
 - `notify-send` (Linux), `osascript` (macOS), or `powershell.exe` (WSL) for desktop notifications
 
 ## License

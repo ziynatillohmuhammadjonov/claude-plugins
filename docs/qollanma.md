@@ -29,7 +29,7 @@ Status line kerak bo'lsa, Claude Code ichida `/common:setup-statusline` ni ishga
 | `/plan-phase` | Qanday bosqichlarda? | `docs/plan-phase-<nom>.md` |
 | `/research` | Qaysi texnik yechim bilan? | `docs/research-<nom>.md` |
 | `/issues` | GitHub'da kuzatish | Milestone va issue'lar |
-| `/implement` | Bajarish | Branch, commit'lar va PR |
+| `/implement` yoki `/afk` | Bajarish | Branch, commit'lar va PR |
 
 Har bosqichdan keyin natijani o'qib chiqing. Xatoni hujjatda tuzatish kodda tuzatishdan ancha oson.
 
@@ -93,6 +93,40 @@ Skill birinchi tugallanmagan fazani oladi, `feat/user-login-faza-1` branch'ini o
 2. `/clear` bilan yangi sessiya boshlang.
 3. Keyingi faza uchun `/implement` ni o'sha buyruq bilan qayta ishga tushiring.
 
+### 3.8. AFK rejim: barcha fazalar birdaniga
+
+Kompyuterni qoldirib ketmoqchi bo'lsangiz, 3.5-qadamdan keyin `/implement` o'rniga:
+
+```
+/afk docs/plan-phase-user-login.md --timeout 90m
+```
+
+Skill hammasi tayyorligini tekshirib, terminalda ishga tushiriladigan buyruqni beradi. Loop'ni o'zi boshlamaydi. Loop har faza uchun:
+
+1. Yangi Claude sessiyasida `/implement` ni bajaradi.
+2. Testlarni, CI'ni va alohida sessiyadagi review'ni tekshiradi. O'tmasa, 2 martagacha tuzattiradi, keyin to'xtaydi.
+3. PR'ni `afk/user-login` branch'iga merge qiladi va keyingi fazaga o'tadi.
+
+Oxirida `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, merge qilasiz, issue'lar shunda yopiladi.
+
+| Parametr | Vazifasi |
+|---|---|
+| `--timeout 90m` | Bitta sessiya chegarasi (`2m`, `90m`, `3h`). Standart: `2h` |
+| `--fixes 2` | Tuzatish urinishlari soni |
+| `--check '<buyruq>'` | Tekshiruv buyrug'i. Berilmasa, `package.json` dan olinadi |
+| `--setup '<buyruq>'` | Tekshiruvdan oldingi tayyorgarlik, masalan `.env` ni nusxalash |
+| `--model <model>` | Claude modeli |
+| `--dry-run` | Faqat tekshiradi |
+
+Bilib qo'ying:
+
+- Loop yonma-yon `<repo>-afk-<nom>` papkasida (git worktree) ishlaydi. `.env` kabi git'ga kirmagan fayllar u yerda bo'lmaydi: `--setup 'cp "$AFK_SOURCE/.env" . && npm ci'`.
+- To'xtatish uchun `Ctrl+C`. O'sha buyruq qayta berilsa, to'xtagan joyidan davom etadi.
+- Pro/Max obunada limit tugasa, yangilanishini kutadi. Haftalik limitda bu bir necha kun bo'lishi mumkin.
+- Log: `.claude/afk/<nom>/afk.log`.
+- Yakuniy PR merge bo'lgach, tozalash: `git worktree remove ../<repo>-afk-<nom>`.
+- Birinchi marta kichik reja bilan, kompyuter yonida turib sinang.
+
 ## 4. Boshqa skill'lar
 
 | Buyruq | Qachon ishlatiladi |
@@ -123,6 +157,7 @@ Avtomatik ishlaydiganlar:
 | `/implement`: reja `main` da topilmadi | 3.5-qadamni bajaring |
 | `/implement`: milestone yoki issue topilmadi | `/issues` ni ishga tushiring. Rejada nomlar o'zgargan bo'lsa, GitHub'dagi nomlar bilan moslang |
 | `/implement` yarmida to'xtadi | Sababini hal qilib, o'sha buyruqni qayta yozing. Mavjud branch'dan davom etadi |
+| AFK loop to'xtab qoldi | `.claude/afk/<nom>/afk.log` oxiridagi `TO'XTADI` sababini hal qilib, o'sha buyruqni qayta bering |
 | PR linter tufayli ochilmadi | Linter xatolarini tuzating, keyin PR'ni qayta oching |
 | `gh` ruxsat xatosi berdi | `gh auth status` bilan tekshiring, kerak bo'lsa `gh auth login` |
 | Status line ranglari noto'g'ri | tmux'da `~/.tmux.conf` ga `set -as terminal-features ",*:RGB"` qo'shib, tmux'ni qayta ishga tushiring |

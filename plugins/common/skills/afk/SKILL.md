@@ -1,0 +1,30 @@
+---
+name: afk
+description: "Rejaning barcha fazalarini odamsiz (AFK, Ralph loop) bajarishga tayyorlaydi: reja, milestone, test buyruqlari va GitHub'ni tekshirib, terminalda ishga tushiriladigan buyruqni beradi. Loop'ni o'zi boshlamaydi."
+argument-hint: "<reja fayli> [--timeout 90m]"
+disable-model-invocation: true
+---
+
+# AFK
+
+AFK loop'ga tayyorla: $ARGUMENTS
+
+Loop'ni foydalanuvchi o'z terminalida ishga tushiradi. Skriptni `--dry-run` siz ishlatma: u odam ko'rmagan PR'larni `afk/<nom>` ga merge qiladi, bu foydalanuvchining qarori.
+
+## Ish tartibi
+
+1. **Tekshir.** Foydalanuvchi bergan argumentlar bilan:
+   ```bash
+   bash "${CLAUDE_SKILL_DIR}/scripts/afk.sh" <argumentlar> --dry-run
+   ```
+   Xato chiqsa, sababini va uni qanday tuzatishni ayt. Test buyrug'i topilmasa, loyihadan top va `--check` bilan qayta sina.
+2. **Rejani o'qi.** Odamsiz bajarib bo'lmaydigan joylarni top: noaniq talab, hal qilinmagan savol, maxfiy kalit, tashqi xizmatda qo'lda qilinadigan ish. Topilsa, ketishdan oldin hal qilish kerakligini ayt.
+3. **Muhitni tekshir.** Loop alohida worktree'da ishlaydi, git'ga kirmagan fayllar (`.env` kabi) u yerda bo'lmaydi. Testlarga kerak bo'lsa, `--setup` ni taklif qil, masalan `--setup 'cp "$AFK_SOURCE/.env" . && npm ci'`. `.env` ichini o'qima.
+4. **Buyruqni ber.** To'liq yo'l bilan, `--dry-run` siz, nusxalab ishga tushiriladigan ko'rinishda. Uni alohida terminalda ishga tushirishni ayt.
+
+## Foydalanuvchiga eslat
+
+- Faza PR'lari `afk/<nom>` ga merge bo'ladi. `main` ga yakuniy PR ochiladi, uni foydalanuvchi o'zi merge qiladi.
+- To'xtatish: `Ctrl+C`. O'sha buyruq qayta berilsa, to'xtagan joyidan davom etadi.
+- Obuna limiti tugasa, loop yangilanishini kutadi.
+- Log: `.claude/afk/<nom>/afk.log`.
