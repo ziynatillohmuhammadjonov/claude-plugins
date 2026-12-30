@@ -115,10 +115,10 @@ Kompyuterni qoldirib ketmoqchi bo'lsangiz, 3.5-qadamdan keyin `/implement` o'rni
 Skill hammasi tayyorligini tekshirib, terminalda ishga tushiriladigan buyruqni beradi. Loop'ni o'zi boshlamaydi. Loop har faza uchun:
 
 1. Yangi Claude sessiyasida `/implement` ni bajaradi.
-2. Testlarni, CI'ni va alohida sessiyadagi review'ni tekshiradi. O'tmasa, 2 martagacha tuzattiradi, keyin to'xtaydi.
+2. Testlarni, CI'ni va alohida sessiyadagi review'ni tekshiradi. O'tmasa, 2 martagacha tuzattiradi, keyin bu fazani chetga qo'yadi va unga bog'liq bo'lmagan fazalarga o'tadi.
 3. PR'ni `afk/user-login` branch'iga merge qiladi va keyingi fazaga o'tadi.
 
-Oxirida `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, merge qilasiz, issue'lar shunda yopiladi.
+Hamma faza tugagach, `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, merge qilasiz, issue'lar shunda yopiladi.
 
 | Parametr | Vazifasi |
 |---|---|
@@ -169,7 +169,7 @@ Avtomatik ishlaydiganlar:
 | `/implement`: milestone yoki issue topilmadi | `/issues` ni ishga tushiring. Rejada nomlar o'zgargan bo'lsa, GitHub'dagi nomlar bilan moslang |
 | `/implement` yarmida to'xtadi | Sababini hal qilib, o'sha buyruqni qayta yozing. Mavjud branch'dan davom etadi |
 | `/implement`: test buyrug'i yo'q | Avval test sozlang: topshiriq faqat testlar yashil bo'lganda tugagan hisoblanadi |
-| AFK loop to'xtab qoldi | `.claude/afk/<nom>/afk.log` oxiridagi `TO'XTADI` sababini hal qilib, o'sha buyruqni qayta bering |
+| AFK loop to'xtadi yoki hamma faza tugamadi | `.claude/afk/<nom>/afk.log` oxiridagi `TO'XTADI` yoki `✗` sababini hal qilib, o'sha buyruqni qayta bering |
 | PR linter tufayli ochilmadi | Linter xatolarini tuzating, keyin PR'ni qayta oching |
 | `gh` ruxsat xatosi berdi | `gh auth status` bilan tekshiring, kerak bo'lsa `gh auth login` |
 | Status line ranglari noto'g'ri | tmux'da `~/.tmux.conf` ga `set -as terminal-features ",*:RGB"` qo'shib, tmux'ni qayta ishga tushiring |

@@ -15,24 +15,32 @@ function phases(text) {
     const heading = line.match(/^(#{1,6})\s+(.*?)\s*$/);
     if (heading) {
       const phase = heading[2].match(/^Faza\s+(\d+)\s*:/i);
-      if (phase) list.push((current = { n: phase[1], title: heading[2], open: 0, done: 0 }));
+      if (phase) list.push((current = { n: phase[1], title: heading[2], open: 0, done: 0, deps: null }));
       else if (heading[1].length <= 3) current = null;
       continue;
     }
+    const deps = current && line.match(/^\s*\*\*Bog.?liqlik:\*\*\s*(.*)$/i);
+    // "yo'q" or "Faza 1, Faza 2: reason"
+    if (deps) current.deps = /^yo.?q/i.test(deps[1]) ? [] : deps[1].split(":")[0].match(/\d+/g);
     const task = current && line.match(/^\s*[-*]\s+\[([ xX])\]/);
     if (task) current[task[1] === " " ? "open" : "done"]++;
   }
+  // No readable field (older plans): assume the phase needs every phase before it
+  list.forEach((p, i) => { p.deps ??= list.slice(0, i).map((q) => q.n); });
   return list;
 }
 
 const commands = {
-  // number <TAB> open tasks <TAB> done tasks <TAB> title
+  // number <TAB> open tasks <TAB> done tasks <TAB> needed phases (1,2 or -) <TAB> title
   phases() {
     const list = phases(read(file));
     if (!list.length) throw new Error("rejada `### Faza N: ...` sarlavhasi topilmadi");
     if (new Set(list.map((p) => p.n)).size !== list.length) throw new Error("rejada faza raqami takrorlangan");
     for (const p of list) if (!p.open && !p.done) throw new Error(`"${p.title}" da topshiriq yo'q`);
-    for (const p of list) console.log([p.n, p.open, p.done, p.title].join("\t"));
+    for (const p of list)
+      for (const d of p.deps)
+        if (d === p.n || !list.some((q) => q.n === d)) throw new Error(`"${p.title}" noto'g'ri fazaga bog'langan: ${d}`);
+    for (const p of list) console.log([p.n, p.open, p.done, p.deps.join(",") || "-", p.title].join("\t"));
   },
 
   // Names of the package.json scripts worth running, in order

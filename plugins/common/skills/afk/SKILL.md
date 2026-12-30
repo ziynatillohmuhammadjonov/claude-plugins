@@ -25,6 +25,8 @@ Loop'ni foydalanuvchi o'z terminalida ishga tushiradi. Skriptni `--dry-run` siz 
 ## Foydalanuvchiga eslat
 
 - Faza PR'lari `afk/<nom>` ga merge bo'ladi. `main` ga yakuniy PR ochiladi, uni foydalanuvchi o'zi merge qiladi.
+- Faza yiqilsa, unga bog'liq bo'lmagan fazalar davom etadi. `**Bog'liqlik:**` maydoni yo'q eski rejada har faza oldingilariga bog'liq deb olinadi.
+- Hamma faza tugamaguncha yakuniy PR ochilmaydi. Buyruq qayta berilsa, faqat qolganlari bajariladi.
 - To'xtatish: `Ctrl+C`. O'sha buyruq qayta berilsa, to'xtagan joyidan davom etadi.
 - Obuna limiti tugasa, loop yangilanishini kutadi.
 - Log: `.claude/afk/<nom>/afk.log`.

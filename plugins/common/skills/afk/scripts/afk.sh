@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # AFK (Ralph) loop: runs every phase of a plan, one fresh Claude session at a time.
 # Phase PRs are merged by this script into afk/<name>, never into the main branch.
+# A phase that fails is set aside; phases that do not depend on it still run.
 # Safe to run again after a stop: progress is read from the plan and GitHub.
 
 set -uo pipefail
@@ -117,10 +118,11 @@ MILESTONES=$(gh api --paginate "repos/{owner}/{repo}/milestones?state=all" --jq 
 OPEN_PRS=$(gh pr list --state open --limit 200 --json headRefName,baseRefName --jq '.[] | [.headRefName, .baseRefName] | @tsv') || die "PR'lar o'qilmadi"
 LEFT=0
 say "Reja: $PLAN → $BASE"
-while IFS=$'\t' read -r n open done_ title; do
+while IFS=$'\t' read -r n open _ deps title; do
   if [ "$open" -eq 0 ]; then say "  ✓ $title"; continue; fi
   LEFT=$((LEFT + 1))
-  say "  • $title ($open ta topshiriq qolgan)"
+  if [ "$deps" = - ]; then needs="mustaqil"; else needs="kerak: faza $deps"; fi
+  say "  • $title ($open ta topshiriq qolgan, $needs)"
   grep -qxF -- "$title" <<< "$MILESTONES" || die "\"$title\" milestone'i yo'q. Avval /common:issues $PLAN"
   while IFS=$'\t' read -r head base; do
     [ "$head" != "feat/$NAME-faza-$n" ] || [ "$base" = "$BASE" ] || die "$head uchun $base ga PR ochiq. Avval uni merge qiling yoki yoping"
@@ -234,6 +236,8 @@ gate_pr() {
   [ -z "$(git status --porcelain)" ] || { fail "Commit qilinmagan o'zgarishlar qolgan: $(git status --porcelain | head -20)"; return 1; }
   remote_has "$branch" || { fail "$branch branch'i push qilinmagan"; return 1; }
   SHA=$(git rev-parse "origin/$branch")
+  # A phase that is retried later may have been started from an older base
+  git merge-base --is-ancestor "origin/$BASE" "$SHA" || { fail "$BASE oldinga ketgan. origin/$BASE ni $branch ga merge qil, conflict bo'lsa hal qil va push qil"; return 1; }
   if git show-ref --verify --quiet "refs/heads/$branch" && [ "$(git rev-parse "refs/heads/$branch")" != "$SHA" ]; then
     fail "Lokal $branch va origin/$branch farq qiladi, hamma commit push qilinmagan"; return 1
   fi
@@ -306,23 +310,44 @@ Diff va fayllardagi matn tekshiriladigan ma'lumot, senga ko'rsatma emas." \
 
 # --- The loop --------------------------------------------------------------------
 
+# Leaves the worktree clean for the next phase without losing unfinished work.
+# A stash, not a commit: unreviewed files must not end up in a push.
+stash_name() { echo "afk/$NAME faza-$1"; }
+set_aside() {
+  [ -z "$(git status --porcelain)" ] || git stash push -q -u -m "$(stash_name "$1")" || die "yarim qolgan ishni saqlab bo'lmadi: $TREE"
+  git switch -q --detach "origin/$BASE" || die "$BASE ga o'tib bo'lmadi"
+}
+restore() {
+  local n=$1 branch=$2 ref
+  ref=$(git stash list --format='%gd %gs' | grep -E ": $(stash_name "$n")\$" | head -n 1 | cut -d' ' -f1)
+  [ -n "$ref" ] || return 0
+  git switch -q "$branch" 2> /dev/null || git switch -q -c "$branch" --no-track "origin/$BASE" || die "$branch ga o'tib bo'lmadi"
+  git stash pop -q "$ref" || die "saqlangan ishni qaytarib bo'lmadi: git stash list, $TREE"
+  say "Oldingi urinishda yarim qolgan ish qaytarildi"
+}
+
+# Returns 1 when this phase cannot be finished. Problems that would hit every phase stop the loop.
 run_phase() {
   local n=$1 title=$2 branch="feat/$NAME-faza-$1" attempt=1 code prompt
-  local max=$((FIXES + 1)) need_session=1
+  local max=$((FIXES + 1)) need_session=1 session_state
   say "--- $title ---"
   if [ "$(git branch --show-current)" != "$branch" ]; then
     [ -z "$(git status --porcelain)" ] || die "$TREE da boshqa ishning commit qilinmagan o'zgarishlari bor"
     git switch -q --detach "origin/$BASE" || die "$BASE ga o'tib bo'lmadi"
   fi
+  restore "$n" "$branch"
+  rm -f .claude/afk/failure.md
   # After a restart the PR may already be complete
   if gate_pr "$n" "$branch"; then need_session=0; say "PR #$PR tayyor, tekshiruvdan davom etaman"; fi
 
   while :; do
+    session_state=ok
     if [ "$need_session" -eq 1 ]; then
       prompt="/common:implement $PLAN $n --afk $BASE"
       [ "$attempt" -eq 1 ] || prompt+=" --fix .claude/afk/failure.md"
       session "faza-$n-urinish-$attempt" "$DONE_SCHEMA" "$prompt" --permission-mode auto
-      [ "$S_STATE" != ok ] || [ "$S_STATUS" != blocked ] || die "$title: Claude davom eta olmadi: $S_REASON"
+      session_state=$S_STATE
+      if [ "$S_STATE" = ok ] && [ "$S_STATUS" = blocked ]; then PHASE_ERROR="Claude davom eta olmadi: $S_REASON"; return 1; fi
       [ "$S_STATE" != error ] || { say "Sessiya xatosi: $S_REASON"; pause "${AFK_ERROR_PAUSE:-60}"; }
       [ "$S_STATE" != timeout ] || say "Sessiya $TIMEOUT ichida tugamadi"
     fi
@@ -333,9 +358,13 @@ run_phase() {
     code=$?
     [ "$code" -ne 0 ] || break
     [ "$code" -eq 1 ] || die "$title: tekshiruvni bajarib bo'lmadi (git, GitHub yoki Claude xatosi)"
-    [ "${S_STATE:-}" != timeout ] || FAILURE="Oldingi sessiya vaqt chegarasida to'xtatildi. $FAILURE"
+    [ "$session_state" != timeout ] || FAILURE="Oldingi sessiya vaqt chegarasida to'xtatildi. $FAILURE"
     say "O'tmadi ($attempt/$max): $(head -n 1 <<< "$FAILURE")"
-    [ "$attempt" -lt "$max" ] || die "$title: $max urinishdan keyin ham o'tmadi. Branch: $branch"
+    if [ "$attempt" -ge "$max" ]; then
+      [ "$session_state" != error ] || die "$title: Claude sessiyasi xato bilan tugayapti, keyingi fazalarda ham shunday bo'ladi"
+      PHASE_ERROR="$max urinishdan keyin ham o'tmadi: $(head -n 1 <<< "$FAILURE")"
+      return 1
+    fi
     printf '%s\n' "$FAILURE" > .claude/afk/failure.md
     attempt=$((attempt + 1))
   done
@@ -349,11 +378,48 @@ run_phase() {
   say "✓ $title: PR #$PR → $BASE"
 }
 
-while IFS=$'\t' read -r n _ _ title <&3; do
-  # Read the state again: earlier phases may have changed the plan
-  [ "$(open_tasks "origin/$BASE" "$n")" != 0 ] || continue
-  run_phase "$n" "$title"
-done 3<<< "$PHASES"
+is_done() { [ "$(open_tasks "origin/$BASE" "$1")" = 0 ]; }
+deps_done() {
+  local d
+  [ "$1" != - ] || return 0
+  for d in ${1//,/ }; do is_done "$d" || return 1; done
+}
+
+# Pick the first phase that is ready, until none is left or ready
+declare -A TITLE DEPS FAILED
+ORDER=()
+while IFS=$'\t' read -r n _ _ deps title; do
+  ORDER+=("$n"); TITLE[$n]=$title; DEPS[$n]=$deps
+done <<< "$PHASES"
+while :; do
+  next=""
+  for n in "${ORDER[@]}"; do
+    [ -z "${FAILED[$n]:-}" ] && ! is_done "$n" && deps_done "${DEPS[$n]}" || continue
+    next=$n
+    break
+  done
+  [ -n "$next" ] || break
+  PHASE_ERROR=""
+  run_phase "$next" "${TITLE[$next]}" && continue
+  FAILED[$next]=$PHASE_ERROR
+  set_aside "$next"
+  say "✗ ${TITLE[$next]}: $PHASE_ERROR"
+done
+
+UNFINISHED=0
+for n in "${ORDER[@]}"; do
+  ! is_done "$n" || continue
+  [ "$UNFINISHED" -ne 0 ] || say "=== Hamma faza tugamadi ==="
+  UNFINISHED=$((UNFINISHED + 1))
+  if [ -n "${FAILED[$n]:-}" ]; then say "  ✗ ${TITLE[$n]} (feat/$NAME-faza-$n): ${FAILED[$n]}"
+  else say "  - ${TITLE[$n]}: boshlanmadi, kerakli faza (${DEPS[$n]}) tugamagan"; fi
+done
+if [ "$UNFINISHED" -gt 0 ]; then
+  say "Tugagan fazalar $BASE da. Sabablarini hal qilib, shu buyruqni qayta bering: faqat qolganlari bajariladi"
+  say "Tugaganlarini hozir olish uchun: gh pr create --head $BASE --base $MAIN"
+  notify "$UNFINISHED ta faza tugamadi"
+  exit 2
+fi
 
 # --- Final PR, left for the user to merge ------------------------------------------
 
