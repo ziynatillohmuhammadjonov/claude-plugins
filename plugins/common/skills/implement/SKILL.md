@@ -33,7 +33,7 @@ Quyida `<main>` — shu yerda chiqqan asosiy branch nomi. Quyidagi hollarda hech
 
 Rejani `origin/<main>` dagi holatidan o'qi (`git show "origin/<main>:<reja fayli>"`). Faza raqami berilmagan bo'lsa, `- [ ]` topshirig'i qolgan birinchi fazani ol. Hammasi bajarilgan bo'lsa, shuni ayt va to'xta.
 
-Tanlangan yoki undan oldingi fazaning PR'i hali ochiq bo'lsa (`gh pr list --state open --json number,title,headRefName,url`), PR havolasini ko'rsat va davom etishdan oldin so'ra.
+Tanlangan fazaning yoki uning `**Bog'liqlik:**` maydonida ko'rsatilgan fazaning (maydon bo'lmasa, oldingi fazaning) PR'i hali ochiq bo'lsa (`gh pr list --state open --json number,title,headRefName,url`), PR havolasini ko'rsat va davom etishdan oldin so'ra.
 
 ### 3. Kontekstni yig'
 
@@ -56,7 +56,7 @@ Branch lokalda yoki `origin` da bor bo'lsa, unga o'tib davom et: rejadagi `- [x]
 
 ### 5. Issue'larni birma-bir bajar
 
-Rejadagi tartibda, har biri uchun:
+Rejadagi tartibda. Birinchi topshiriq `Tracer bullet:` bo'lsa, uning yo'li boshidan oxirigacha ishlab, testi yashil bo'lmaguncha keyingisini boshlama: qolgan topshiriqlar shu yo'lni kengaytiradi. Har biri uchun:
 
 1. Tegishli kodni o'rgan va issue'ni amalga oshir. Loyihadagi mavjud uslub va yechimlardan foydalan.
 2. Yangi xatti-harakat uchun test yoz: u o'zgarishsiz yiqilishi, o'zgarish bilan o'tishi kerak.

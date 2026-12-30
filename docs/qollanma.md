@@ -56,7 +56,11 @@ Tavsif qancha aniq bo'lsa, savol shuncha kam bo'ladi. Natijada "Skoup ichida ema
 /plan-phase docs/prd-user-login.md
 ```
 
-Har bir faza ishlaydigan natija berishini va 5 tadan ortiq topshiriq yo'qligini tekshiring.
+Rejada shularni tekshiring:
+
+- Har faza o'zi ishlaydigan natija beradi va 5 tadan ortiq topshirig'i yo'q.
+- `Bog'liqlik` maydoni `yo'q`: fazani boshqalarisiz ham bajarib, merge qilish mumkin.
+- Birinchi topshiriq `Tracer bullet:`, ya'ni UI'dan bazagacha ishlaydigan eng ingichka yo'l. Qolganlari uni kengaytiradi.
 
 ### 3.3. Texnik yechimni tanlash
 
