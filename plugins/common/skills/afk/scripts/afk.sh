@@ -21,6 +21,7 @@ Foydalanish: afk.sh <reja fayli> [parametrlar]
                      Berilmasa, package.json dagi lint, typecheck, test, build olinadi
   --setup <buyruq>   tekshiruvlardan oldin bajariladi (standart: paketlarni o'rnatish).
                      $AFK_SOURCE — asosiy papka, masalan: --setup 'cp "$AFK_SOURCE/.env" . && npm ci'
+  --mcp <fayl>       MCP sozlamasi (standart: loyihadagi .mcp.json, git'ga kirmagan bo'lsa ham)
   --model <model>    Claude modeli (standart: sozlamangizdagi model)
   --dry-run          faqat tekshiradi, hech narsa yaratmaydi
 EOF
@@ -39,10 +40,10 @@ die() {
 
 # --- Arguments ---------------------------------------------------------------
 
-PLAN="" TIMEOUT=2h FIXES=2 SETUP="" MODEL="" DRY_RUN=0 CHECKS=()
+PLAN="" TIMEOUT=2h FIXES=2 SETUP="" MODEL="" MCP="" DRY_RUN=0 CHECKS=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --timeout | --fixes | --check | --setup | --model)
+    --timeout | --fixes | --check | --setup | --model | --mcp)
       [ $# -ge 2 ] && [ -n "$2" ] || die "$1 uchun qiymat kerak"
       case "$1" in
         --timeout) TIMEOUT=$2 ;;
@@ -50,6 +51,7 @@ while [ $# -gt 0 ]; do
         --check) CHECKS+=("$2") ;;
         --setup) SETUP=$2 ;;
         --model) MODEL=$2 ;;
+        --mcp) MCP=$(realpath -m -- "$2") ;;
       esac
       shift 2
       ;;
@@ -85,6 +87,11 @@ PLAN=$(realpath -m --relative-to="$ROOT" -- "$PLAN")
 cd "$ROOT" || die "$ROOT ga kirib bo'lmadi"
 # The path is passed to a skill as an argument, so keep it to plain characters
 [[ $PLAN =~ ^[A-Za-z0-9_][A-Za-z0-9._/-]*$ ]] || die "reja fayli shu repo ichida, yo'li bo'shliq va maxsus belgilarsiz bo'lsin: $PLAN"
+# Often not in git, and then the worktree would not have it
+[ -n "$MCP" ] || [ ! -f "$ROOT/.mcp.json" ] || MCP="$ROOT/.mcp.json"
+if [ -n "$MCP" ]; then
+  MCP_NAMES=$(node -e 'console.log(Object.keys(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).mcpServers || {}).join(", "))' "$MCP" 2> /dev/null) || die "MCP sozlamasi o'qilmadi: $MCP"
+fi
 NAME=$(basename "$PLAN" .md)
 NAME=${NAME#plan-phase-}
 [[ $NAME =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || die "reja nomi branch uchun yaramaydi: $NAME"
@@ -134,6 +141,7 @@ MERGE_FLAG=$(gh repo view --json mergeCommitAllowed,squashMergeAllowed \
 
 [ -z "$SETUP" ] || say "Tayyorlash: $SETUP"
 for check in "${CHECKS[@]}"; do say "Tekshiruv: $check"; done
+[ -z "$MCP" ] || say "MCP: $MCP_NAMES"
 say "Sessiya chegarasi: $TIMEOUT, tuzatish urinishlari: $FIXES"
 if [ "$DRY_RUN" -eq 1 ]; then say "Dry-run: hammasi joyida, hech narsa yaratilmadi"; exit 0; fi
 
@@ -148,6 +156,22 @@ exec 9> "$STATE/lock"
 flock -n 9 || die "bu reja uchun AFK allaqachon ishlayapti"
 LOG="$STATE/afk.log"
 say "=== AFK boshlandi ==="
+
+# --- Token usage ----------------------------------------------------------------
+
+SESSIONS=0 USED_FRESH=0 USED_CACHED=0 USED_OUT=0
+short() { if [ "$1" -ge 1000000 ]; then echo "$(($1 / 1000000)).$(($1 % 1000000 / 100000))M"; elif [ "$1" -ge 1000 ]; then echo "$(($1 / 1000))k"; else echo "$1"; fi; }
+count_usage() {
+  local label=$1 turns fresh cached out peak
+  IFS=$'\t' read -r turns fresh cached out peak < <(helper usage "$2")
+  [ -n "${peak:-}" ] || return 0
+  SESSIONS=$((SESSIONS + 1)) USED_FRESH=$((USED_FRESH + fresh)) USED_CACHED=$((USED_CACHED + cached)) USED_OUT=$((USED_OUT + out))
+  say "Token: yangi $(short "$fresh"), keshdan $(short "$cached"), chiqish $(short "$out"); $turns qadam, eng katta kontekst $(short "$peak")"
+  [ -f "$STATE/usage.tsv" ] || printf 'vaqt\tsessiya\tqadam\tyangi\tkeshdan\tchiqish\teng_katta_kontekst\n' > "$STATE/usage.tsv"
+  printf '%(%F %T)T\t%s\t%s\t%s\t%s\t%s\t%s\n' -1 "$label" "$turns" "$fresh" "$cached" "$out" "$peak" >> "$STATE/usage.tsv"
+}
+total_usage() { [ "$SESSIONS" -eq 0 ] || say "Jami token ($SESSIONS sessiya): yangi $(short "$USED_FRESH"), keshdan $(short "$USED_CACHED"), chiqish $(short "$USED_OUT")"; }
+trap total_usage EXIT
 
 if ! remote_has "$BASE"; then
   [ "$LEFT" -gt 0 ] || { say "Barcha fazalar $MAIN da bajarilgan, qiladigan ish yo'q"; exit 0; }
@@ -209,6 +233,7 @@ session() {
     code=$?
     { read -r S_STATE; read -r resets; read -r S_STATUS; read -r S_REASON; } < <(helper result "$out")
     [ -s "$out.err" ] || rm -f "$out.err"
+    count_usage "$label" "$out"
     if [ "$S_STATE" = limit ]; then
       printf -v now '%(%s)T' -1
       wait_for=$((resets > now ? resets - now + 60 : 900))
@@ -376,7 +401,7 @@ run_phase() {
     else
       prompt="/common:implement $PLAN $n --afk $BASE"
       [ "$attempt" -eq 1 ] || prompt+=" --fix .claude/afk/failure.md"
-      session "$label-urinish-$attempt" "$DONE_SCHEMA" "$prompt" --permission-mode auto
+      session "$label-urinish-$attempt" "$DONE_SCHEMA" "$prompt" --permission-mode auto ${MCP:+--mcp-config "$MCP"}
       session_state=$S_STATE
       if [ "$S_STATE" = ok ] && [ "$S_STATUS" = blocked ]; then PHASE_ERROR="$what: Claude davom eta olmadi: $S_REASON"; return 1; fi
       [ "$S_STATE" != error ] || { say "Sessiya xatosi: $S_REASON"; pause "${AFK_ERROR_PAUSE:-60}"; }

@@ -126,6 +126,7 @@ Hamma faza tugagach, `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, m
 | `--fixes 2` | Bitta issue'dagi tuzatish urinishlari soni |
 | `--check '<buyruq>'` | Tekshiruv buyrug'i. Berilmasa, `package.json` dan olinadi |
 | `--setup '<buyruq>'` | Tekshiruvdan oldingi tayyorgarlik, masalan `.env` ni nusxalash |
+| `--mcp <fayl>` | MCP sozlamasi. Standart: loyihadagi `.mcp.json` |
 | `--model <model>` | Claude modeli |
 | `--dry-run` | Faqat tekshiradi |
 
@@ -134,7 +135,8 @@ Bilib qo'ying:
 - Loop yonma-yon `<repo>-afk-<nom>` papkasida (git worktree) ishlaydi. `.env` kabi git'ga kirmagan fayllar u yerda bo'lmaydi: `--setup 'cp "$AFK_SOURCE/.env" . && npm ci'`.
 - To'xtatish uchun `Ctrl+C`. O'sha buyruq qayta berilsa, to'xtagan joyidan davom etadi.
 - Pro/Max obunada limit tugasa, yangilanishini kutadi. Haftalik limitda bu bir necha kun bo'lishi mumkin.
-- Log: `.claude/afk/<nom>/afk.log`.
+- MCP: loyihadagi `.mcp.json` serverlari (masalan, Playwright) AFK'da ham ishlaydi. Baza MCP'sini production'ga ulamang.
+- Log: `.claude/afk/<nom>/afk.log`. Har sessiyaning token sarfi: `.claude/afk/<nom>/usage.tsv`.
 - Yakuniy PR merge bo'lgach, tozalash: `git worktree remove ../<repo>-afk-<nom>`.
 - Birinchi marta kichik reja bilan, kompyuter yonida turib sinang.
 

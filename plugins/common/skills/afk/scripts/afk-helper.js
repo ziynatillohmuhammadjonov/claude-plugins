@@ -76,6 +76,29 @@ const commands = {
     console.log(state === "error" ? text : oneLine(out.reason || problems));
   },
 
+  // turns <TAB> new input <TAB> cached input <TAB> output <TAB> largest context
+  usage() {
+    const messages = new Map();
+    let result = null;
+    for (const line of read(file).split("\n")) {
+      let event;
+      try { event = JSON.parse(line); } catch { continue; }
+      // One message can span several events, the last one has the final numbers
+      if (event?.type === "assistant" && event.message?.usage) messages.set(event.message.id, event.message.usage);
+      if (event?.type === "result") result = event;
+    }
+    const seen = [...messages.values()].map((u) => ({
+      fresh: (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0), cached: u.cache_read_input_tokens || 0, out: u.output_tokens || 0,
+    }));
+    // The result also counts subagents; a session that was cut off has no result
+    const models = Object.values(result?.modelUsage || {}).map((u) => ({
+      fresh: (u.inputTokens || 0) + (u.cacheCreationInputTokens || 0), cached: u.cacheReadInputTokens || 0, out: u.outputTokens || 0,
+    }));
+    const sum = (key) => (models.length ? models : seen).reduce((total, u) => total + u[key], 0);
+    const peak = Math.max(0, ...seen.map((u) => u.fresh + u.cached));
+    console.log([result?.num_turns ?? messages.size, sum("fresh"), sum("cached"), sum("out"), peak].join("\t"));
+  },
+
   // Reads one CI state per line: none | pending | passed | failed
   ci() {
     const states = read("-").split("\n").map((s) => s.trim()).filter(Boolean);

@@ -20,7 +20,8 @@ Loop'ni foydalanuvchi o'z terminalida ishga tushiradi. Skriptni `--dry-run` siz 
    Xato chiqsa, sababini va uni qanday tuzatishni ayt. Test buyrug'i topilmasa, loyihadan top va `--check` bilan qayta sina.
 2. **Rejani o'qi.** Odamsiz bajarib bo'lmaydigan joylarni top: noaniq talab, hal qilinmagan savol, maxfiy kalit, tashqi xizmatda qo'lda qilinadigan ish. Topilsa, ketishdan oldin hal qilish kerakligini ayt.
 3. **Muhitni tekshir.** Loop alohida worktree'da ishlaydi, git'ga kirmagan fayllar (`.env` kabi) u yerda bo'lmaydi. Testlarga kerak bo'lsa, `--setup` ni taklif qil, masalan `--setup 'cp "$AFK_SOURCE/.env" . && npm ci'`. `.env` ichini o'qima. `docker compose exec` ham mos emas: konteyner asosiy papkani ko'radi, worktree'ni emas, natija noto'g'ri bo'ladi. O'rniga worktree'ni ulaydigan buyruq ber: `--check 'docker run --rm -v "$PWD":/var/www -w /var/www <image> php artisan test'`, `vendor` ni ham `--setup` da o'rnat.
-4. **Buyruqni ber.** To'liq yo'l bilan, `--dry-run` siz, nusxalab ishga tushiriladigan ko'rinishda. Uni alohida terminalda ishga tushirishni ayt.
+4. **MCP'ni tekshir.** AFK sessiyalarida faqat loyihadagi `.mcp.json` (yoki `--mcp <fayl>`) serverlari ishlaydi, dry-run ularni ko'rsatadi. Rejadagi ishga boshqasi kerak bo'lsa, ayt. Baza MCP'si dev bazaga, iloji bo'lsa faqat o'qish huquqi bilan ulangan bo'lsin: production bazaga ulangan bo'lsa, AFK'ni boshlashdan oldin olib tashlashni ayt. Sozlamadagi maxfiy qiymatlarni ko'rsatma.
+5. **Buyruqni ber.** To'liq yo'l bilan, `--dry-run` siz, nusxalab ishga tushiriladigan ko'rinishda. Uni alohida terminalda ishga tushirishni ayt.
 
 ## Foydalanuvchiga eslat
 
@@ -30,4 +31,4 @@ Loop'ni foydalanuvchi o'z terminalida ishga tushiradi. Skriptni `--dry-run` siz 
 - Hamma faza tugamaguncha yakuniy PR ochilmaydi. Buyruq qayta berilsa, faqat qolganlari bajariladi.
 - To'xtatish: `Ctrl+C`. O'sha buyruq qayta berilsa, to'xtagan joyidan davom etadi.
 - Obuna limiti tugasa, loop yangilanishini kutadi.
-- Log: `.claude/afk/<nom>/afk.log`.
+- Log: `.claude/afk/<nom>/afk.log`. Token sarfi: `.claude/afk/<nom>/usage.tsv`.

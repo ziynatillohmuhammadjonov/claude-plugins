@@ -128,6 +128,9 @@ Faqat `--afk <baza>` berilganda. Sessiyani `afk` skripti ishga tushirgan, yoning
 - **Bitta sessiya, bitta qadam.** Faza branch'idagi rejani o'qi (branch hali yo'q bo'lsa, bazadagini):
   - `- [ ]` topshiriq qolgan bo'lsa, faqat **birinchisini** 5-qadam bo'yicha bajar, commit va push qilib, to'xta. Keyingisini yangi sessiya oladi, PR ochma.
   - Hammasi `- [x]` bo'lsa, 6- va 7-qadamni bajar: fazani tekshir va PR och.
+- **Eslatma fayli:** `.claude/afk/notes.md`, oldingi sessiyalardan qolgan. Boshida o'qi (bo'lsa) va u aytgan joydan boshla, loyihani noldan qidirma. U maslahat xolos: kodga zid bo'lsa, kod to'g'ri. Oxirida yangila:
+  - Faqat keyingi sessiyaga vaqt tejaydigan narsa: muhim fayllar va vazifasi, qabul qilingan qaror va sababi, tuzoqlar, testni ishga tushirish usuli.
+  - Ko'pi bilan 40 qator. Eskirganini o'chir, bajarilgan ishlar ro'yxatini yozma (u git'da bor). Maxfiy ma'lumot yozma, faylni commit qilma.
 - **Savol berma.** So'rash yoki to'xtash kerak bo'lgan joyda taxmin qilib davom etma: `status: "blocked"` va aniq sababni qaytar.
 - **Commit qilinmagan o'zgarishlar:** faza branch'ida bo'lsa, ular to'xtab qolgan oldingi AFK sessiyasidan qolgan. Ko'rib chiqib, davom ettir. Boshqa joyda bo'lsa, `blocked`.
 - **Baza oldinga ketgan bo'lsa** (faza branch'i eski bazadan ochilgan): `git merge origin/<baza>` qil, conflict'larni ikkala tomon ishini saqlab hal qil va testlarni qayta ishga tushir. Rebase qilma.
