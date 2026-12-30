@@ -1,5 +1,5 @@
 {
-  "name": "claude-code-plugins",
+  "name": "ziynatilloh-plugins",
   "owner": {
     "name": "Ziynatilloh Muhammadjonov",
     "email": "ziynatillomuhammadjonov@gmail.com"
@@ -11,11 +11,13 @@
   "plugins": [
     {
       "name": "common",
+      "source": "./plugins/common",
       "description": "Hooks and skills for commits, PRs, linting, and notifications",
       "version": "1.0.0"
     },
     {
       "name": "frontend",
+      "source": "./plugins/frontend",
       "description": "Frontend development tools: FSD architecture, build checks, and test runners",
       "version": "1.0.0"
     }
