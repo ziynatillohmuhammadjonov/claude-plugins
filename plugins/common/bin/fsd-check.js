@@ -6,7 +6,7 @@ const path = require('path')
 const { execFileSync } = require('child_process')
 
 const MAX_LINES = 200
-const LAYERS = ['shared', 'entities', 'features', 'widgets', 'views', 'pages', 'app']
+const LAYERS = ['shared', 'entities', 'features', 'widgets', 'views', 'pages', 'screens', 'app']
 const args = process.argv.slice(2)
 const all = args.includes('--all')
 const src = path.resolve(args.find((a) => !a.startsWith('--')) || 'src')
@@ -75,7 +75,9 @@ for (const file of files) {
     if (!to) continue
     const up = LAYERS.indexOf(to.layer) > LAYERS.indexOf(from.layer)
     const typeOnly = from.layer === 'entities' && /^import\s+type\s/.test(statement)
-    const sideways = to.layer === from.layer && !['shared', 'app'].includes(to.layer) && to.slice !== from.slice && !typeOnly
+    // "@x" is the FSD public API for a neighbour entity
+    const crossApi = to.layer === 'entities' && spec.includes('/@x/')
+    const sideways = to.layer === from.layer && !['shared', 'app'].includes(to.layer) && to.slice !== from.slice && !typeOnly && !crossApi
     if (up || sideways) problems.direction.push(`${name} → ${spec}`)
   }
 }
