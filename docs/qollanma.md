@@ -127,7 +127,7 @@ Hamma faza tugagach, `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, m
 | `--check '<buyruq>'` | Tekshiruv buyrug'i. Berilmasa, `package.json` dan olinadi |
 | `--setup '<buyruq>'` | Tekshiruvdan oldingi tayyorgarlik, masalan `.env` ni nusxalash |
 | `--mcp <fayl>` | MCP sozlamasi. Standart: loyihadagi `.mcp.json` |
-| `--model <model>` | Kod yozish modeli. Standart: Claude sozlamangizdagi |
+| `--model <model>` | Issue, uning review'i, PR ochish va tuzatish modeli. Standart: `sonnet` |
 | `--review-model <model>` | PR review'i modeli. Standart: `opus` |
 | `--dry-run` | Faqat tekshiradi |
 

@@ -4,6 +4,7 @@
   "maxAttempts": 2,
   "maxTurns": 500,
   "timeoutMinutes": 120,
+  "model": "sonnet",
   "reviewModel": "opus",
   "prompt": ".claude/ralph.md ni o'qi va undagi qoidalarga amal qil. '{milestone}' milestone'idagi #{issue} issue'ni '{branch}' branch'ida bajar.",
   "phases": [

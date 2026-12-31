@@ -22,7 +22,7 @@ Foydalanish: afk.sh <reja fayli> [parametrlar]
   --setup <buyruq>   tekshiruvlardan oldin bajariladi (standart: paketlarni o'rnatish).
                      $AFK_SOURCE — asosiy papka, masalan: --setup 'cp "$AFK_SOURCE/.env" . && npm ci'
   --mcp <fayl>       MCP sozlamasi (standart: loyihadagi .mcp.json, git'ga kirmagan bo'lsa ham)
-  --model <model>    Claude modeli (standart: sozlamangizdagi model)
+  --model <model>    issue, uning review'i va tuzatish modeli (standart: sonnet)
   --review-model <model>
                      PR review'i modeli (standart: opus)
   --dry-run          faqat tekshiradi, hech narsa yaratmaydi
@@ -42,7 +42,7 @@ die() {
 
 # --- Arguments ---------------------------------------------------------------
 
-PLAN="" TIMEOUT=2h FIXES=2 SETUP="" MODEL="" REVIEW_MODEL=opus MCP="" DRY_RUN=0 CHECKS=()
+PLAN="" TIMEOUT=2h FIXES=2 SETUP="" MODEL=sonnet REVIEW_MODEL=opus MCP="" DRY_RUN=0 CHECKS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --timeout | --fixes | --check | --setup | --model | --review-model | --mcp)
@@ -145,7 +145,7 @@ MERGE_FLAG=$(gh repo view --json mergeCommitAllowed,squashMergeAllowed \
 [ -z "$SETUP" ] || say "Tayyorlash: $SETUP"
 for check in "${CHECKS[@]}"; do say "Tekshiruv: $check"; done
 [ -z "$MCP" ] || say "MCP: $MCP_NAMES"
-say "Model: ${MODEL:-Claude sozlamasidagi}, review: $REVIEW_MODEL"
+say "Model: $MODEL, PR review: $REVIEW_MODEL"
 git cat-file -e "origin/$MAIN:.github/workflows/close-milestone.yml" 2> /dev/null ||
   say "Eslatma: $MAIN da close-milestone.yml workflow yo'q, milestone'larni qo'lda yopasiz (uni /common:issues qo'shadi)"
 say "Sessiya chegarasi: $TIMEOUT, tuzatish urinishlari: $FIXES"
@@ -406,7 +406,7 @@ run_phase() {
     else
       prompt="/common:implement $PLAN $n --afk $BASE"
       [ "$attempt" -eq 1 ] || prompt+=" --fix .claude/afk/failure.md"
-      session "$label-urinish-$attempt" "$DONE_SCHEMA" "$prompt" --permission-mode auto ${MODEL:+--model "$MODEL"} ${MCP:+--mcp-config "$MCP"}
+      session "$label-urinish-$attempt" "$DONE_SCHEMA" "$prompt" --permission-mode auto --model "$MODEL" ${MCP:+--mcp-config "$MCP"}
       session_state=$S_STATE
       if [ "$S_STATE" = ok ] && [ "$S_STATUS" = blocked ]; then PHASE_ERROR="$what: Claude davom eta olmadi: $S_REASON"; return 1; fi
       [ "$S_STATE" != error ] || { say "Sessiya xatosi: $S_REASON"; pause "${AFK_ERROR_PAUSE:-60}"; }

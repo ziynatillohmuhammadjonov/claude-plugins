@@ -36,7 +36,7 @@ function loadConfig() {
   } catch (e) {
     die(`ralph.config.json noto'g'ri JSON: ${e.message}`)
   }
-  config = { base: 'main', maxIterations: 30, maxAttempts: 2, maxTurns: 500, timeoutMinutes: 120, reviewModel: 'opus', ...config }
+  config = { base: 'main', maxIterations: 30, maxAttempts: 2, maxTurns: 500, timeoutMinutes: 120, model: 'sonnet', reviewModel: 'opus', ...config }
   for (const key of ['maxIterations', 'maxAttempts', 'maxTurns', 'timeoutMinutes'])
     if (!Number.isInteger(config[key]) || config[key] < 1) die(`${key} musbat butun son bo'lishi kerak`)
   if (typeof config.prompt !== 'string' || !config.prompt.includes('{issue}')) die("prompt'da {issue} bo'lishi kerak")
@@ -65,9 +65,9 @@ function checkout(branch, base) {
 }
 
 // Xato matnini yoki null qaytaradi. `json` berilsa, sxemaga mos javob `json.result` ga yoziladi.
-function claude(config, prompt, { model, env = {}, extra = [], json } = {}) {
+function claude(config, prompt, { model, env = {}, extra = [], json }) {
   const args = ['-p', prompt, '--plugin-dir', PLUGIN_ROOT, '--max-turns', String(config.maxTurns),
-    ...(model ? ['--model', model] : []), ...(extra.includes('--permission-mode') ? [] : ['--permission-mode', 'auto']),
+    '--model', model, ...(extra.includes('--permission-mode') ? [] : ['--permission-mode', 'auto']),
     ...(json ? ['--output-format', 'json', '--json-schema', JSON.stringify(json.schema)] : []), ...extra]
   const run = spawnSync('claude', args, {
     stdio: ['ignore', json ? 'pipe' : 'inherit', 'inherit'],
@@ -185,7 +185,7 @@ function main() {
   if (dryRun) {
     config.phases.forEach((p, i) => console.log(`Faza ${i + 1}: ${p.milestone} → ${p.branch}`))
     console.log(`Test: ${config.check}`)
-    console.log(`Model: ${config.model || 'Claude sozlamasidagi'}, review: ${config.reviewModel}`)
+    console.log(`Model: ${config.model}, PR review: ${config.reviewModel}`)
     console.log(`Chegara: ${config.maxIterations} qadam, issue'ga ${config.maxAttempts} urinish, sessiyaga ${config.timeoutMinutes} daqiqa`)
     console.log(`Birinchi qadam: ${step.type}${step.issue ? ` #${step.issue.number} ${step.issue.title}` : ''}`)
     return
