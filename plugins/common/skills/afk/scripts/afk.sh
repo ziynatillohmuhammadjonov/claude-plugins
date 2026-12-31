@@ -324,7 +324,7 @@ gate_task() {
 
 # The whole phase is finished and its PR is open
 gate_pr() {
-  local n=$1 branch=$2 try
+  local n=$1 branch=$2
   gate_pushed "$branch" || return
   # A phase that is retried later may have been started from an older base
   git merge-base --is-ancestor "origin/$BASE" "$SHA" || { fail "$BASE oldinga ketgan. origin/$BASE ni $branch ga merge qil, conflict bo'lsa hal qil va push qil"; return 1; }

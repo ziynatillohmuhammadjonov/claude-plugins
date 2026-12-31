@@ -36,7 +36,7 @@ load() {
 send() { call sendMessage --form-string "chat_id=$CHAT" --form-string "text=${1:0:1000}" | field sent; }
 
 setup() {
-  local bot code try
+  local bot code
   command -v curl > /dev/null 2>&1 || die "curl topilmadi"
   echo "Telegram'da @BotFather ga /newbot yozib, bot oching va tokenini shu yerga qo'ying (yozganingiz ko'rinmaydi)."
   read -rsp "Token: " TOKEN || die "token o'qilmadi"
