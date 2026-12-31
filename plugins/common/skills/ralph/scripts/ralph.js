@@ -73,7 +73,7 @@ function claude(config, prompt, { model, env = {}, extra = [], json }) {
     stdio: ['ignore', json ? 'pipe' : 'inherit', 'inherit'],
     encoding: 'utf8',
     maxBuffer: 1 << 28,
-    env: { ...process.env, ...env },
+    env: { ...process.env, CLAUDE_UNATTENDED: '1', ...env }, // guard-command.js so'ramasdan rad etadi
     timeout: config.timeoutMinutes * 60000,
   })
   if (run.error?.code === 'ETIMEDOUT') return `sessiya ${config.timeoutMinutes} daqiqada tugamadi`
