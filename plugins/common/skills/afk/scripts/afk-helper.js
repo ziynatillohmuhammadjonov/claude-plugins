@@ -1,0 +1,119 @@
+#!/usr/bin/env node
+// Parsing helpers for afk.sh, so that it does not depend on jq.
+const fs = require("fs");
+const [cmd, file, arg] = process.argv.slice(2);
+const read = (f) => fs.readFileSync(f === "-" ? 0 : f, "utf8");
+const oneLine = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
+
+function phases(text) {
+  const list = [];
+  let current = null;
+  let fenced = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (/^\s*(```|~~~)/.test(line)) { fenced = !fenced; continue; }
+    if (fenced) continue;
+    const heading = line.match(/^(#{1,6})\s+(.*?)\s*$/);
+    if (heading) {
+      const phase = heading[2].match(/^Faza\s+(\d+)\s*:/i);
+      if (phase) list.push((current = { n: phase[1], title: heading[2], open: 0, done: 0, deps: null }));
+      else if (heading[1].length <= 3) current = null;
+      continue;
+    }
+    const deps = current && line.match(/^\s*\*\*Bog.?liqlik:\*\*\s*(.*)$/i);
+    // "yo'q" or "Faza 1, Faza 2: reason"
+    if (deps) current.deps = /^yo.?q/i.test(deps[1]) ? [] : deps[1].split(":")[0].match(/\d+/g);
+    const task = current && line.match(/^\s*[-*]\s+\[([ xX])\]/);
+    if (task) current[task[1] === " " ? "open" : "done"]++;
+  }
+  // No readable field (older plans): assume the phase needs every phase before it
+  list.forEach((p, i) => { p.deps ??= list.slice(0, i).map((q) => q.n); });
+  return list;
+}
+
+const commands = {
+  // number <TAB> open tasks <TAB> done tasks <TAB> needed phases (1,2 or -) <TAB> title
+  phases() {
+    const list = phases(read(file));
+    if (!list.length) throw new Error("rejada `### Faza N: ...` sarlavhasi topilmadi");
+    if (new Set(list.map((p) => p.n)).size !== list.length) throw new Error("rejada faza raqami takrorlangan");
+    for (const p of list) if (!p.open && !p.done) throw new Error(`"${p.title}" da topshiriq yo'q`);
+    for (const p of list)
+      for (const d of p.deps)
+        if (d === p.n || !list.some((q) => q.n === d)) throw new Error(`"${p.title}" noto'g'ri fazaga bog'langan: ${d}`);
+    for (const p of list) console.log([p.n, p.open, p.done, p.deps.join(",") || "-", p.title].join("\t"));
+  },
+
+  // Names of the package.json scripts worth running, in order
+  scripts() {
+    const scripts = JSON.parse(read(file)).scripts || {};
+    const pick = (...names) => names.find((n) => scripts[n]);
+    const test = /no test specified/.test(scripts.test || "") ? undefined : pick("test");
+    for (const name of [pick("lint"), pick("typecheck", "type-check", "check-types"), test, pick("build")])
+      if (name) console.log(name);
+  },
+
+  // Four lines: ok|limit|error|none, limit reset time (epoch), status/verdict, details
+  result() {
+    let limit = {};
+    let result = null;
+    for (const line of read(file).split("\n")) {
+      let event;
+      try { event = JSON.parse(line); } catch { continue; }
+      if (event?.type === "rate_limit_event") limit = event.rate_limit_info || {};
+      if (event?.type === "result") result = event;
+    }
+    const rejected = limit.status === "rejected";
+    const text = oneLine(result?.result || (result?.errors || []).join(" "));
+    const limited = result
+      ? result.is_error && (rejected || result.api_error_status === 429 || /\b(hit|reached) your\b.*\blimit|usage limit/i.test(text))
+      : rejected;
+    const state = limited ? "limit" : !result ? "none" : result.is_error ? "error" : "ok";
+    const out = result?.structured_output || {};
+    const problems = (out.problems || []).map(oneLine).join(" | ");
+    console.log(state);
+    console.log(limited && rejected && limit.resetsAt ? Math.ceil(limit.resetsAt) : 0);
+    console.log(oneLine(out.status || out.verdict));
+    console.log(state === "error" ? text : oneLine(out.reason || problems));
+  },
+
+  // turns <TAB> new input <TAB> cached input <TAB> output <TAB> largest context
+  usage() {
+    const messages = new Map();
+    let result = null;
+    for (const line of read(file).split("\n")) {
+      let event;
+      try { event = JSON.parse(line); } catch { continue; }
+      // One message can span several events, the last one has the final numbers
+      if (event?.type === "assistant" && event.message?.usage) messages.set(event.message.id, event.message.usage);
+      if (event?.type === "result") result = event;
+    }
+    const seen = [...messages.values()].map((u) => ({
+      fresh: (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0), cached: u.cache_read_input_tokens || 0, out: u.output_tokens || 0,
+    }));
+    // The result also counts subagents; a session that was cut off has no result
+    const models = Object.values(result?.modelUsage || {}).map((u) => ({
+      fresh: (u.inputTokens || 0) + (u.cacheCreationInputTokens || 0), cached: u.cacheReadInputTokens || 0, out: u.outputTokens || 0,
+    }));
+    const sum = (key) => (models.length ? models : seen).reduce((total, u) => total + u[key], 0);
+    const peak = Math.max(0, ...seen.map((u) => u.fresh + u.cached));
+    console.log([result?.num_turns ?? messages.size, sum("fresh"), sum("cached"), sum("out"), peak].join("\t"));
+  },
+
+  // Reads one CI state per line: none | pending | passed | failed
+  ci() {
+    const states = read("-").split("\n").map((s) => s.trim()).filter(Boolean);
+    const good = ["SUCCESS", "NEUTRAL", "SKIPPED"];
+    const waiting = ["PENDING", "EXPECTED"];
+    if (!states.length) console.log("none");
+    else if (states.some((s) => !good.includes(s) && !waiting.includes(s))) console.log("failed");
+    else console.log(states.some((s) => waiting.includes(s)) ? "pending" : "passed");
+  },
+};
+
+try {
+  if (!commands[cmd]) throw new Error(`noma'lum buyruq: ${cmd}`);
+  commands[cmd](arg);
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}

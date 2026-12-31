@@ -1,6 +1,6 @@
 ---
 name: commit
-description: "Git commit using Conventional Commits format. Use this skill whenever the user asks to commit changes, make a commit, save changes to git, or types /commit. Takes an argument describing the change — the skill figures out the right type, scope, and message. Handles staging, authorship attribution (AI vs human), and creates the commit."
+description: "Git commit using Conventional Commits format. Use this skill whenever the user asks to commit changes, make a commit, save changes to git, or types /commit. Takes an argument describing the change — the skill figures out the right type, scope, and message. Handles staging, authorship (always the user alone), and creates the commit."
 ---
 
 # Conventional Commit Skill
@@ -76,18 +76,9 @@ Based on the diff content:
 - **Body** (if needed): explain *why* the change was made, not *what* (the diff shows what). Wrap at 72 characters. Add a blank line between subject and body.
 - **Footer** (if needed): `BREAKING CHANGE:`, `Refs:`, `Closes:`, etc.
 
-### 4. Determine authorship
+### 4. Authorship
 
-This is important — look at the conversation history to figure out who made the changes:
-
-- **AI-authored**: Claude wrote the code in this session (you edited files, generated code, applied fixes). Add the co-author trailer:
-  ```
-  Co-Authored-By: Claude <noreply@anthropic.com>
-  ```
-
-- **Human-authored**: The user wrote the code themselves (they asked you to commit their work, or the changes were already there when the conversation started). Do NOT add any Co-Authored-By line — the commit belongs to the user alone via their git config.
-
-When in doubt (mixed authorship, or unclear), add the Co-Authored-By line — it's better to credit AI involvement than to hide it.
+Commits belong to the user alone, via their git config. Never add a `Co-Authored-By: Claude` trailer or any other AI attribution line, no matter who wrote the code.
 
 ### 5. Stage and commit
 

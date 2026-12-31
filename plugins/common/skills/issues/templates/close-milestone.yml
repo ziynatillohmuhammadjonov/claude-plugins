@@ -1,0 +1,25 @@
+# Milestone'dagi oxirgi issue yopilganda milestone'ni ham yopadi, issue qayta ochilsa, qayta ochadi.
+name: Close milestone
+
+on:
+  issues:
+    types: [closed, reopened]
+
+permissions:
+  issues: write
+
+jobs:
+  sync:
+    if: github.event.issue.milestone
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MILESTONE: repos/${{ github.repository }}/milestones/${{ github.event.issue.milestone.number }}
+    steps:
+      - run: |
+          open=$(gh api "$MILESTONE" --jq .open_issues)
+          if [ "$open" -eq 0 ]; then state=closed
+          elif [ "${{ github.event.action }}" = reopened ]; then state=open
+          else exit 0; fi
+          gh api -X PATCH "$MILESTONE" -f state="$state" --silent

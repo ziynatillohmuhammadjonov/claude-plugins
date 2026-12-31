@@ -1,0 +1,17 @@
+#!/bin/sh
+# Push'dan oldin: statik tahlil (o'rnatilgan bo'lsa) va testlar.
+set -eu
+
+# PHP kompyuterda bo'lsa bo'sh, konteynerda bo'lsa masalan: "docker compose exec -T app"
+RUN=""
+TEST="php artisan test"
+
+if [ -n "$RUN" ] && [ "$(git rev-parse --path-format=absolute --git-dir)" != "$(git rev-parse --path-format=absolute --git-common-dir)" ]; then
+  echo "pre-push: worktree'da konteyner tekshiruvi o'tkazib yuborildi" >&2
+  exit 0
+fi
+
+if [ -f vendor/bin/phpstan ]; then
+  $RUN vendor/bin/phpstan analyse --no-progress --memory-limit=1G < /dev/null
+fi
+$RUN $TEST < /dev/null

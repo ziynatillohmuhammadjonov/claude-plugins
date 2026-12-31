@@ -17,6 +17,13 @@ Status line kerak bo'lsa, Claude Code ichida `/common:setup-statusline` ni ishga
 
 > Plugin orqali o'rnatilganda buyruqning to'liq nomi plugin nomi bilan yoziladi: `/common:prd`, `/frontend:build`. Quyida qisqalik uchun `/prd` deb yozilgan.
 
+Har bir loyihada bir marta `/common:setup-hooks` ni ishga tushiring:
+
+- **React, Next.js, NestJS:** Husky va lint-staged. Commit'dan oldin linter, push'dan oldin type check va testlar.
+- **PHP, Laravel:** `.githooks/`. Commit'dan oldin Pint, push'dan oldin PHPStan (bo'lsa) va testlar. PHP Docker konteynerida bo'lsa ham ishlaydi, konteyner yoqilgan bo'lishi kerak.
+
+Keyin o'zgargan fayllarni commit qiling.
+
 ## 2. Umumiy tartib
 
 ```
@@ -29,7 +36,7 @@ Status line kerak bo'lsa, Claude Code ichida `/common:setup-statusline` ni ishga
 | `/plan-phase` | Qanday bosqichlarda? | `docs/plan-phase-<nom>.md` |
 | `/research` | Qaysi texnik yechim bilan? | `docs/research-<nom>.md` |
 | `/issues` | GitHub'da kuzatish | Milestone va issue'lar |
-| `/implement` | Bajarish | Branch, commit'lar va PR |
+| `/implement` yoki `/afk` | Bajarish | Branch, commit'lar va PR |
 
 Har bosqichdan keyin natijani o'qib chiqing. Xatoni hujjatda tuzatish kodda tuzatishdan ancha oson.
 
@@ -49,7 +56,11 @@ Tavsif qancha aniq bo'lsa, savol shuncha kam bo'ladi. Natijada "Skoup ichida ema
 /plan-phase docs/prd-user-login.md
 ```
 
-Har bir faza ishlaydigan natija berishini va 5 tadan ortiq topshiriq yo'qligini tekshiring.
+Rejada shularni tekshiring:
+
+- Har faza o'zi ishlaydigan natija beradi va 5 tadan ortiq topshirig'i yo'q.
+- `Bog'liqlik` maydoni `yo'q`: fazani boshqalarisiz ham bajarib, merge qilish mumkin.
+- Birinchi topshiriq `Tracer bullet:`, ya'ni UI'dan bazagacha ishlaydigan eng ingichka yo'l. Qolganlari uni kengaytiradi.
 
 ### 3.3. Texnik yechimni tanlash
 
@@ -67,13 +78,13 @@ Birinchi marta ishlatilganda loyihaning `CLAUDE.md` fayliga bitta qoida qo'shila
 /issues docs/plan-phase-user-login.md
 ```
 
-Avval ro'yxat ko'rsatiladi, siz tasdiqlagandan keyingina GitHub'ga yoziladi.
+Avval ro'yxat ko'rsatiladi, siz tasdiqlagandan keyingina GitHub'ga yoziladi. Loyihada birinchi marta `.github/workflows/close-milestone.yml` ham qo'shiladi: u milestone'dagi oxirgi issue yopilganda milestone'ni yopadi.
 
 > Shundan keyin rejadagi faza va topshiriq nomlarini o'zgartirmang: `/implement` milestone va issue'larni nomi bo'yicha topadi.
 
 ### 3.5. Hujjatlarni merge qilish
 
-`/implement` rejani asosiy branch'dan (`main`) o'qiydi. Shuning uchun `docs/` va `CLAUDE.md` o'zgarishlarini PR qilib, merge qiling:
+`/implement` rejani asosiy branch'dan (`main`) o'qiydi. Shuning uchun `docs/`, `CLAUDE.md` va `.github/workflows/` o'zgarishlarini PR qilib, merge qiling:
 
 ```
 /pr login uchun PRD, reja va research hujjatlari
@@ -92,6 +103,44 @@ Skill birinchi tugallanmagan fazani oladi, `feat/user-login-faza-1` branch'ini o
 1. PR'ni ko'rib chiqing va merge qiling. Issue'larni GitHub o'zi yopadi.
 2. `/clear` bilan yangi sessiya boshlang.
 3. Keyingi faza uchun `/implement` ni o'sha buyruq bilan qayta ishga tushiring.
+
+### 3.8. AFK rejim: barcha fazalar birdaniga
+
+Kompyuterni qoldirib ketmoqchi bo'lsangiz, 3.5-qadamdan keyin `/implement` o'rniga:
+
+```
+/afk docs/plan-phase-user-login.md --timeout 90m
+```
+
+Skill hammasi tayyorligini tekshirib, terminalda ishga tushiriladigan buyruqni beradi. Loop'ni o'zi boshlamaydi. Loop har faza uchun:
+
+1. Har issue'ni yangi Claude sessiyasida bajaradi (avval test, keyin kod). Sessiya commit'dan oldin o'z ishini yengil review qilib, xatolarini tuzatadi. Keyin skript testlarni o'zi tekshiradi.
+2. Issue'lar tugagach PR ochadi, CI'ni va alohida sessiyadagi review'ni tekshiradi. Biror qadam o'tmasa, 2 martagacha tuzattiradi, keyin bu fazani chetga qo'yadi va unga bog'liq bo'lmagan fazalarga o'tadi.
+3. PR'ni `afk/user-login` branch'iga merge qiladi va keyingi fazaga o'tadi.
+
+Hamma faza tugagach, `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, merge qilasiz, issue va milestone'lar shunda yopiladi.
+
+| Parametr | Vazifasi |
+|---|---|
+| `--timeout 90m` | Bitta sessiya (bitta issue) chegarasi (`2m`, `90m`, `3h`). Standart: `2h` |
+| `--fixes 2` | Bitta issue'dagi tuzatish urinishlari soni |
+| `--check '<buyruq>'` | Tekshiruv buyrug'i. Berilmasa, `package.json` dan olinadi |
+| `--setup '<buyruq>'` | Tekshiruvdan oldingi tayyorgarlik, masalan `.env` ni nusxalash |
+| `--mcp <fayl>` | MCP sozlamasi. Standart: loyihadagi `.mcp.json` |
+| `--model <model>` | Issue, uning review'i, PR ochish va tuzatish modeli. Standart: `sonnet` |
+| `--review-model <model>` | PR review'i modeli. Standart: `opus` |
+| `--dry-run` | Faqat tekshiradi |
+
+Bilib qo'ying:
+
+- Loop yonma-yon `<repo>-afk-<nom>` papkasida (git worktree) ishlaydi. `.env` kabi git'ga kirmagan fayllar u yerda bo'lmaydi: `--setup 'cp "$AFK_SOURCE/.env" . && npm ci'`.
+- To'xtatish uchun `Ctrl+C`. O'sha buyruq qayta berilsa, to'xtagan joyidan davom etadi.
+- Pro/Max obunada limit tugasa, yangilanishini kutadi. Haftalik limitda bu bir necha kun bo'lishi mumkin.
+- MCP: loyihadagi `.mcp.json` serverlari (masalan, Playwright) AFK'da ham ishlaydi. Baza MCP'sini production'ga ulamang.
+- Log: `.claude/afk/<nom>/afk.log`. Har sessiyaning token sarfi: `.claude/afk/<nom>/usage.tsv`.
+- Yakuniy PR merge bo'lgach, tozalash: `git worktree remove ../<repo>-afk-<nom>`.
+- Birinchi marta kichik reja bilan, kompyuter yonida turib sinang.
+- Zaxira variant: Stop hook'li klassik loop, [`/ralph`](ralph.md).
 
 ## 4. Boshqa skill'lar
 
@@ -123,6 +172,8 @@ Avtomatik ishlaydiganlar:
 | `/implement`: reja `main` da topilmadi | 3.5-qadamni bajaring |
 | `/implement`: milestone yoki issue topilmadi | `/issues` ni ishga tushiring. Rejada nomlar o'zgargan bo'lsa, GitHub'dagi nomlar bilan moslang |
 | `/implement` yarmida to'xtadi | Sababini hal qilib, o'sha buyruqni qayta yozing. Mavjud branch'dan davom etadi |
+| `/implement`: test buyrug'i yo'q | Avval test sozlang: topshiriq faqat testlar yashil bo'lganda tugagan hisoblanadi |
+| AFK loop to'xtadi yoki hamma faza tugamadi | `.claude/afk/<nom>/afk.log` oxiridagi `TO'XTADI` yoki `✗` sababini hal qilib, o'sha buyruqni qayta bering |
 | PR linter tufayli ochilmadi | Linter xatolarini tuzating, keyin PR'ni qayta oching |
 | `gh` ruxsat xatosi berdi | `gh auth status` bilan tekshiring, kerak bo'lsa `gh auth login` |
 | Status line ranglari noto'g'ri | tmux'da `~/.tmux.conf` ga `set -as terminal-features ",*:RGB"` qo'shib, tmux'ni qayta ishga tushiring |

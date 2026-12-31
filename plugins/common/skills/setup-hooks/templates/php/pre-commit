@@ -1,0 +1,31 @@
+#!/bin/sh
+# Commit'dan oldin: faqat staged PHP fayllar formatini Pint bilan to'g'rilaydi.
+set -eu
+
+# PHP kompyuterda bo'lsa bo'sh, konteynerda bo'lsa masalan: "docker compose exec -T app"
+RUN=""
+
+staged() { git diff --cached --name-only --diff-filter=ACMR "$@" -- '*.php' ':(exclude)*.blade.php'; }
+[ -n "$(staged)" ] || exit 0
+
+# Konteynerga asosiy papka ulangan, worktree'dagi kodni u ko'rmaydi
+if [ -n "$RUN" ] && [ "$(git rev-parse --path-format=absolute --git-dir)" != "$(git rev-parse --path-format=absolute --git-common-dir)" ]; then
+  echo "pre-commit: worktree'da konteyner tekshiruvi o'tkazib yuborildi" >&2
+  exit 0
+fi
+
+if [ ! -f vendor/bin/pint ]; then
+  echo "pre-commit: vendor/bin/pint yo'q, avval composer install qiling" >&2
+  exit 1
+fi
+
+if staged -z | xargs -0 git diff --quiet --; then
+  staged -z | xargs -0 $RUN vendor/bin/pint
+  staged -z | xargs -0 git add --
+else
+  # Fayl qisman stage qilingan: avtomatik tuzatish ortiqcha qatorlarni commit'ga qo'shib yuborardi
+  staged -z | xargs -0 $RUN vendor/bin/pint --test || {
+    echo "pre-commit: formatni to'g'rilang (vendor/bin/pint) va qayta stage qiling" >&2
+    exit 1
+  }
+fi

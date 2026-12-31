@@ -1,6 +1,6 @@
 ---
 name: pr
-description: "Create a GitHub pull request with a Conventional Commits-style title and structured description. Use this skill whenever the user asks to open a PR, create a pull request, push and open a PR, or types /pr. Takes an argument describing the change — the skill figures out the right type, scope, title, and body. Handles pushing the branch and proper authorship attribution (AI vs human)."
+description: "Create a GitHub pull request with a Conventional Commits-style title and structured description. Use this skill whenever the user asks to open a PR, create a pull request, push and open a PR, or types /pr. Takes an argument describing the change — the skill figures out the right type, scope, title, and body. Handles pushing the branch and authorship (always the user alone)."
 ---
 
 # Pull Request Skill
@@ -94,18 +94,9 @@ Based on the full diff:
 - **Changes**: the *what* — specific things that changed, organized logically
 - **Test plan**: how a reviewer can verify correctness
 
-### 4. Determine authorship attribution
+### 4. Authorship
 
-Look at the conversation history to figure out who made the changes:
-
-- **AI-authored**: Claude wrote the code in this session. Add at the end of the body:
-  ```
-  🤖 Generated with [Claude Code](https://claude.com/claude-code)
-  ```
-
-- **Human-authored**: The user wrote the code themselves. Do NOT add the Claude attribution line — the PR belongs to the user alone.
-
-When in doubt (mixed authorship), add the attribution — better to credit AI involvement than to hide it.
+The PR belongs to the user alone. Never add a "Generated with Claude Code" line or any other AI attribution, no matter who wrote the code.
 
 ### 5. Push and create the PR
 
