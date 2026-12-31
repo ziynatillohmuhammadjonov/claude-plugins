@@ -11,6 +11,7 @@ gh auth login
 claude plugin marketplace add ziynatillohmuhammadjonov/claude-plugins
 claude plugin install common@ziynatilloh-plugins
 claude plugin install frontend@ziynatilloh-plugins   # faqat frontend loyihalar uchun
+claude plugin install expo@ziynatilloh-plugins       # faqat Expo loyihalar uchun
 claude plugin install laravel@ziynatilloh-plugins    # faqat Laravel loyihalar uchun
 claude plugin install nestjs@ziynatilloh-plugins     # faqat NestJS loyihalar uchun
 ```
@@ -157,7 +158,9 @@ Bilib qo'ying:
 | `/laravel-architecture [vazifa]` | Laravel kodini qatlamlarga bo'lib yozish uchun, masalan `/laravel-architecture mijozlar CRUD`. Laravel kodi yozilganda o'zi ham ishga tushadi |
 | `/nestjs-architecture [vazifa]` | NestJS kodini best practice bo'yicha yozish uchun. NestJS kodi yozilganda o'zi ham ishga tushadi |
 | `/page [vazifa]` | Sahifani accessibility, performance va SEO qoidalari bilan yozish uchun. Sahifa yozilganda o'zi ham ishga tushadi |
-| `/laravel-review`, `/nestjs-review`, `/frontend-review` `[papka]` | Kodni tekshirib, `docs/review-<nom>.md` ga yozish uchun. Kodni o'zgartirmaydi. Tuzatish: hisobotni yozish skill'iga bering, masalan `/laravel-architecture docs/review-sales.md`. `--init` ildizga `/code-review` uchun `REVIEW.md` qo'yadi |
+| `/expo-architecture [vazifa]` | Expo ilovasiga kod yozish uchun. Expo kodi yozilganda o'zi ham ishga tushadi |
+| `/ui-ux-fix [hisobot yoki ekran]` | UI/UX muammolarini tuzatish uchun, masalan `/ui-ux-fix docs/review-cart.md` yoki `/ui-ux-fix savat ekranida tugmalar kichik` |
+| `/laravel-review`, `/nestjs-review`, `/frontend-review`, `/expo-review` `[papka]` | Kodni tekshirib, `docs/review-<nom>.md` ga yozish uchun. Kodni o'zgartirmaydi. Tuzatish: hisobotni yozish skill'iga bering, masalan `/laravel-architecture docs/review-sales.md`. `--init` ildizga `/code-review` uchun `REVIEW.md` qo'yadi |
 | `/build`, `/test [pattern]` | Build yoki testlarni ishga tushirish uchun, JS va PHP loyihalarda |
 
 Avtomatik ishlaydiganlar:

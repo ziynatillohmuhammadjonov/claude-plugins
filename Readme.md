@@ -24,6 +24,7 @@ plugins/
       fixes/SKILL.md             # /fixes — Xatolarni topib hujjatlashtirish
       build/SKILL.md             # /build — Build va xatolari
       test/SKILL.md              # /test — JS va PHP testlari
+      ui-ux-fix/SKILL.md         # /ui-ux-fix — UI/UX muammolarini tuzatish
       setup-hooks/SKILL.md       # /setup-hooks — Husky yoki PHP git hook'larini o'rnatish
       setup-statusline/SKILL.md  # /setup-statusline — Status line o'rnatish
 
@@ -32,6 +33,11 @@ plugins/
       fsd/SKILL.md               # /fsd — Soddalashtirilgan Feature-Sliced Design
       page/SKILL.md              # /page — Accessibility, performance va SEO bilan sahifa yozish
       frontend-review/SKILL.md   # /frontend-review — Tekshirib, hisobot yozish
+
+  expo/                          # Expo (React Native) loyihalar uchun
+    skills/
+      expo-architecture/SKILL.md     # /expo-architecture — Expo qoidalari
+      expo-review/SKILL.md           # /expo-review — Kod va UI/UX'ni tekshirib, hisobot yozish
 
   laravel/                       # Laravel loyihalar uchun
     skills/
@@ -65,6 +71,7 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 | `/fixes [qamrov]` | Skill | Xatolarni topib, har birini alohida `docs/fix-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. |
 | `/build` | Skill | Loyihani build qilib, xatolarini ko'rsatadi. Tuzatmaydi. |
 | `/test [fayl yoki nom]` | Skill | Testlarni ishga tushiradi: Vitest, Jest, Playwright, Pest, PHPUnit, kerak bo'lsa Docker ichida. |
+| `/ui-ux-fix [hisobot yoki ekran]` | Skill | Web va mobil UI/UX muammolarini loyiha dizayni doirasida tuzatadi. [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) o'rnatilgan bo'lsa, undan maslahat oladi. |
 | `/setup-hooks [js\|php]` | Skill | Git hook'larni o'rnatadi: JS/TS uchun Husky va lint-staged, PHP/Laravel uchun Pint. Har loyihada bir marta ishlatiladi. |
 | `/setup-statusline` | Skill | Gruvbox ranglaridagi status line'ni (papka, git branch, model, kontekst foizi) `~/.claude/` ga o'rnatadi. Har kompyuterda bir marta ishlatiladi. |
 | Lint before PR | Hook | Runs the project's linters before `gh pr create`: the `lint` script, ESLint or Biome, and Pint and PHPStan for PHP (on the host or in a running compose service). Blocks PR if one fails. |
@@ -82,7 +89,16 @@ Frontend loyihalar uchun (React, Next.js, Vue, Vite).
 |-------|---------|-------------|
 | **FSD** | `/fsd [vazifa]` | Soddalashtirilgan Feature-Sliced Design: tekis slice'lar, re-export fayllarsiz, har fayl ko'pi bilan 200 qator. Mos loyihada kod yozilganda o'zi ham ishga tushadi. |
 | **Page** | `/page [vazifa]` | Sahifani accessibility, performance va SEO qoidalari bilan yozadi, ochiq sahifaga meta teglar va JSON-LD qo'yadi. Sahifa yozilganda o'zi ham ishga tushadi. |
-| **Review** | `/frontend-review [papka, sahifa yoki URL] [--full] [--init]` | Kodni va sahifani tekshirib, `docs/review-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. `--full`: Lighthouse bilan. |
+| **Review** | `/frontend-review [papka, sahifa yoki URL] [--full] [--init]` | Kod, sahifa va UI/UX'ni tekshirib, `docs/review-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. `--full`: Lighthouse bilan. |
+
+### expo
+
+Expo (React Native) loyihalar uchun.
+
+| Skill | Command | Description |
+|-------|---------|-------------|
+| **Architecture** | `/expo-architecture [vazifa]` | Router, tuzilish, paketlar, tezlik, token saqlash va EAS Update qoidalari. Expo kodi yozilganda o'zi ham ishga tushadi. |
+| **Review** | `/expo-review [papka yoki ekran] [--init]` | `expo-doctor`, kod va mobil UI/UX'ni tekshirib, `docs/review-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. |
 
 ### laravel
 
@@ -112,6 +128,8 @@ Yozish skill'lari faqat kod yozadi, review skill'lari faqat hisobot yozadi:
 /laravel-architecture docs/review-<nom>.md   # hisobot bo'yicha tuzatish
 ```
 
+Frontend va Expo hisobotidagi UI/UX bandlarini `/ui-ux-fix docs/review-<nom>.md` tuzatadi.
+
 `--init` loyiha ildiziga `REVIEW.md` qo'yadi: `/code-review`, `/afk` va `/ralph` review'lari shu qoidalarga ham qaraydi. U hisobot emas, qoidalar ro'yxati.
 
 ## Installation
@@ -122,9 +140,12 @@ Add this repo as a marketplace, then install the plugins you need:
 claude plugin marketplace add ziynatillohmuhammadjonov/claude-plugins
 claude plugin install common@ziynatilloh-plugins
 claude plugin install frontend@ziynatilloh-plugins
+claude plugin install expo@ziynatilloh-plugins
 claude plugin install laravel@ziynatilloh-plugins
 claude plugin install nestjs@ziynatilloh-plugins
 ```
+
+`frontend` and `expo` depend on `common`, which is installed with them.
 
 To install from a local clone, pass its path instead: `claude plugin marketplace add /path/to/claude-plugins`.
 
