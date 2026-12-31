@@ -18,6 +18,8 @@ claude plugin install nestjs@ziynatilloh-plugins     # faqat NestJS loyihalar uc
 
 Status line kerak bo'lsa, Claude Code ichida `/common:setup-statusline` ni ishga tushiring.
 
+**Xavfsizlik:** `/common:setup-permissions` Claude'ni loyiha papkasi bilan cheklaydi. Boshqa papka kerak bo'lsa, sessiyada `/add-dir <papka>` bering.
+
 > Plugin orqali o'rnatilganda buyruqning to'liq nomi plugin nomi bilan yoziladi: `/common:prd`, `/frontend:page`. Quyida qisqalik uchun `/prd` deb yozilgan.
 
 Har bir loyihada bir marta `/common:setup-hooks` ni ishga tushiring:

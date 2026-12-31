@@ -292,6 +292,19 @@ session() {
   done
 }
 
+# Flags for the sessions that write code. With /setup-permissions the sandbox has no Docker, so a
+# `docker run` that the user gave in --check is let out of it: that exact command, not every `docker run`.
+work_flags() {
+  local rules
+  rules=$(cat "$PLUGIN_ROOT/skills/setup-permissions/references/unattended.md")
+  WORK_FLAGS=(
+    --append-system-prompt "$rules"$'\n\nLoyihaning tekshiruv buyruqlari, aynan shu ko\'rinishda ishlat (oxiriga filtr qo\'shish mumkin):\n'"$(printf -- '- %s\n' "${CHECKS[@]}")"
+    --settings "$(node -e 'const out = process.argv.slice(1).filter((c) => /^docker run /.test(c) && !/[;|&\n]/.test(c))
+      console.log(JSON.stringify({ sandbox: { excludedCommands: out.map((c) => `${c} *`) } }))' "${CHECKS[@]}")"
+  )
+}
+work_flags
+
 # --- Gates: every one must pass before a merge ----------------------------------
 
 FAILURE="" PR="" SHA=""
@@ -451,7 +464,7 @@ run_phase() {
     else
       prompt="/common:implement $PLAN $n --afk $BASE"
       [ "$attempt" -eq 1 ] || prompt+=" --fix .claude/afk/failure.md"
-      session "$label-urinish-$attempt" "$DONE_SCHEMA" "$prompt" --permission-mode auto --model "$MODEL" ${MCP:+--mcp-config "$MCP"}
+      session "$label-urinish-$attempt" "$DONE_SCHEMA" "$prompt" --permission-mode auto --model "$MODEL" "${WORK_FLAGS[@]}" ${MCP:+--mcp-config "$MCP"}
       session_state=$S_STATE
       if [ "$S_STATE" = ok ] && [ "$S_STATUS" = blocked ]; then PHASE_ERROR="$what: Claude davom eta olmadi: $S_REASON"; return 1; fi
       [ "$S_STATE" != error ] || { say "Sessiya xatosi: $S_REASON"; pause "${AFK_ERROR_PAUSE:-60}"; }
