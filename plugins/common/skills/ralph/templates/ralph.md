@@ -8,7 +8,7 @@
 ## Bajarish
 
 - Avval test, keyin kod (TDD).
-- Har o'zgarishdan keyin testlarni ishga tushir.
+- Har o'zgarishdan keyin testlarni ishga tushir. Paket menejerini prompt'dagi tekshiruv buyrug'idan ol (pnpm, yarn, npm), boshqasini ishlatma.
 - 5 urinishdan keyin ham testlar qizil bo'lsa, to'xta: issue'ga muammoni izoh qilib yoz va uni ochiq qoldir.
 
 ## Tugatish

@@ -14,6 +14,19 @@ const die = (msg) => {
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 const gitOk = (...args) => spawnSync('git', args, { stdio: 'ignore' }).status === 0
 
+// Paket menejeri lock fayldan, buyruqlar package.json dan: `/afk` dagi tartib bilan bir xil.
+function detectCheck() {
+  if (!fs.existsSync('package.json')) die("package.json yo'q. Test buyrug'ini config'dagi check ga yozing")
+  const locks = { 'pnpm-lock.yaml': 'pnpm', 'yarn.lock': 'yarn', 'bun.lock': 'bun', 'bun.lockb': 'bun', 'package-lock.json': 'npm' }
+  const lock = Object.keys(locks).find((file) => fs.existsSync(file))
+  const declared = JSON.parse(fs.readFileSync('package.json', 'utf8')).packageManager?.split('@')[0]
+  const runner = locks[lock] || declared || 'npm'
+  const helper = path.join(PLUGIN_ROOT, 'skills/afk/scripts/afk-helper.js')
+  const scripts = execFileSync('node', [helper, 'scripts', 'package.json'], { encoding: 'utf8' }).split('\n').filter(Boolean)
+  if (!scripts.includes('test')) die("package.json da test buyrug'i yo'q. Uni config'dagi check ga yozing")
+  return scripts.map((name) => `${runner} run ${name}`).join(' && ')
+}
+
 function loadConfig() {
   if (!fs.existsSync('.claude/ralph.config.json')) die(".claude/ralph.config.json yo'q")
   if (!fs.existsSync('.claude/ralph.md')) die(".claude/ralph.md yo'q")
@@ -34,6 +47,7 @@ function loadConfig() {
   }
   if (new Set(config.phases.map((p) => p.branch)).size !== config.phases.length)
     die("har fazaning branch'i alohida bo'lishi kerak")
+  config.check ||= detectCheck()
   return config
 }
 
@@ -88,7 +102,7 @@ function main() {
   let step = decide(config)
   if (dryRun) {
     config.phases.forEach((p, i) => console.log(`Faza ${i + 1}: ${p.milestone} → ${p.branch}`))
-    console.log(`Test: ${config.check || "YO'Q (tavsiya: check ni yozing)"}`)
+    console.log(`Test: ${config.check}`)
     console.log(`Chegara: ${config.maxIterations} qadam, issue'ga ${config.maxAttempts} urinish, sessiyaga ${config.timeoutMinutes} daqiqa`)
     console.log(`Birinchi qadam: ${step.type}${step.issue ? ` #${step.issue.number} ${step.issue.title}` : ''}`)
     return
@@ -111,7 +125,8 @@ function main() {
 
     if (step.type === 'issue') {
       const values = { milestone, branch, issue: String(step.issue.number) }
-      const prompt = config.prompt.replace(/\{(milestone|branch|issue)\}/g, (_, k) => values[k])
+      const prompt = config.prompt.replace(/\{(milestone|branch|issue)\}/g, (_, k) => values[k]) +
+        `\n\nTekshiruv buyrug'i: ${config.check}`
       fs.writeFileSync(stateFile, JSON.stringify({ config, step }))
       const error = claude(config, prompt, { model: config.model, env: { RALPH_STATE: stateFile }, extra: ['--settings', settings] })
       if (error) die(error)

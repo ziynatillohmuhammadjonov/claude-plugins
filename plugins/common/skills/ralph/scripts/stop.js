@@ -29,7 +29,7 @@ function decide(config) {
 
 // Yopilgan issue testlar yashil bo'lsagina tugagan. Qizil bo'lsa, issue qayta ochiladi.
 function verify(config, step) {
-  if (!config.check || step.type !== 'issue') return
+  if (step.type !== 'issue') return
   const { milestone } = config.phases[step.phase]
   if (openIssues(milestone).some((i) => i.number === step.issue.number)) return
   const run = spawnSync('bash', ['-c', config.check], { encoding: 'utf8', maxBuffer: 1 << 28 })

@@ -28,7 +28,7 @@ To'xtatish: `Ctrl+C`. Qayta bersangiz, qolgan issue'lardan davom etadi, chunki h
 |---|---|---|
 | `phases` | Har faza uchun `milestone` (GitHub'dagi aniq nom) va `branch` | majburiy |
 | `prompt` | Issue sessiyasi matni. `{issue}`, `{milestone}`, `{branch}` almashtiriladi | majburiy |
-| `check` | Test buyrug'i. Yiqilsa, yopilgan issue qayta ochiladi. Yozilmasa, testlar mustaqil tekshirilmaydi | yo'q |
+| `check` | Tekshiruv buyrug'i. Yiqilsa, yopilgan issue qayta ochiladi. Laravel kabi `package.json` siz loyihada o'zingiz yozasiz | avtomatik: paket menejeri (pnpm, yarn, bun, npm) lock fayldan, lint, typecheck, test, build `package.json` dan |
 | `base` | PR ochiladigan branch | `main` |
 | `maxIterations` | Bitta ishga tushirishdagi qadamlar (issue va PR) | 10 |
 | `maxAttempts` | Bitta issue yoki PR'ga urinishlar | 2 |

@@ -1,12 +1,11 @@
 {
   "base": "main",
-  "check": "npm test",
   "maxIterations": 10,
   "maxAttempts": 2,
   "maxTurns": 500,
   "timeoutMinutes": 120,
   "prompt": ".claude/ralph.md ni o'qi va undagi qoidalarga amal qil. '{milestone}' milestone'idagi #{issue} issue'ni '{branch}' branch'ida bajar.",
   "phases": [
-    { "milestone": "Faza 1: ...", "branch": "feature/phase-1" }
+    { "milestone": "Faza 1: ...", "branch": "feat/phase-1" }
   ]
 }
