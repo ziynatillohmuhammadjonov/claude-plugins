@@ -17,7 +17,7 @@ claude plugin install nestjs@ziynatilloh-plugins     # faqat NestJS loyihalar uc
 
 Status line kerak bo'lsa, Claude Code ichida `/common:setup-statusline` ni ishga tushiring.
 
-> Plugin orqali o'rnatilganda buyruqning to'liq nomi plugin nomi bilan yoziladi: `/common:prd`, `/frontend:build`. Quyida qisqalik uchun `/prd` deb yozilgan.
+> Plugin orqali o'rnatilganda buyruqning to'liq nomi plugin nomi bilan yoziladi: `/common:prd`, `/frontend:page`. Quyida qisqalik uchun `/prd` deb yozilgan.
 
 Har bir loyihada bir marta `/common:setup-hooks` ni ishga tushiring:
 
@@ -158,11 +158,11 @@ Bilib qo'ying:
 | `/nestjs-architecture [vazifa]` | NestJS kodini best practice bo'yicha yozish uchun. NestJS kodi yozilganda o'zi ham ishga tushadi |
 | `/page [vazifa]` | Sahifani accessibility, performance va SEO qoidalari bilan yozish uchun. Sahifa yozilganda o'zi ham ishga tushadi |
 | `/laravel-review`, `/nestjs-review`, `/frontend-review` `[papka]` | Kodni tekshirib, `docs/review-<nom>.md` ga yozish uchun. Kodni o'zgartirmaydi. Tuzatish: hisobotni yozish skill'iga bering, masalan `/laravel-architecture docs/review-sales.md`. `--init` ildizga `/code-review` uchun `REVIEW.md` qo'yadi |
-| `/build`, `/test [pattern]` | Frontend loyihada build yoki testlarni ishga tushirish uchun |
+| `/build`, `/test [pattern]` | Build yoki testlarni ishga tushirish uchun, JS va PHP loyihalarda |
 
 Avtomatik ishlaydiganlar:
 
-- **PR oldidan linter:** loyihada linter bo'lsa, `gh pr create` dan oldin ishga tushadi. Xato chiqsa, PR ochilmaydi.
+- **PR oldidan linter:** loyihada linter (ESLint, Biome, Pint, PHPStan) bo'lsa, `gh pr create` dan oldin ishga tushadi. Xato chiqsa, PR ochilmaydi.
 - **Bildirishnoma:** Claude sizdan javob kutsa, desktop'da xabar chiqadi.
 
 ## 5. Qaysi yo'lni tanlash

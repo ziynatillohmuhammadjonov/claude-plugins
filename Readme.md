@@ -22,6 +22,8 @@ plugins/
       afk/SKILL.md               # /afk — Barcha fazalarni odamsiz bajarish (Ralph loop)
       ralph/SKILL.md             # /ralph — Zaxira loop: Stop hook'li klassik Ralph
       fixes/SKILL.md             # /fixes — Xatolarni topib hujjatlashtirish
+      build/SKILL.md             # /build — Build va xatolari
+      test/SKILL.md              # /test — JS va PHP testlari
       setup-hooks/SKILL.md       # /setup-hooks — Husky yoki PHP git hook'larini o'rnatish
       setup-statusline/SKILL.md  # /setup-statusline — Status line o'rnatish
 
@@ -30,8 +32,6 @@ plugins/
       fsd/SKILL.md               # /fsd — Soddalashtirilgan Feature-Sliced Design
       page/SKILL.md              # /page — Accessibility, performance va SEO bilan sahifa yozish
       frontend-review/SKILL.md   # /frontend-review — Tekshirib, hisobot yozish
-      build/SKILL.md             # /build — Build runner
-      test/SKILL.md              # /test — Test runner
 
   laravel/                       # Laravel loyihalar uchun
     skills/
@@ -63,9 +63,11 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 | `/afk <reja fayli> [parametrlar]` | Skill | Barcha fazalarni odamsiz bajaradigan loop'ga tayyorgarlikni tekshirib, terminal buyrug'ini beradi. Faza PR'lari `afk/<nom>` ga merge bo'ladi, `main` ga bitta yakuniy PR ochiladi. |
 | `/ralph <reja fayli>` | Skill | `/afk` ning zaxirasi: Stop hook'li klassik Ralph loop. Loyihaga sozlama yozib, terminal buyrug'ini beradi. [Qo'llanma](docs/ralph.md). |
 | `/fixes [qamrov]` | Skill | Xatolarni topib, har birini alohida `docs/fix-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. |
+| `/build` | Skill | Loyihani build qilib, xatolarini ko'rsatadi. Tuzatmaydi. |
+| `/test [fayl yoki nom]` | Skill | Testlarni ishga tushiradi: Vitest, Jest, Playwright, Pest, PHPUnit, kerak bo'lsa Docker ichida. |
 | `/setup-hooks [js\|php]` | Skill | Git hook'larni o'rnatadi: JS/TS uchun Husky va lint-staged, PHP/Laravel uchun Pint. Har loyihada bir marta ishlatiladi. |
 | `/setup-statusline` | Skill | Gruvbox ranglaridagi status line'ni (papka, git branch, model, kontekst foizi) `~/.claude/` ga o'rnatadi. Har kompyuterda bir marta ishlatiladi. |
-| Lint before PR | Hook | Runs the project's linter before `gh pr create`. Blocks PR if lint fails. |
+| Lint before PR | Hook | Runs the project's linters before `gh pr create`: the `lint` script, ESLint or Biome, and Pint and PHPStan for PHP (on the host or in a running compose service). Blocks PR if one fails. |
 | Notification | Hook | Desktop notification (Linux/macOS/WSL) when Claude asks a question. |
 
 Feature ustida ishlash tartibi: `/prd` → `/plan-phase` → `/research` → `/issues` → `/implement` (har bir faza uchun) yoki `/afk` (hammasi birdaniga).
@@ -81,8 +83,6 @@ Frontend loyihalar uchun (React, Next.js, Vue, Vite).
 | **FSD** | `/fsd [vazifa]` | Soddalashtirilgan Feature-Sliced Design: tekis slice'lar, re-export fayllarsiz, har fayl ko'pi bilan 200 qator. Mos loyihada kod yozilganda o'zi ham ishga tushadi. |
 | **Page** | `/page [vazifa]` | Sahifani accessibility, performance va SEO qoidalari bilan yozadi, ochiq sahifaga meta teglar va JSON-LD qo'yadi. Sahifa yozilganda o'zi ham ishga tushadi. |
 | **Review** | `/frontend-review [papka, sahifa yoki URL] [--full] [--init]` | Kodni va sahifani tekshirib, `docs/review-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. `--full`: Lighthouse bilan. |
-| **Build** | `/build` | Detects package manager and framework, runs build, reports errors. |
-| **Test** | `/test [pattern]` | Runs tests (Vitest, Jest, Playwright), reports failures. |
 
 ### laravel
 
