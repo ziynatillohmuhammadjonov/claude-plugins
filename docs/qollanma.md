@@ -137,6 +137,7 @@ Hamma faza tugagach, `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, m
 | `--no-baseline` | Tekshiruvlar loop boshlanishidan oldin o'tishi shart emas |
 | `--telegram-setup` | Telegram xabarlarini bir marta sozlaydi |
 | `--try` | `--setup` va `--check` larni bajarib ko'radi, loop'ni boshlamaydi |
+| `--no-sandbox` | Loop sessiyalari sandbox'siz ishlaydi. Faqat sandbox testlarga xalaqit bersa |
 | `--dry-run` | Faqat tekshiradi, buyruqlarni bajarmaydi |
 
 Bilib qo'ying:

@@ -30,12 +30,13 @@ Loop'ni foydalanuvchi o'z terminalida ishga tushiradi. Skriptni faqat `--dry-run
      "$@"
    ```
    `bash .claude/afk/<nom>.sh --dry-run` bilan tekshir.
-6. **Buyruqlarni sinab ko'r.** `bash .claude/afk/<nom>.sh --try` ni fonda ishga tushir (`run_in_background`), testlar 10 daqiqadan uzoq davom etishi mumkin. U `--setup` va hamma `--check` ni alohida papkada, asosiy branch'dagi kodda bajaradi. Claude sessiyasi, branch va PR ochmaydi. Oldin `--check` lar dev yoki production bazaga ulanmaganini tekshir: testlar bazani tozalashi mumkin. Aniq bo'lmasa, avval so'ra.
+6. **Buyruqlarni sinab ko'r.** `bash .claude/afk/<nom>.sh --try` ni fonda ishga tushir (`run_in_background`), testlar 10 daqiqadan uzoq davom etishi mumkin. U `--setup` va hamma `--check` ni alohida papkada, asosiy branch'dagi kodda bajaradi. Branch va PR ochmaydi. Sandbox yoqilgan bo'lsa, oxirida bitta qisqa Claude sessiyasi bilan tekshiruvlar sandbox'dan tashqarida ishga tushishini ham sinaydi. Oldin `--check` lar dev yoki production bazaga ulanmaganini tekshir: testlar bazani tozalashi mumkin. Aniq bo'lmasa, avval so'ra.
 
    O'tmasa, har bir xatoning sababini top:
    - **Buyruqda bo'lsa** (yo'l, parametr, yetishmagan `.env` yoki paket): faylni tuzat va qayta sina.
    - **Loyiha kodida yoki testida bo'lsa:** sababini va tuzatish yo'lini tushuntir, tuzatishni taklif qil. Rozi bo'lsa, alohida branch'da tuzatib, PR och. Loop kodni GitHub'dan oladi, shuning uchun PR merge bo'lgach, qayta sina. Test o'tishi uchun testni o'chirma yoki yumshatma, `--check` ni olib tashlama.
    - **Reja aynan shu xatoni tuzatish haqida bo'lsa:** `--no-baseline` ni taklif qil.
+   - **Sandbox xalaqit bersa:** `--no-sandbox` ni taklif qil va himoya kamayishini ayt. Foydalanuvchi rozi bo'lmasa, qo'shma.
 
    Uch marta tuzatib ham o'tmasa, to'xta va nima qolganini ayt.
 7. **Ishga tushirish buyrug'ini ber.** Faqat sinov o'tgach. O'tmagan yoki o'tkazilmagan bo'lsa, buni ochiq ayt. Foydalanuvchiga faqat qisqa buyruqni ber: loyiha ildizida, alohida terminalda `bash .claude/afk/<nom>.sh`. Dry-run Telegram sozlanmaganini aytsa, xohlasa bir marta `bash .claude/afk/<nom>.sh --telegram-setup` berishini ayt. Bot tokenini chatda so'rama va `~/.config/afk/telegram` ni o'qima.

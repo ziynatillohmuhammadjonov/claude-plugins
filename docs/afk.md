@@ -27,7 +27,7 @@ bash "$AFK" docs/plan-phase-<nom>.md
 
 Dry-run oxirida `Dry-run: hammasi joyida` chiqishi kerak. Undan oldingi ro'yxatda fazalar, qolgan topshiriqlar soni va tekshiruv buyruqlari to'g'riligini ko'ring.
 
-`--dry-run` buyruqlarni **ko'rsatadi, lekin bajarmaydi**. Ularni bajarib ko'rish uchun `--try` bering: `--setup` va hamma `--check` `main` dagi kodda ishlaydi, barcha xatolar birdaniga chiqadi, Claude sessiyasi ochilmaydi. Claude ichidagi `/common:afk` buni o'zi qiladi va xato chiqsa, tuzatishni taklif qiladi.
+`--dry-run` buyruqlarni **ko'rsatadi, lekin bajarmaydi**. Ularni bajarib ko'rish uchun `--try` bering: `--setup` va hamma `--check` `main` dagi kodda ishlaydi, barcha xatolar birdaniga chiqadi. Sandbox yoqilgan bo'lsa, oxirida bitta qisqa Claude sessiyasi tekshiruvlarni ishga tushira olishi ham sinaladi. Claude ichidagi `/common:afk` buni o'zi qiladi va xato chiqsa, tuzatishni taklif qiladi.
 
 Haqiqiy ishga tushirishda ular birinchi Claude sessiyasidan oldin `main` dagi kodda sinab ko'riladi: biror buyruq yiqilsa, loop token sarflamay to'xtaydi. Reja aynan yiqilgan testlarni tuzatish haqida bo'lsa, `--no-baseline` qo'shing.
 
@@ -52,7 +52,9 @@ bash "$AFK" docs/plan-phase-<nom>.md \
   --dry-run
 ```
 
-`/setup-permissions` yoqilgan bo'lsa, sessiyalar sandbox'da ishlaydi. `--check` da yozilgan `docker run` buyrug'i aynan shu ko'rinishda (oxiriga filtr qo'shib) ruxsat etiladi, boshqa `docker run` yopiq. U `docker run` bilan boshlansin va `&&`, `;`, `|` bilan ulanmasin. Ketishdan oldin kichik reja bilan sinang.
+`/setup-permissions` yoqilgan bo'lsa, sessiyalar sandbox'da ishlaydi. Har `--check` skriptga (`.claude/afk/<nom>/checks/`) yoziladi va faqat shu skriptlar sandbox'dan tashqarida ishlaydi, shuning uchun buyruq istalgan ko'rinishda bo'lishi mumkin. Boshqa `docker run` yopiq. Ketishdan oldin `--try` bilan sinang.
+
+Testlarga alohida yoqilgan server yoki ro'yxatda yo'q sayt kerak bo'lsa, `--no-sandbox` bering: faqat loop sessiyalarida sandbox o'chadi, fayl cheklovlari va xavfli buyruqlar taqiqi qoladi. Bu himoyani kamaytiradi, shuning uchun faqat kerak bo'lganda ishlating.
 
 ### Monorepo: Laravel API, web va mobil
 

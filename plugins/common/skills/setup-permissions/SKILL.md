@@ -42,7 +42,7 @@ Sozlama foydalanuvchining `~/.claude/settings.json` fayliga yoziladi va hamma lo
 
 - **To'liq himoya emas.** `docker compose` sandbox'dan tashqarida ishlaydi va Docker'ga ruxsat kompyuterga to'liq ruxsatga teng: `compose.yml` uy papkasini konteynerga ulay oladi. MCP serverlar va hook'lar ham sandbox'dan tashqarida.
 - **`.env` ni Bash o'qiy oladi**, aks holda build va testlar ishlamaydi. Loyiha ichida production kaliti saqlamasin.
-- **`/afk`** da so'raladigan ish rad etiladi. `--check` da berilgan `docker run` buyrug'i ishlaydi, boshqa `docker run` yopiq. Loyiha papkasidan tashqaridagi fayl yoki boshqa sayt kerak bo'lsa, ketishdan oldin ruxsat ro'yxatiga qo'sh va `--try` bilan sina.
+- **`/afk`** da so'raladigan ish rad etiladi. `--check` da berilgan buyruqlar sandbox'dan tashqarida ishlaydi, boshqa `docker run` yopiq. Loyiha papkasidan tashqaridagi fayl yoki boshqa sayt kerak bo'lsa, ketishdan oldin ruxsat ro'yxatiga qo'sh va `--try` bilan sina. Loop ishlab turganda bu sozlamani o'zgartirma: keyingi sessiya uni darhol oladi.
 - **pnpm** kompyuter yoqilgandan keyin birinchi marta sandbox ichida xato bersa, uni bir marta oddiy terminalda ishlatish kifoya.
 - **Qaytarish:** zaxira nusxani `settings.json` ustiga ko'chirish.
 

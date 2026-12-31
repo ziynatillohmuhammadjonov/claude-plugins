@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Parsing helpers for afk.sh, so that it does not depend on jq.
 const fs = require("fs");
+const path = require("path");
 const [cmd, file, arg] = process.argv.slice(2);
 const read = (f) => fs.readFileSync(f === "-" ? 0 : f, "utf8");
+const quote = (s) => `'${s.replace(/'/g, "'\\''")}'`;
 const oneLine = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
 
 function phases(text) {
@@ -41,6 +43,41 @@ const commands = {
       for (const d of p.deps)
         if (d === p.n || !list.some((q) => q.n === d)) throw new Error(`"${p.title}" noto'g'ri fazaga bog'langan: ${d}`);
     for (const p of list) console.log([p.n, p.open, p.done, p.deps.join(",") || "-", p.title].join("\t"));
+  },
+
+  // checks <folder> <project folder> <command>... Writes one script per check command. With /setup-permissions,
+  // Claude Code keeps a command with `$(...)`, `cd`, `|` or `&&` in the sandbox even when it is excluded, and a
+  // script call has none of these. The folder must be one that the session cannot write to.
+  // Prints the session settings on the first line, then the rules for the prompt.
+  checks() {
+    const [dir, tree, ...list] = process.argv.slice(3);
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.mkdirSync(dir, { recursive: true });
+    const runs = list.map((command, i) => {
+      const script = path.join(dir, `check-${i + 1}.sh`);
+      fs.writeFileSync(script, `#!/usr/bin/env bash
+# Written by the loop, runs outside the sandbox
+if [ "\${1:-}" = --probe ]; then : > ${quote(`${script}.ok`)}; exit; fi
+cd ${quote(tree)} || exit
+command=${quote(command)}
+[ $# -eq 0 ] || command+=" $(printf '%q ' "$@")"
+exec bash -c "$command"
+`);
+      return `bash ${/^[\w./-]+$/.test(script) ? script : quote(script)}`;
+    });
+    console.log(JSON.stringify({ sandbox: { excludedCommands: runs.map((run) => `${run} *`) } }));
+    console.log(`Loyihaning tekshiruv buyruqlari skriptga yozilgan. Ular loyiha ildizida va sandbox'dan tashqarida ishlaydi. Har birini aynan shu ko'rinishda, alohida buyruq qilib ber: \`cd\`, \`&&\`, \`|\` yoki faylga yo'naltirish qo'shilsa, sandbox'da qolib ketadi. Oxiriga test filtri qo'shish mumkin.`);
+    runs.forEach((run, i) => console.log(`- ${run} → ${list[i]}`));
+  },
+
+  // Exit code 0 when the settings of the user or the project turn the sandbox on
+  sandboxed() {
+    const user = process.env.CLAUDE_CONFIG_DIR || path.join(require("os").homedir(), ".claude");
+    const files = [path.join(user, "settings.json"), ".claude/settings.json", ".claude/settings.local.json"];
+    const on = files.some((f) => {
+      try { return JSON.parse(read(f)).sandbox?.enabled === true; } catch { return false; }
+    });
+    process.exitCode = on ? 0 : 1;
   },
 
   // Names of the package.json scripts worth running, in order
