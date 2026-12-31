@@ -36,7 +36,7 @@ function loadConfig() {
   } catch (e) {
     die(`ralph.config.json noto'g'ri JSON: ${e.message}`)
   }
-  config = { base: 'main', maxIterations: 10, maxAttempts: 2, maxTurns: 500, timeoutMinutes: 120, ...config }
+  config = { base: 'main', maxIterations: 10, maxAttempts: 2, maxTurns: 500, timeoutMinutes: 120, reviewModel: 'opus', ...config }
   for (const key of ['maxIterations', 'maxAttempts', 'maxTurns', 'timeoutMinutes'])
     if (!Number.isInteger(config[key]) || config[key] < 1) die(`${key} musbat butun son bo'lishi kerak`)
   if (typeof config.prompt !== 'string' || !config.prompt.includes('{issue}')) die("prompt'da {issue} bo'lishi kerak")
@@ -103,6 +103,7 @@ function main() {
   if (dryRun) {
     config.phases.forEach((p, i) => console.log(`Faza ${i + 1}: ${p.milestone} → ${p.branch}`))
     console.log(`Test: ${config.check}`)
+    console.log(`Model: ${config.model || 'Claude sozlamasidagi'}, review: ${config.reviewModel}`)
     console.log(`Chegara: ${config.maxIterations} qadam, issue'ga ${config.maxAttempts} urinish, sessiyaga ${config.timeoutMinutes} daqiqa`)
     console.log(`Birinchi qadam: ${step.type}${step.issue ? ` #${step.issue.number} ${step.issue.title}` : ''}`)
     return
@@ -144,7 +145,8 @@ function main() {
       step = next // PR ochilmadi: urinishlar soni yuqorida cheklangan
       continue
     }
-    const reviewError = claude(config, `${branch} branch'idan ochilgan PR'ni review qil: to'g'rilik, xavfsizlik, tezlik, milestone '${milestone}' issue'lari talablariga moslik. Topilganlarni gh orqali PR'ga izoh qilib yoz. Kodni o'zgartirma, PR'ni merge qilma.`, { model: config.reviewModel || config.model })
+    console.log(`\n🔍 Review (${config.reviewModel}): ${branch}`)
+    const reviewError = claude(config, `${branch} branch'idan ochilgan PR'ni batafsil review qil: arxitektura, to'g'rilik, xavfsizlik, tezlik, docs/ dagi PRD va milestone '${milestone}' issue'lari talablariga moslik. Topilganlarni gh orqali PR'ga izoh qilib yoz. Kodni o'zgartirma, PR'ni merge qilma.`, { model: config.reviewModel })
     if (reviewError) console.error(`⚠️ Review tugamadi: ${reviewError}`)
     step = next
   }

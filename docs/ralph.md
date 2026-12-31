@@ -34,7 +34,8 @@ To'xtatish: `Ctrl+C`. Qayta bersangiz, qolgan issue'lardan davom etadi, chunki h
 | `maxAttempts` | Bitta issue yoki PR'ga urinishlar | 2 |
 | `timeoutMinutes` | Bitta sessiya vaqti | 120 |
 | `maxTurns` | Bitta sessiyadagi Claude qadamlari | 500 |
-| `model`, `reviewModel` | Modellar | Claude sozlamasidagi |
+| `model` | Issue va PR sessiyalari modeli | Claude sozlamasidagi |
+| `reviewModel` | PR ochilgandan keyingi yakuniy review modeli | `opus` (eng yangi Opus) |
 
 Ish qoidalari (TDD, commit, issue'ni yopish) `.claude/ralph.md` da.
 
