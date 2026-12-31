@@ -96,6 +96,49 @@ Topshiriqlar **rejadagi `- [ ]` qatorlardan** olinadi, milestone'dan emas. GitHu
 
 `<nom>` reja faylining nomi, `plan-phase-` siz. Loop yonma-yon `<loyiha>-afk-<nom>` papkasida ishlaydi, shuning uchun asosiy papkada ishlayverishingiz mumkin. Terminalni yopmang.
 
+### Jarayonni tekshirish
+
+Buyruqlar faqat o'qiydi, loop'ga xalaqit bermaydi. Loyiha papkasida, boshqa terminalda bering. Avval reja nomini yozib qo'ying:
+
+```bash
+N=<nom>
+```
+
+**1. Qaysi topshiriqda va tekshiruvlar o'tdimi?** `✓` o'tgan, `O'tmadi` qayta urinilyapti, `✗` faza chetga qo'yilgan, `TO'XTADI` loop to'xtagan.
+
+```bash
+tail -n 15 .claude/afk/$N/afk.log
+```
+
+**2. Claude hozir nima qilyapti?** Oxirgi sessiyaning so'nggi qadamlari:
+
+```bash
+F=$(ls -t .claude/afk/$N/*.jsonl | head -1)
+grep -oE '"description":"[^"]+' "$F" | uniq | tail -n 10
+```
+
+**3. Qotib qolmaganmi?** Fayl oxirgi marta qachon yozilgani va hozirgi vaqt. Uzun test paytida farq 10 daqiqagacha bo'lishi mumkin, bu normal.
+
+```bash
+ls -l "$F"; date
+```
+
+**4. Qanday kod yozildi?** Commit'lar va hali commit qilinmagan fayllar:
+
+```bash
+W=../$(basename "$PWD")-afk-$N
+git -C "$W" log --oneline -5
+git -C "$W" status --short
+```
+
+**5. Oxirgi tekshiruv nega yiqildi?** Oxirgi `--setup` yoki `--check` ning to'liq chiqishi:
+
+```bash
+tail -n 40 .claude/afk/$N/check.log
+```
+
+### Xabarlar
+
 Log'ni kuzatib turish shart emas. Loop faza tugaganda, yiqilganda, limit tugaganda va to'xtaganda o'zi xabar beradi. Sessiya uzoq davom etsa, log'ga har 10 daqiqada `... ishlayapti` qatori yoziladi. Faza yiqilsa, loop tekshiruvlarni `afk/<nom>` ning o'zida ham sinaydi: u yerda ham o'tmasa, sabab umumiy, shuning uchun keyingi fazaga token sarflamay to'xtaydi.
 
 ### Xabarlarni Telegram'da olish
