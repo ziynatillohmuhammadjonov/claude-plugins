@@ -27,7 +27,7 @@ bash "$AFK" docs/plan-phase-<nom>.md
 
 Dry-run oxirida `Dry-run: hammasi joyida` chiqishi kerak. Undan oldingi ro'yxatda fazalar, qolgan topshiriqlar soni va tekshiruv buyruqlari to'g'riligini ko'ring.
 
-`--dry-run` buyruqlarni **ko'rsatadi, lekin bajarmaydi**. Haqiqiy ishga tushirishda `--setup` birinchi Claude sessiyasidan oldin sinab ko'riladi: yiqilsa, loop token sarflamay to'xtaydi. `--check` esa faqat birinchi topshiriqdan keyin ishlaydi, uni birinchi marta yozgan bo'lsangiz, avval qo'lda sinab ko'ring.
+`--dry-run` buyruqlarni **ko'rsatadi, lekin bajarmaydi**. Haqiqiy ishga tushirishda ular birinchi Claude sessiyasidan oldin `main` dagi kodda sinab ko'riladi: biror buyruq yiqilsa, loop token sarflamay to'xtaydi. Reja aynan yiqilgan testlarni tuzatish haqida bo'lsa, `--no-baseline` qo'shing.
 
 ## 3. Loyiha turiga qarab
 
@@ -94,6 +94,17 @@ Topshiriqlar **rejadagi `- [ ]` qatorlardan** olinadi, milestone'dan emas. GitHu
 
 `<nom>` reja faylining nomi, `plan-phase-` siz. Loop yonma-yon `<loyiha>-afk-<nom>` papkasida ishlaydi, shuning uchun asosiy papkada ishlayverishingiz mumkin. Terminalni yopmang.
 
+Log'ni kuzatib turish shart emas. Loop faza tugaganda, yiqilganda, limit tugaganda va to'xtaganda o'zi xabar beradi. Sessiya uzoq davom etsa, log'ga har 10 daqiqada `... ishlayapti` qatori yoziladi. Faza yiqilsa, loop tekshiruvlarni `afk/<nom>` ning o'zida ham sinaydi: u yerda ham o'tmasa, sabab umumiy, shuning uchun keyingi fazaga token sarflamay to'xtaydi.
+
+### Xabarlarni Telegram'da olish
+
+Server kerak emas, loop xabarni kompyuteringizdan yuboradi. Bir marta sozlanadi va hamma loyihada ishlaydi:
+
+1. Telegram'da `@BotFather` ga `/newbot` yozib, bot oching va tokenini oling.
+2. Oddiy terminalda (Claude ichida emas) `bash "$AFK" --telegram-setup` ni ishga tushiring, tokenni qo'ying, chiqqan havolani ochib, **Start** bosing.
+
+Tokenni chatga yozmang va repo'ga qo'shmang. U `~/.config/afk/telegram` da, faqat siz o'qiy oladigan faylda saqlanadi. O'chirish uchun shu faylni o'chiring. Xabarda reja va faza nomi, yiqilish sababi va PR havolasi bo'ladi. Kompyuter o'chsa yoki internet uzilsa, xabar kelmaydi.
+
 ## 7. Tugagandan keyin
 
 1. `main` ga ochilgan yakuniy PR'ni ko'rib chiqing va o'zingiz merge qiling. Issue'lar shunda yopiladi.
@@ -113,7 +124,7 @@ Ba'zi fazalar yiqilsa, yakuniy PR ochilmaydi. Jurnal oxiridagi `✗` sababini ha
 | `package.json yo'q` yoki `test buyrug'i yo'q` | Tekshiruvlarni `--check` bilan bering |
 | `ANTHROPIC_API_KEY ... o'rnatilgan` | `unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN` |
 | `ichida satr uzilishi bor` | Buyruqni bir qatorga keltiring yoki faylga yozib ishga tushiring |
-| `--setup ... kod bilan tugadi` | Dry-run'da emas, ishga tushirishda chiqadi. Xabar ostidagi xatoni tuzating |
+| `tekshiruv ... ning o'zida o'tmadi` | Dry-run'da emas, ishga tushirishda chiqadi. Xabar ostidagi xatoni tuzating: buyruqda yoki ko'rsatilgan branch'dagi kodda |
 | `ga PR ochiq` | Shu fazaning eski PR'ini merge qiling yoki yoping |
 | `gh repo'ni o'qiy olmadi` | `gh auth login` |
 

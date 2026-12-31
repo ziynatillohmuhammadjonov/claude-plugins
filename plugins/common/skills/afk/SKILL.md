@@ -29,7 +29,7 @@ Loop'ni foydalanuvchi o'z terminalida ishga tushiradi. Skriptni `--dry-run` siz 
      --check '<buyruq>' \
      "$@"
    ```
-   `bash .claude/afk/<nom>.sh --dry-run` bilan tekshir. Keyin foydalanuvchiga faqat qisqa buyruqni ber: loyiha ildizida, alohida terminalda `bash .claude/afk/<nom>.sh`.
+   `bash .claude/afk/<nom>.sh --dry-run` bilan tekshir. Keyin foydalanuvchiga faqat qisqa buyruqni ber: loyiha ildizida, alohida terminalda `bash .claude/afk/<nom>.sh`. Dry-run Telegram sozlanmaganini aytsa, xohlasa bir marta `bash .claude/afk/<nom>.sh --telegram-setup` berishini ayt. Bot tokenini chatda so'rama va `~/.config/afk/telegram` ni o'qima.
 
 Dry-run `close-milestone.yml` yo'qligini aytsa, `${CLAUDE_SKILL_DIR}/../issues/templates/close-milestone.yml` ni `.github/workflows/` ga qo'shib, `main` ga merge qilishni taklif qil. Bu shart emas.
 
@@ -37,7 +37,9 @@ Dry-run `close-milestone.yml` yo'qligini aytsa, `${CLAUDE_SKILL_DIR}/../issues/t
 
 - Har issue yangi Claude sessiyasida bajariladi, `--timeout` bitta issue uchun. Har issue'dan keyin tekshiruvlar ishlaydi, faza oxirida review ham.
 - Faza PR'lari `afk/<nom>` ga merge bo'ladi. `main` ga yakuniy PR ochiladi, uni foydalanuvchi o'zi merge qiladi. Shunda issue'lar yopiladi, `close-milestone.yml` workflow bo'lsa, milestone'lar ham.
-- Faza yiqilsa, unga bog'liq bo'lmagan fazalar davom etadi. `**Bog'liqlik:**` maydoni yo'q eski rejada har faza oldingilariga bog'liq deb olinadi.
+- Tekshiruvlar birinchi sessiyadan oldin `main` dagi kodda sinaladi, o'tmasa loop boshlanmaydi. Reja yiqilgan testlarni tuzatish haqida bo'lsa, `--no-baseline` qo'sh.
+- Kuzatib turish shart emas: faza tugasa, yiqilsa yoki loop to'xtasa, xabar keladi.
+- Faza yiqilsa, unga bog'liq bo'lmagan fazalar davom etadi. Sabab umumiy bo'lsa (tekshiruv `afk/<nom>` ning o'zida ham o'tmasa), loop to'xtaydi. `**Bog'liqlik:**` maydoni yo'q eski rejada har faza oldingilariga bog'liq deb olinadi.
 - Hamma faza tugamaguncha yakuniy PR ochilmaydi. Buyruq qayta berilsa, faqat qolganlari bajariladi.
 - To'xtatish: `Ctrl+C`. O'sha buyruq qayta berilsa, to'xtagan joyidan davom etadi.
 - Obuna limiti tugasa, loop yangilanishini kutadi.

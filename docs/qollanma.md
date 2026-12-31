@@ -129,11 +129,14 @@ Hamma faza tugagach, `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, m
 | `--mcp <fayl>` | MCP sozlamasi. Standart: loyihadagi `.mcp.json` |
 | `--model <model>` | Issue, uning review'i, PR ochish va tuzatish modeli. Standart: `sonnet` |
 | `--review-model <model>` | PR review'i modeli. Standart: `opus` |
+| `--no-baseline` | Tekshiruvlar loop boshlanishidan oldin o'tishi shart emas |
+| `--telegram-setup` | Telegram xabarlarini bir marta sozlaydi |
 | `--dry-run` | Faqat tekshiradi |
 
 Bilib qo'ying:
 
 - Loop yonma-yon `<repo>-afk-<nom>` papkasida (git worktree) ishlaydi. `.env` kabi git'ga kirmagan fayllar u yerda bo'lmaydi: `--setup 'cp "$AFK_SOURCE/.env" . && npm ci'`.
+- Loop'ni kuzatib turish shart emas: faza tugasa, yiqilsa yoki loop to'xtasa, o'zi xabar beradi. Telegram'da olish: [AFK qo'llanmasi](afk.md#xabarlarni-telegramda-olish).
 - To'xtatish uchun `Ctrl+C`. O'sha buyruq qayta berilsa, to'xtagan joyidan davom etadi.
 - Pro/Max obunada limit tugasa, yangilanishini kutadi. Haftalik limitda bu bir necha kun bo'lishi mumkin.
 - MCP: loyihadagi `.mcp.json` serverlari (masalan, Playwright) AFK'da ham ishlaydi. Baza MCP'sini production'ga ulamang.

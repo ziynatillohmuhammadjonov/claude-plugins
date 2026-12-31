@@ -25,6 +25,9 @@ Foydalanish: afk.sh <reja fayli> [parametrlar]
   --model <model>    issue, uning review'i va tuzatish modeli (standart: sonnet)
   --review-model <model>
                      PR review'i modeli (standart: opus)
+  --no-baseline      tekshiruvlar loop boshlanishidan oldin o'tishi shart emas
+                     (masalan, reja yiqilgan testlarni tuzatish haqida bo'lsa)
+  --telegram-setup   Telegram xabarlarini bir marta sozlaydi va chiqadi
   --dry-run          faqat tekshiradi, hech narsa yaratmaydi
 EOF
 }
@@ -33,16 +36,23 @@ helper() { node "$SCRIPT_DIR/afk-helper.js" "$@"; }
 
 LOG=/dev/null
 say() { printf '[%(%H:%M:%S)T] %s\n' -1 "$*" | tee -a "$LOG"; }
-notify() { command -v notify-send > /dev/null 2>&1 && notify-send -- "AFK" "$1" > /dev/null 2>&1; return 0; }
+telegram() { bash "$SCRIPT_DIR/telegram.sh" "$@"; }
+# Desktop and, when it is set up, Telegram. Never stops the loop.
+notify() {
+  command -v notify-send > /dev/null 2>&1 && notify-send -- "AFK" "$1" > /dev/null 2>&1
+  telegram send "AFK ${NAME:-}: $1" > /dev/null 2>&1
+  case $? in 0 | 3) ;; *) say "OGOHLANTIRISH: Telegram xabari ketmadi" ;; esac
+  return 0
+}
 die() {
   say "TO'XTADI: $*" >&2
-  [ "$LOG" = /dev/null ] || notify "To'xtadi: $*"
+  [ "$LOG" = /dev/null ] || notify "To'xtadi: ${*%%$'\n'*}"
   exit 1
 }
 
 # --- Arguments ---------------------------------------------------------------
 
-PLAN="" TIMEOUT=2h FIXES=2 SETUP="" MODEL=sonnet REVIEW_MODEL=opus MCP="" DRY_RUN=0 CHECKS=()
+PLAN="" TIMEOUT=2h FIXES=2 SETUP="" MODEL=sonnet REVIEW_MODEL=opus MCP="" DRY_RUN=0 BASELINE=1 CHECKS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --timeout | --fixes | --check | --setup | --model | --review-model | --mcp)
@@ -59,6 +69,8 @@ while [ $# -gt 0 ]; do
       shift 2
       ;;
     --dry-run) DRY_RUN=1; shift ;;
+    --no-baseline) BASELINE=0; shift ;;
+    --telegram-setup) exec bash "$SCRIPT_DIR/telegram.sh" setup ;;
     -h | --help) usage; exit 0 ;;
     -*) usage >&2; die "noma'lum parametr: $1" ;;
     *) [ -z "$PLAN" ] || die "faqat bitta reja fayli beriladi"; PLAN=$1; shift ;;
@@ -154,6 +166,8 @@ say "Model: $MODEL, PR review: $REVIEW_MODEL"
 git cat-file -e "origin/$MAIN:.github/workflows/close-milestone.yml" 2> /dev/null ||
   say "Eslatma: $MAIN da close-milestone.yml workflow yo'q, milestone'larni qo'lda yopasiz (uni /common:issues qo'shadi)"
 say "Sessiya chegarasi: $TIMEOUT, tuzatish urinishlari: $FIXES"
+if telegram status; then say "Xabarlar: kompyuter va Telegram"
+else say "Xabarlar: faqat shu kompyuterda (Telegram uchun: --telegram-setup)"; fi
 if [ "$DRY_RUN" -eq 1 ]; then say "Dry-run: hammasi joyida, hech narsa yaratilmadi"; exit 0; fi
 
 # --- Take the lock, prepare the worktree ---------------------------------------
@@ -184,17 +198,12 @@ count_usage() {
 total_usage() { [ "$SESSIONS" -eq 0 ] || say "Jami token ($SESSIONS sessiya): yangi $(short "$USED_FRESH"), keshdan $(short "$USED_CACHED"), chiqish $(short "$USED_OUT")"; }
 trap total_usage EXIT
 
-if ! remote_has "$BASE"; then
-  [ "$LEFT" -gt 0 ] || { say "Barcha fazalar $MAIN da bajarilgan, qiladigan ish yo'q"; exit 0; }
-  # --no-verify: this only creates a branch at an existing commit, there is nothing for a pre-push hook to test
-  git push -q --no-verify origin "refs/remotes/origin/$MAIN:refs/heads/$BASE" 9>&- || die "$BASE branch'ini yaratib bo'lmadi"
-  git fetch -q origin || die "git fetch ishlamadi"
-fi
+if ! remote_has "$BASE" && [ "$LEFT" -eq 0 ]; then say "Barcha fazalar $MAIN da bajarilgan, qiladigan ish yo'q"; exit 0; fi
 
 TREE="$(dirname "$ROOT")/$(basename "$ROOT")-afk-$NAME"
 if [ ! -e "$TREE" ]; then
   git worktree prune
-  git worktree add -q --detach "$TREE" "origin/$BASE" || die "worktree yaratilmadi: $TREE"
+  git worktree add -q --detach "$TREE" "$START" || die "worktree yaratilmadi: $TREE"
 fi
 [ "$(git -C "$TREE" rev-parse --path-format=absolute --git-common-dir 2> /dev/null)" = "$(git rev-parse --path-format=absolute --git-common-dir)" ] &&
   [ "$(git -C "$TREE" rev-parse --show-toplevel)" = "$(readlink -f "$TREE")" ] ||
@@ -203,9 +212,10 @@ cd "$TREE" || die "$TREE ga kirib bo'lmadi"
 mkdir -p .claude/afk
 export AFK_SOURCE="$ROOT"
 
-CHILD=""
+CHILD="" HEARTBEAT=""
 stop() {
   trap - INT TERM
+  heartbeat_stop
   [ -z "$CHILD" ] || kill "$CHILD" 2> /dev/null
   say "Foydalanuvchi to'xtatdi. Davom ettirish uchun shu buyruqni qayta ishga tushiring"
   exit 130
@@ -225,6 +235,22 @@ limited() {
 }
 pause() { sleep "$1" 9>&- & CHILD=$!; wait "$CHILD"; CHILD=""; }
 
+# A session can be silent for an hour. Shows in the log that it is alive.
+heartbeat() {
+  local out=$1 started nap="" now active
+  printf -v started '%(%s)T' -1
+  trap 'kill "$nap" 2> /dev/null; exit' TERM
+  while :; do
+    sleep "${AFK_HEARTBEAT:-600}" & nap=$!
+    wait "$nap"
+    kill -0 $$ 2> /dev/null || exit
+    printf -v now '%(%s)T' -1
+    active=$(stat -c %Y "$out" 2> /dev/null || echo "$now")
+    say "  ... ishlayapti: $(((now - started) / 60)) daqiqa, oxirgi faollik $(((now - active) / 60)) daqiqa oldin, commit qilinmagan fayllar: $(git status --porcelain 2> /dev/null | wc -l)"
+  done
+}
+heartbeat_stop() { [ -z "$HEARTBEAT" ] || kill "$HEARTBEAT" 2> /dev/null; HEARTBEAT=""; }
+
 # --- Claude sessions -----------------------------------------------------------
 
 DONE_SCHEMA='{"type":"object","properties":{"status":{"type":"string","enum":["done","blocked"]},"reason":{"type":"string"}},"required":["status","reason"]}'
@@ -238,9 +264,12 @@ session() {
   while :; do
     printf -v out '%s/%(%Y%m%d-%H%M%S)T-%s.jsonl' "$STATE" -1 "$label"
     say "Claude: $label (log: $out)"
+    heartbeat "$out" 9>&- &
+    HEARTBEAT=$!
     limited "$TIMEOUT" claude -p "$prompt" --plugin-dir "$PLUGIN_ROOT" --output-format stream-json --verbose \
       --json-schema "$schema" "$@" > "$out" 2> "$out.err"
     code=$?
+    heartbeat_stop
     { read -r S_STATE; read -r resets; read -r S_STATUS; read -r S_REASON; } < <(helper result "$out")
     [ -s "$out.err" ] || rm -f "$out.err"
     count_usage "$label" "$out"
@@ -249,6 +278,7 @@ session() {
       wait_for=$((resets > now ? resets - now + 60 : 900))
       printf -v resets '%(%Y-%m-%d %H:%M)T' $((now + wait_for))
       say "Obuna limiti tugadi, $resets gacha kutaman"
+      notify "Obuna limiti tugadi, $resets gacha kutaman"
       pause "$wait_for"
       continue
     fi
@@ -451,6 +481,7 @@ run_phase() {
   [ "$(open_tasks "origin/$BASE" "$n")" = 0 ] || die "$title: PR #$PR merge bo'ldi, lekin $BASE da ko'rinmadi"
   rm -f .claude/afk/failure.md .claude/afk/review.diff
   say "✓ $title: PR #$PR → $BASE"
+  notify "✓ $title tugadi"
 }
 
 is_done() { [ "$(open_tasks "origin/$BASE" "$1")" = 0 ]; }
@@ -460,23 +491,40 @@ deps_done() {
   for d in ${1//,/ }; do is_done "$d" || return 1; done
 }
 
-# A broken --setup fails every phase, so find out before spending a session on it.
-# Skipped when unfinished work is in the worktree: the cleanup would delete it.
-check_setup() {
-  local log="$STATE/check.log" code
-  [ -n "$SETUP" ] && [ "$LEFT" -gt 0 ] && [ -z "$(git status --porcelain)" ] || return 0
-  git switch -q --detach "origin/$BASE" || die "$BASE ga o'tib bo'lmadi"
-  say "Tayyorlash buyrug'ini sinayapman: $SETUP"
-  limited 30m bash -c "$SETUP" > "$log" 2>&1
+# Runs --setup and the checks on code that no phase has touched. When they fail there,
+# they fail in every phase, so stop instead of spending sessions on it.
+check_base() {
+  local why=$1 code
+  say "$why"
+  SHA=$(git rev-parse "$2") || die "$2 topilmadi"
+  FAILURE=""
+  gate_checks
   code=$?
-  git reset -q --hard && git clean -fdq || die "$TREE ni tozalab bo'lmadi"
-  [ "$code" -eq 0 ] || die "--setup $BASE da $code kod bilan tugadi, Claude sessiyasi boshlanmadi. Oxirgi qatorlar:"$'\n'"$(tail -n 20 "$log")"
+  [ "$code" -ne 0 ] || return 0
+  [ "$code" -eq 1 ] || die "tekshiruvlarni $2 da ishga tushirib bo'lmadi"
+  die "tekshiruv $2 ning o'zida o'tmadi, hamma fazada ham shunday bo'ladi. Buyruqni yoki $2 dagi kodni tuzating. $FAILURE"
 }
-check_setup
+
+# Before the first session, and before $BASE exists: a fix merged into $MAIN is then picked up.
+# Skipped when unfinished work is in the worktree: the cleanup would delete it.
+if [ "$LEFT" -gt 0 ] && [ -z "$(git status --porcelain)" ]; then
+  if ! remote_has "$BASE" && [ "$BASELINE" -eq 1 ]; then
+    check_base "Tekshiruvlarni boshlanishdan oldin sinayapman" "$START"
+  elif [ -n "$SETUP" ]; then
+    # The checks may be red here because the fix is still in an unfinished phase
+    setup_only() { local CHECKS=(); check_base "Tayyorlash buyrug'ini sinayapman" "$START"; }
+    setup_only
+  fi
+fi
+if ! remote_has "$BASE"; then
+  # --no-verify: this only creates a branch at an existing commit, there is nothing for a pre-push hook to test
+  git push -q --no-verify origin "$START:refs/heads/$BASE" 9>&- || die "$BASE branch'ini yaratib bo'lmadi"
+  git fetch -q origin || die "git fetch ishlamadi"
+fi
 
 # Pick the first phase that is ready, until none is left or ready
 declare -A TITLE DEPS FAILED
-ORDER=()
+ORDER=() RECHECK=0
 while IFS=$'\t' read -r n _ _ deps title; do
   ORDER+=("$n"); TITLE[$n]=$title; DEPS[$n]=$deps
 done <<< "$PHASES"
@@ -488,11 +536,16 @@ while :; do
     break
   done
   [ -n "$next" ] || break
+  # A phase has just failed: was it the phase, or something that will fail the rest too?
+  if [ "$RECHECK" -eq 1 ] && [ "$BASELINE" -eq 1 ]; then check_base "Sabab umumiy emasmi, $BASE da tekshiraman" "origin/$BASE"; fi
+  RECHECK=0
   PHASE_ERROR=""
   run_phase "$next" "${TITLE[$next]}" && continue
   FAILED[$next]=$PHASE_ERROR
   set_aside "$next"
   say "✗ ${TITLE[$next]}: $PHASE_ERROR"
+  notify "✗ ${TITLE[$next]}: $PHASE_ERROR"
+  RECHECK=1
 done
 
 UNFINISHED=0
