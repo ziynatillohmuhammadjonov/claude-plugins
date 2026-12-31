@@ -11,7 +11,8 @@ gh auth login
 claude plugin marketplace add ziynatillohmuhammadjonov/claude-plugins
 claude plugin install common@ziynatilloh-plugins
 claude plugin install frontend@ziynatilloh-plugins   # faqat frontend loyihalar uchun
-claude plugin install backend@ziynatilloh-plugins    # faqat Laravel loyihalar uchun
+claude plugin install laravel@ziynatilloh-plugins    # faqat Laravel loyihalar uchun
+claude plugin install nestjs@ziynatilloh-plugins     # faqat NestJS loyihalar uchun
 ```
 
 Status line kerak bo'lsa, Claude Code ichida `/common:setup-statusline` ni ishga tushiring.
@@ -88,7 +89,7 @@ Avval ro'yxat ko'rsatiladi, siz tasdiqlagandan keyingina GitHub'ga yoziladi. Loy
 `/implement` rejani asosiy branch'dan (`main`) o'qiydi. Shuning uchun `docs/`, `CLAUDE.md` va `.github/workflows/` o'zgarishlarini PR qilib, merge qiling:
 
 ```
-/pr login uchun PRD, reja va research hujjatlari
+/git-pr login uchun PRD, reja va research hujjatlari
 ```
 
 ### 3.6. Fazani bajarish
@@ -150,11 +151,13 @@ Bilib qo'ying:
 |---|---|
 | `/feature <tavsif>` | Fazalarga bo'lish shart bo'lmagan bitta feature'ga texnik reja kerak bo'lganda |
 | `/fixes [papka yoki modul]` | Koddagi xatolarni topib, `docs/fix-<nom>.md` ga yozish uchun. Kodni tuzatmaydi |
-| `/commit <tavsif>` | O'zgarishlarni Conventional Commits formatida commit qilish uchun |
-| `/pr <tavsif>` | `/implement` dan tashqari ishlarga PR ochish uchun |
+| `/git-commit <tavsif>` | O'zgarishlarni Conventional Commits formatida commit qilish uchun |
+| `/git-pr <tavsif>` | `/implement` dan tashqari ishlarga PR ochish uchun |
 | `/fsd [vazifa]` | Soddalashtirilgan FSD bo'yicha kod yozish yoki mavjud slice'ni soddalashtirish uchun, masalan `/fsd views/devices ni soddalashtir`. Frontend kod yozilganda o'zi ham ishga tushadi |
-| `/laravel [vazifa]` | Laravel kodini qatlamlarga bo'lib yozish uchun, masalan `/laravel mijozlar CRUD`. Laravel kodi yozilganda o'zi ham ishga tushadi |
-| `/page-check [sahifa yoki URL] [--full]` | Sahifani accessibility, performance va SEO bo'yicha tekshirish uchun. Sahifa yozilgach o'zi ham ishga tushadi, `--full` production build'da Lighthouse'ni ham ishlatadi |
+| `/laravel-architecture [vazifa]` | Laravel kodini qatlamlarga bo'lib yozish uchun, masalan `/laravel-architecture mijozlar CRUD`. Laravel kodi yozilganda o'zi ham ishga tushadi |
+| `/nestjs-architecture [vazifa]` | NestJS kodini best practice bo'yicha yozish uchun. NestJS kodi yozilganda o'zi ham ishga tushadi |
+| `/page [vazifa]` | Sahifani accessibility, performance va SEO qoidalari bilan yozish uchun. Sahifa yozilganda o'zi ham ishga tushadi |
+| `/laravel-review`, `/nestjs-review`, `/frontend-review` `[papka]` | Kodni tekshirib, `docs/review-<nom>.md` ga yozish uchun. Kodni o'zgartirmaydi. Tuzatish: hisobotni yozish skill'iga bering, masalan `/laravel-architecture docs/review-sales.md`. `--init` ildizga `/code-review` uchun `REVIEW.md` qo'yadi |
 | `/build`, `/test [pattern]` | Frontend loyihada build yoki testlarni ishga tushirish uchun |
 
 Avtomatik ishlaydiganlar:
@@ -165,8 +168,8 @@ Avtomatik ishlaydiganlar:
 ## 5. Qaysi yo'lni tanlash
 
 - **Katta feature, bir nechta PR:** to'liq tartib.
-- **O'rtacha feature, bitta PR:** `/feature`, keyin Claude'dan rejani bajarishni so'rang, oxirida `/pr`.
-- **Kichik tuzatish:** Claude'ga to'g'ridan-to'g'ri ayting, keyin `/commit` va `/pr`.
+- **O'rtacha feature, bitta PR:** `/feature`, keyin Claude'dan rejani bajarishni so'rang, oxirida `/git-pr`.
+- **Kichik tuzatish:** Claude'ga to'g'ridan-to'g'ri ayting, keyin `/git-commit` va `/git-pr`.
 
 ## 6. Muammolar va yechimlar
 

@@ -11,8 +11,8 @@ plugins/
     bin/lint-before-pr.sh
     bin/notify-question.sh
     skills/
-      commit/SKILL.md            # /commit — Conventional Commits
-      pr/SKILL.md                # /pr — Structured PR creation
+      git-commit/SKILL.md        # /git-commit — Conventional Commits
+      git-pr/SKILL.md            # /git-pr — Structured PR creation
       prd/SKILL.md               # /prd — Feature talablari (PRD)
       feature/SKILL.md           # /feature — Feature texnik rejasi
       plan-phase/SKILL.md        # /plan-phase — PRD'ni fazalarga bo'lish
@@ -28,13 +28,20 @@ plugins/
   frontend/                      # Frontend loyihalar uchun
     skills/
       fsd/SKILL.md               # /fsd — Soddalashtirilgan Feature-Sliced Design
-      page-check/SKILL.md        # /page-check — Accessibility, performance va SEO
+      page/SKILL.md              # /page — Accessibility, performance va SEO bilan sahifa yozish
+      frontend-review/SKILL.md   # /frontend-review — Tekshirib, hisobot yozish
       build/SKILL.md             # /build — Build runner
       test/SKILL.md              # /test — Test runner
 
-  backend/                       # Backend loyihalar uchun
+  laravel/                       # Laravel loyihalar uchun
     skills/
-      laravel/SKILL.md           # /laravel — Laravel qatlamlari
+      laravel-architecture/SKILL.md  # /laravel-architecture — Laravel qatlamlari
+      laravel-review/SKILL.md        # /laravel-review — Tekshirib, hisobot yozish
+
+  nestjs/                        # NestJS loyihalar uchun
+    skills/
+      nestjs-architecture/SKILL.md   # /nestjs-architecture — NestJS best practice'lari
+      nestjs-review/SKILL.md         # /nestjs-review — Tekshirib, hisobot yozish
 ```
 
 ## Plugins
@@ -45,8 +52,8 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 
 | Skill/Hook | Type | Description |
 |------------|------|-------------|
-| `/commit <description>` | Skill | Git commit following [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). Auto-detects type and scope. |
-| `/pr <description>` | Skill | GitHub PR with structured title and body (Summary, Changes, Test plan). |
+| `/git-commit <description>` | Skill | Git commit following [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). Auto-detects type and scope. |
+| `/git-pr <description>` | Skill | GitHub PR with structured title and body (Summary, Changes, Test plan). |
 | `/prd <feature>` | Skill | Feature talablarini `docs/prd-<nom>.md` ga yozadi. |
 | `/feature <feature>` | Skill | Feature texnik rejasini `docs/feature-<nom>.md` ga yozadi. |
 | `/plan-phase <PRD fayli>` | Skill | PRD'ni bajarish fazalariga bo'lib, `docs/plan-phase-<nom>.md` ga yozadi. |
@@ -72,17 +79,40 @@ Frontend loyihalar uchun (React, Next.js, Vue, Vite).
 | Skill | Command | Description |
 |-------|---------|-------------|
 | **FSD** | `/fsd [vazifa]` | Soddalashtirilgan Feature-Sliced Design: tekis slice'lar, re-export fayllarsiz, har fayl ko'pi bilan 200 qator. Mos loyihada kod yozilganda o'zi ham ishga tushadi. |
-| **Page check** | `/page-check [sahifa yoki URL] [--full]` | Sahifani accessibility, performance va SEO bo'yicha tekshirib, tuzatadi, ochiq sahifaga meta teglar va JSON-LD qo'yadi. Sahifa yozilgach o'zi ham ishga tushadi. `--full`: Lighthouse bilan. |
+| **Page** | `/page [vazifa]` | Sahifani accessibility, performance va SEO qoidalari bilan yozadi, ochiq sahifaga meta teglar va JSON-LD qo'yadi. Sahifa yozilganda o'zi ham ishga tushadi. |
+| **Review** | `/frontend-review [papka, sahifa yoki URL] [--full] [--init]` | Kodni va sahifani tekshirib, `docs/review-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. `--full`: Lighthouse bilan. |
 | **Build** | `/build` | Detects package manager and framework, runs build, reports errors. |
 | **Test** | `/test [pattern]` | Runs tests (Vitest, Jest, Playwright), reports failures. |
 
-### backend
+### laravel
 
-Backend loyihalar uchun (Laravel).
+Laravel loyihalar uchun.
 
 | Skill | Command | Description |
 |-------|---------|-------------|
-| **Laravel** | `/laravel [vazifa]` | FormRequest, DTO, Service, Action, Repository, Query va interfeys qachon kerakligi. Laravel kodi yozilganda o'zi ham ishga tushadi. |
+| **Architecture** | `/laravel-architecture [vazifa]` | FormRequest, DTO, Service, Action, Repository, Query, Job va interfeys qachon kerakligi. Laravel kodi yozilganda o'zi ham ishga tushadi. |
+| **Review** | `/laravel-review [papka] [--init]` | Kodni tekshirib, `docs/review-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. |
+
+### nestjs
+
+NestJS loyihalar uchun.
+
+| Skill | Command | Description |
+|-------|---------|-------------|
+| **Architecture** | `/nestjs-architecture [vazifa]` | Modul, controller, DTO, service, use case, guard, queue va config qoidalari. NestJS kodi yozilganda o'zi ham ishga tushadi. |
+| **Review** | `/nestjs-review [papka] [--init]` | Kodni tekshirib, `docs/review-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. |
+
+### Yozish → review → tuzatish
+
+Yozish skill'lari faqat kod yozadi, review skill'lari faqat hisobot yozadi:
+
+```
+/laravel-architecture mijozlar CRUD          # yozish
+/laravel-review                              # docs/review-<nom>.md
+/laravel-architecture docs/review-<nom>.md   # hisobot bo'yicha tuzatish
+```
+
+`--init` loyiha ildiziga `REVIEW.md` qo'yadi: `/code-review`, `/afk` va `/ralph` review'lari shu qoidalarga ham qaraydi. U hisobot emas, qoidalar ro'yxati.
 
 ## Installation
 
@@ -92,7 +122,8 @@ Add this repo as a marketplace, then install the plugins you need:
 claude plugin marketplace add ziynatillohmuhammadjonov/claude-plugins
 claude plugin install common@ziynatilloh-plugins
 claude plugin install frontend@ziynatilloh-plugins
-claude plugin install backend@ziynatilloh-plugins
+claude plugin install laravel@ziynatilloh-plugins
+claude plugin install nestjs@ziynatilloh-plugins
 ```
 
 To install from a local clone, pass its path instead: `claude plugin marketplace add /path/to/claude-plugins`.
@@ -103,7 +134,7 @@ To set up the status line on a new machine, run `/common:setup-statusline` once 
 
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI
 - `jq` or `node` (used by hook scripts to parse JSON)
-- `gh` CLI, authenticated (for `/pr`, `/issues`, `/implement`, and `/afk`)
+- `gh` CLI, authenticated (for `/git-pr`, `/issues`, `/implement`, and `/afk`)
 - `node`, `timeout`, and `flock` (for `/afk`)
 - `notify-send` (Linux), `osascript` (macOS), or `powershell.exe` (WSL) for desktop notifications
 
