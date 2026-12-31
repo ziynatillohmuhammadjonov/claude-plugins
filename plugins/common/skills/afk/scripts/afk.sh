@@ -215,7 +215,6 @@ fi
 cd "$TREE" || die "$TREE ga kirib bo'lmadi"
 mkdir -p .claude/afk
 export AFK_SOURCE="$ROOT"
-work_flags
 export CLAUDE_UNATTENDED=1 # guard-command.js denies instead of asking
 
 CHILD="" HEARTBEAT=""
@@ -304,6 +303,7 @@ work_flags() {
       console.log(JSON.stringify({ sandbox: { excludedCommands: out.map((c) => `${c} *`) } }))' "${CHECKS[@]}")"
   )
 }
+work_flags
 
 # --- Gates: every one must pass before a merge ----------------------------------
 

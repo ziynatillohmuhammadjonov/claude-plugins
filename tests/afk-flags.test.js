@@ -23,3 +23,11 @@ test('only the exact docker run check leaves the sandbox', () => {
 })
 
 test('no docker checks, nothing extra', () => assert.deepEqual(flags('npm test').excluded, []))
+
+test('the flags are set after the function and before the first session', () => {
+  const defined = source.search(/^work_flags\(\) \{/m)
+  const called = source.search(/^work_flags$/m)
+  const used = source.indexOf('"${WORK_FLAGS[@]}"')
+  assert.ok(defined >= 0 && defined < called && called < used)
+  assert.ok(source.search(/^PLUGIN_ROOT=/m) < called)
+})
