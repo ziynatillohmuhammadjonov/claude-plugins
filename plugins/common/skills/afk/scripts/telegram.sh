@@ -36,7 +36,7 @@ load() {
 send() { call sendMessage --form-string "chat_id=$CHAT" --form-string "text=${1:0:1000}" | field sent; }
 
 setup() {
-  local bot code try
+  local bot code
   command -v curl > /dev/null 2>&1 || die "curl topilmadi"
   echo "Telegram'da @BotFather ga /newbot yozib, bot oching va tokenini shu yerga qo'ying (yozganingiz ko'rinmaydi)."
   read -rsp "Token: " TOKEN || die "token o'qilmadi"
@@ -46,7 +46,7 @@ setup() {
   # The code proves that the chat belongs to the person at this terminal
   code=$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')
   echo "Endi shu havolani ochib, Start bosing: https://t.me/$bot?start=$code"
-  for try in 1 2 3 4 5 6; do
+  for _ in 1 2 3 4 5 6; do
     CHAT=$(call getUpdates --form-string "timeout=${AFK_TELEGRAM_WAIT:-25}" | field chat "$code") || die "Xabarlarni o'qib bo'lmadi"
     [ -z "$CHAT" ] || break
   done

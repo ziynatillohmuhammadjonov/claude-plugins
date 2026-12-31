@@ -170,6 +170,7 @@ Bilib qo'ying:
 Avtomatik ishlaydiganlar:
 
 - **PR oldidan linter:** loyihada linter (ESLint, Biome, Pint, PHPStan) bo'lsa, `gh pr create` dan oldin ishga tushadi. Xato chiqsa, PR ochilmaydi.
+- **Xavfli buyruq himoyasi:** `migrate:fresh`, `db:wipe`, `prisma migrate reset`, `docker compose down -v`, `git push --force`, `git reset --hard` kabi buyruqlardan oldin sizdan ruxsat so'raydi. `/afk` va `/ralph` da butunlay rad etadi. Skript ichidagi buyruqni (`npm run db:reset`) ko'rmaydi.
 - **Bildirishnoma:** Claude sizdan javob kutsa, desktop'da xabar chiqadi.
 
 ## 5. Qaysi yo'lni tanlash

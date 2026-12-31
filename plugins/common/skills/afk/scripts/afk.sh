@@ -215,6 +215,7 @@ fi
 cd "$TREE" || die "$TREE ga kirib bo'lmadi"
 mkdir -p .claude/afk
 export AFK_SOURCE="$ROOT"
+export CLAUDE_UNATTENDED=1 # guard-command.js denies instead of asking
 
 CHILD="" HEARTBEAT=""
 stop() {
@@ -323,13 +324,13 @@ gate_task() {
 
 # The whole phase is finished and its PR is open
 gate_pr() {
-  local n=$1 branch=$2 try
+  local n=$1 branch=$2
   gate_pushed "$branch" || return
   # A phase that is retried later may have been started from an older base
   git merge-base --is-ancestor "origin/$BASE" "$SHA" || { fail "$BASE oldinga ketgan. origin/$BASE ni $branch ga merge qil, conflict bo'lsa hal qil va push qil"; return 1; }
   [ "$(open_tasks "$SHA" "$n")" = 0 ] || { fail "$PLAN da $n-fazaning hamma topshirig'i [x] qilinmagan"; return 1; }
   # GitHub can take a moment to notice a push
-  for try in 1 2 3 4 5; do
+  for _ in 1 2 3 4 5; do
     PR=$(gh pr list --head "$branch" --base "$BASE" --state open --json number,headRefOid --jq '.[0] // empty | [.number, .headRefOid] | @tsv') || return 2
     [ "${PR#*$'\t'}" != "$SHA" ] || { PR=${PR%%$'\t'*}; return 0; }
     [ -n "$PR" ] || break
@@ -376,11 +377,11 @@ gate_ci() {
 }
 
 gate_review() {
-  local n=$1 title=$2 try
+  local n=$1 title=$2
   git diff "origin/$BASE...$SHA" > .claude/afk/review.diff || return 2
   # From the base branch: the reviewed change must not loosen its own rules
   git show "origin/$BASE:REVIEW.md" > .claude/afk/review-rules.md 2>/dev/null || : > .claude/afk/review-rules.md
-  for try in 1 2; do
+  for _ in 1 2; do
     session "faza-$n-review" "$REVIEW_SCHEMA" "Sen mustaqil reviewer'san. $PLAN rejasidagi \"$title\" fazasi bo'yicha o'zgarishni tekshir.
 Diff: .claude/afk/review.diff. Reja va unda ko'rsatilgan PRD, research fayllarini hamda kerakli kodni o'qi. Hech narsani o'zgartirma.
 fail ber, agar: haqiqiy xato, xavfsizlik muammosi yoki ma'lumot yo'qotish xavfi bo'lsa; [x] qilingan topshiriq aslida bajarilmagan bo'lsa; yangi xatti-harakatga test yozilmagan bo'lsa (hujjat, konfiguratsiya va faqat ko'rinish bundan mustasno); test o'chirilgan, o'tkazib yuborilgan yoki yumshatilgan bo'lsa; tekshiruv buyruqlari yoki CI zaiflashtirilgan bo'lsa; maxfiy kalit qo'shilgan bo'lsa; fazaga aloqasi yo'q katta o'zgarish bo'lsa.

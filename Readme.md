@@ -75,6 +75,7 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 | `/setup-hooks [js\|php]` | Skill | Git hook'larni o'rnatadi: JS/TS uchun Husky va lint-staged, PHP/Laravel uchun Pint. Har loyihada bir marta ishlatiladi. |
 | `/setup-statusline` | Skill | Gruvbox ranglaridagi status line'ni (papka, git branch, model, kontekst foizi) `~/.claude/` ga o'rnatadi. Har kompyuterda bir marta ishlatiladi. |
 | Lint before PR | Hook | Runs the project's linters before `gh pr create`: the `lint` script, ESLint or Biome, and Pint and PHPStan for PHP (on the host or in a running compose service). Blocks PR if one fails. |
+| Command guard | Hook | Asks before `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `db:wipe`, `prisma migrate reset`, `docker compose down -v`, `git push --force` and `git reset --hard`. `/afk` and `/ralph` sessions get a refusal instead. It cannot see inside scripts, so it does not replace permission rules. |
 | Notification | Hook | Desktop notification (Linux/macOS/WSL) when Claude asks a question. |
 
 Feature ustida ishlash tartibi: `/prd` → `/plan-phase` → `/research` → `/issues` → `/implement` (har bir faza uchun) yoki `/afk` (hammasi birdaniga).
@@ -154,10 +155,20 @@ To set up the status line on a new machine, run `/common:setup-statusline` once 
 ## Requirements
 
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI
-- `jq` or `node` (used by hook scripts to parse JSON)
+- `node` (used by the hooks, `/afk` and `/ralph`)
 - `gh` CLI, authenticated (for `/git-pr`, `/issues`, `/implement`, and `/afk`)
-- `node`, `timeout`, and `flock` (for `/afk`)
+- `timeout` and `flock` (for `/afk`)
 - `notify-send` (Linux), `osascript` (macOS), or `powershell.exe` (WSL) for desktop notifications
+
+## Development
+
+CI runs on every pull request: script syntax, ShellCheck, tests and `claude plugin validate --strict`. To run the tests locally:
+
+```bash
+BASE_REF=origin/main node --test tests/*.test.js
+```
+
+When a plugin changes, raise its version in both `plugin.json` and `marketplace.json`: installed copies update only when the version changes.
 
 ## License
 

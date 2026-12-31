@@ -6,6 +6,11 @@
         "hooks": [
           {
             "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/guard-command.js\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
             "if": "Bash(gh pr create *)",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/bin/lint-before-pr.sh\"",
             "timeout": 300,
