@@ -27,7 +27,9 @@ bash "$AFK" docs/plan-phase-<nom>.md
 
 Dry-run oxirida `Dry-run: hammasi joyida` chiqishi kerak. Undan oldingi ro'yxatda fazalar, qolgan topshiriqlar soni va tekshiruv buyruqlari to'g'riligini ko'ring.
 
-`--dry-run` buyruqlarni **ko'rsatadi, lekin bajarmaydi**. Haqiqiy ishga tushirishda ular birinchi Claude sessiyasidan oldin `main` dagi kodda sinab ko'riladi: biror buyruq yiqilsa, loop token sarflamay to'xtaydi. Reja aynan yiqilgan testlarni tuzatish haqida bo'lsa, `--no-baseline` qo'shing.
+`--dry-run` buyruqlarni **ko'rsatadi, lekin bajarmaydi**. Ularni bajarib ko'rish uchun `--try` bering: `--setup` va hamma `--check` `main` dagi kodda ishlaydi, barcha xatolar birdaniga chiqadi, Claude sessiyasi ochilmaydi. Claude ichidagi `/common:afk` buni o'zi qiladi va xato chiqsa, tuzatishni taklif qiladi.
+
+Haqiqiy ishga tushirishda ular birinchi Claude sessiyasidan oldin `main` dagi kodda sinab ko'riladi: biror buyruq yiqilsa, loop token sarflamay to'xtaydi. Reja aynan yiqilgan testlarni tuzatish haqida bo'lsa, `--no-baseline` qo'shing.
 
 ## 3. Loyiha turiga qarab
 
@@ -124,8 +126,8 @@ Ba'zi fazalar yiqilsa, yakuniy PR ochilmaydi. Jurnal oxiridagi `✗` sababini ha
 | `package.json yo'q` yoki `test buyrug'i yo'q` | Tekshiruvlarni `--check` bilan bering |
 | `ANTHROPIC_API_KEY ... o'rnatilgan` | `unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN` |
 | `ichida satr uzilishi bor` | Buyruqni bir qatorga keltiring yoki faylga yozib ishga tushiring |
-| `tekshiruv ... ning o'zida o'tmadi` | Dry-run'da emas, ishga tushirishda chiqadi. Xabar ostidagi xatoni tuzating: buyruqda yoki ko'rsatilgan branch'dagi kodda |
+| `tekshiruv ... ning o'zida o'tmadi` | `--try` da yoki ishga tushirishda chiqadi. Xabar ostidagi xatoni tuzating: buyruqda yoki ko'rsatilgan branch'dagi kodda |
 | `ga PR ochiq` | Shu fazaning eski PR'ini merge qiling yoki yoping |
 | `gh repo'ni o'qiy olmadi` | `gh auth login` |
 
-Buyruqni o'zingiz yozgingiz kelmasa, Claude ichida `/common:afk docs/plan-phase-<nom>.md` ni bering: u loyihani tekshirib, buyruqni `.claude/afk/<nom>.sh` ga yozib beradi. Soddaroq zaxira variant: [Ralph](ralph.md).
+Buyruqni o'zingiz yozgingiz kelmasa, Claude ichida `/common:afk docs/plan-phase-<nom>.md` ni bering: u loyihani tekshiradi, buyruqni `.claude/afk/<nom>.sh` ga yozadi va sinab ko'radi. Soddaroq zaxira variant: [Ralph](ralph.md).

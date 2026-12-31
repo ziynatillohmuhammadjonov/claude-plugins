@@ -29,6 +29,8 @@ Foydalanish: afk.sh <reja fayli> [parametrlar]
                      (masalan, reja yiqilgan testlarni tuzatish haqida bo'lsa)
   --telegram-setup   Telegram xabarlarini bir marta sozlaydi va chiqadi
   --dry-run          faqat tekshiradi, hech narsa yaratmaydi
+  --try              --setup va hamma --check ni asosiy branch'dagi kodda bajarib ko'radi va chiqadi.
+                     Claude sessiyasi, branch va PR ochilmaydi
 EOF
 }
 
@@ -39,6 +41,7 @@ say() { printf '[%(%H:%M:%S)T] %s\n' -1 "$*" | tee -a "$LOG"; }
 telegram() { bash "$SCRIPT_DIR/telegram.sh" "$@"; }
 # Desktop and, when it is set up, Telegram. Never stops the loop.
 notify() {
+  [ "${TRY:-0}" -eq 0 ] || return 0 # the person who asked for the trial is reading its output
   command -v notify-send > /dev/null 2>&1 && notify-send -- "AFK" "$1" > /dev/null 2>&1
   telegram send "AFK ${NAME:-}: $1" > /dev/null 2>&1
   case $? in 0 | 3) ;; *) say "OGOHLANTIRISH: Telegram xabari ketmadi" ;; esac
@@ -52,7 +55,7 @@ die() {
 
 # --- Arguments ---------------------------------------------------------------
 
-PLAN="" TIMEOUT=2h FIXES=2 SETUP="" MODEL=sonnet REVIEW_MODEL=opus MCP="" DRY_RUN=0 BASELINE=1 CHECKS=()
+PLAN="" TIMEOUT=2h FIXES=2 SETUP="" MODEL=sonnet REVIEW_MODEL=opus MCP="" DRY_RUN=0 TRY=0 BASELINE=1 CHECKS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --timeout | --fixes | --check | --setup | --model | --review-model | --mcp)
@@ -69,6 +72,7 @@ while [ $# -gt 0 ]; do
       shift 2
       ;;
     --dry-run) DRY_RUN=1; shift ;;
+    --try) TRY=1; shift ;;
     --no-baseline) BASELINE=0; shift ;;
     --telegram-setup) exec bash "$SCRIPT_DIR/telegram.sh" setup ;;
     -h | --help) usage; exit 0 ;;
@@ -180,7 +184,7 @@ mkdir -p "$STATE"
 exec 9> "$STATE/lock"
 flock -n 9 || die "bu reja uchun AFK allaqachon ishlayapti"
 LOG="$STATE/afk.log"
-say "=== AFK boshlandi ==="
+if [ "$TRY" -eq 1 ]; then say "=== Sinov ==="; else say "=== AFK boshlandi ==="; fi
 
 # --- Token usage ----------------------------------------------------------------
 
@@ -336,20 +340,22 @@ gate_pr() {
 }
 
 gate_checks() {
-  local cmd log="$STATE/check.log" code=0
+  local cmd log="$STATE/check.log" code=0 failed=0
   git switch -q --detach "$SHA" || return 2
   for cmd in ${SETUP:+"$SETUP"} "${CHECKS[@]}"; do
     say "Tekshiruv: $cmd"
     limited 30m bash -c "$cmd" > "$log" 2>&1
     code=$?
     if [ "$code" -ne 0 ]; then
-      fail "\`$cmd\` $code kod bilan tugadi. Oxirgi qatorlar:"$'\n\n'"$(tail -n 80 "$log")"
-      break
+      failed=1
+      FAILURE+="${FAILURE:+$'\n\n'}\`$cmd\` $code kod bilan tugadi. Oxirgi qatorlar:"$'\n\n'"$(tail -n 80 "$log")"
+      # A trial reports everything at once, but without a working setup the checks say nothing
+      [ "$TRY" -eq 1 ] && [ "$cmd" != "$SETUP" ] || break
     fi
   done
   # The tree was clean before, so this only drops what the checks themselves produced
   git reset -q --hard && git clean -fdq || return 2
-  [ "$code" -eq 0 ]
+  [ "$failed" -eq 0 ]
 }
 
 gate_ci() {
@@ -504,6 +510,14 @@ check_base() {
   [ "$code" -eq 1 ] || die "tekshiruvlarni $2 da ishga tushirib bo'lmadi"
   die "tekshiruv $2 ning o'zida o'tmadi, hamma fazada ham shunday bo'ladi. Buyruqni yoki $2 dagi kodni tuzating. $FAILURE"
 }
+
+if [ "$TRY" -eq 1 ]; then
+  [ "$LEFT" -gt 0 ] || { say "Hamma faza bajarilgan, sinaydigan narsa yo'q"; exit 0; }
+  [ -z "$(git status --porcelain)" ] || die "$TREE da yarim qolgan ish bor, sinov uni o'chirib yuborardi. Loop'ni davom ettiring"
+  check_base "Buyruqlarni $START dagi kodda sinayapman" "$START"
+  say "=== Sinov o'tdi: hamma buyruq $START da ishlaydi ==="
+  exit 0
+fi
 
 # Before the first session, and before $BASE exists: a fix merged into $MAIN is then picked up.
 # Skipped when unfinished work is in the worktree: the cleanup would delete it.
