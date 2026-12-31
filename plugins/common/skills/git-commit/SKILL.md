@@ -1,6 +1,6 @@
 ---
-name: commit
-description: "Git commit using Conventional Commits format. Use this skill whenever the user asks to commit changes, make a commit, save changes to git, or types /commit. Takes an argument describing the change — the skill figures out the right type, scope, and message. Handles staging, authorship (always the user alone), and creates the commit."
+name: git-commit
+description: "Git commit using Conventional Commits format. Use this skill whenever the user asks to commit changes, make a commit, save changes to git, or types /git-commit. Takes an argument describing the change — the skill figures out the right type, scope, and message. Handles staging, authorship (always the user alone), and creates the commit."
 ---
 
 # Conventional Commit Skill
@@ -10,7 +10,7 @@ Create a git commit following the [Conventional Commits v1.0.0](https://www.conv
 ## Usage
 
 ```
-/commit <description of the change>
+/git-commit <description of the change>
 ```
 
 The argument is a short, natural-language description of what changed. You will turn it into a proper conventional commit message.

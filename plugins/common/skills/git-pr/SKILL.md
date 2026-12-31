@@ -1,6 +1,6 @@
 ---
-name: pr
-description: "Create a GitHub pull request with a Conventional Commits-style title and structured description. Use this skill whenever the user asks to open a PR, create a pull request, push and open a PR, or types /pr. Takes an argument describing the change — the skill figures out the right type, scope, title, and body. Handles pushing the branch and authorship (always the user alone)."
+name: git-pr
+description: "Create a GitHub pull request with a Conventional Commits-style title and structured description. Use this skill whenever the user asks to open a PR, create a pull request, push and open a PR, or types /git-pr. Takes an argument describing the change — the skill figures out the right type, scope, title, and body. Handles pushing the branch and authorship (always the user alone)."
 ---
 
 # Pull Request Skill
@@ -10,7 +10,7 @@ Create a GitHub pull request following the Conventional Commits style for the ti
 ## Usage
 
 ```
-/pr <description of the change>
+/git-pr <description of the change>
 ```
 
 The argument is a natural-language description of what this PR does. You will turn it into a proper PR title and body.
