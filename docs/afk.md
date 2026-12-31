@@ -52,6 +52,8 @@ bash "$AFK" docs/plan-phase-<nom>.md \
   --dry-run
 ```
 
+`/setup-permissions` yoqilgan bo'lsa, sessiyalar sandbox'da ishlaydi. `--check` da yozilgan `docker run` buyrug'i aynan shu ko'rinishda (oxiriga filtr qo'shib) ruxsat etiladi, boshqa `docker run` yopiq. U `docker run` bilan boshlansin va `&&`, `;`, `|` bilan ulanmasin. Ketishdan oldin kichik reja bilan sinang.
+
 ### Monorepo: Laravel API, web va mobil
 
 `DR` yuqoridagidek, faqat `-v "$PWD/apps/api":/var/www/html` bilan.

@@ -26,6 +26,7 @@ plugins/
       test/SKILL.md              # /test — JS va PHP testlari
       ui-ux-fix/SKILL.md         # /ui-ux-fix — UI/UX muammolarini tuzatish
       setup-hooks/SKILL.md       # /setup-hooks — Husky yoki PHP git hook'larini o'rnatish
+      setup-permissions/SKILL.md # /setup-permissions — Claude'ni loyiha papkasi bilan cheklash
       setup-statusline/SKILL.md  # /setup-statusline — Status line o'rnatish
 
   frontend/                      # Frontend loyihalar uchun
@@ -73,6 +74,7 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 | `/test [fayl yoki nom]` | Skill | Testlarni ishga tushiradi: Vitest, Jest, Playwright, Pest, PHPUnit, kerak bo'lsa Docker ichida. |
 | `/ui-ux-fix [hisobot yoki ekran]` | Skill | Web va mobil UI/UX muammolarini loyiha dizayni doirasida tuzatadi. [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) o'rnatilgan bo'lsa, undan maslahat oladi. |
 | `/setup-hooks [js\|php]` | Skill | Git hook'larni o'rnatadi: JS/TS uchun Husky va lint-staged, PHP/Laravel uchun Pint. Har loyihada bir marta ishlatiladi. |
+| `/setup-permissions [--strict]` | Skill | Claude Code'ni loyiha papkasi bilan cheklaydi: sandbox, boshqa papkalar va `sudo` yopiq, `.env` uchun so'raydi. Avval farqni ko'rsatadi, zaxira nusxa oladi. Har kompyuterda bir marta ishlatiladi. |
 | `/setup-statusline` | Skill | Gruvbox ranglaridagi status line'ni (papka, git branch, model, kontekst foizi) `~/.claude/` ga o'rnatadi. Har kompyuterda bir marta ishlatiladi. |
 | Lint before PR | Hook | Runs the project's linters before `gh pr create`: the `lint` script, ESLint or Biome, and Pint and PHPStan for PHP (on the host or in a running compose service). Blocks PR if one fails. |
 | Command guard | Hook | Asks before `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `db:wipe`, `prisma migrate reset`, `docker compose down -v`, `git push --force` and `git reset --hard`. `/afk` and `/ralph` sessions get a refusal instead. It cannot see inside scripts, so it does not replace permission rules. |
