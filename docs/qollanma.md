@@ -112,7 +112,7 @@ Kompyuterni qoldirib ketmoqchi bo'lsangiz, 3.5-qadamdan keyin `/implement` o'rni
 /afk docs/plan-phase-user-login.md --timeout 90m
 ```
 
-Skill hammasi tayyorligini tekshirib, terminalda ishga tushiriladigan buyruqni beradi. Loop'ni o'zi boshlamaydi. Loop har faza uchun:
+Skill hammasi tayyorligini tekshiradi, buyruqni `.claude/afk/<nom>.sh` ga yozadi va uni `main` dagi kodda sinab ko'radi. Xato chiqsa, shu yerning o'zida tuzatishni taklif qiladi. Sinov o'tgach, terminalda `bash .claude/afk/<nom>.sh` bilan ishga tushirasiz. Loop'ni o'zi boshlamaydi. Loop har faza uchun:
 
 1. Har issue'ni yangi Claude sessiyasida bajaradi (avval test, keyin kod). Sessiya commit'dan oldin o'z ishini yengil review qilib, xatolarini tuzatadi. Keyin skript testlarni o'zi tekshiradi.
 2. Issue'lar tugagach PR ochadi, CI'ni va alohida sessiyadagi review'ni tekshiradi. Biror qadam o'tmasa, 2 martagacha tuzattiradi, keyin bu fazani chetga qo'yadi va unga bog'liq bo'lmagan fazalarga o'tadi.
@@ -129,11 +129,15 @@ Hamma faza tugagach, `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, m
 | `--mcp <fayl>` | MCP sozlamasi. Standart: loyihadagi `.mcp.json` |
 | `--model <model>` | Issue, uning review'i, PR ochish va tuzatish modeli. Standart: `sonnet` |
 | `--review-model <model>` | PR review'i modeli. Standart: `opus` |
-| `--dry-run` | Faqat tekshiradi |
+| `--no-baseline` | Tekshiruvlar loop boshlanishidan oldin o'tishi shart emas |
+| `--telegram-setup` | Telegram xabarlarini bir marta sozlaydi |
+| `--try` | `--setup` va `--check` larni bajarib ko'radi, loop'ni boshlamaydi |
+| `--dry-run` | Faqat tekshiradi, buyruqlarni bajarmaydi |
 
 Bilib qo'ying:
 
 - Loop yonma-yon `<repo>-afk-<nom>` papkasida (git worktree) ishlaydi. `.env` kabi git'ga kirmagan fayllar u yerda bo'lmaydi: `--setup 'cp "$AFK_SOURCE/.env" . && npm ci'`.
+- Loop'ni kuzatib turish shart emas: faza tugasa, yiqilsa yoki loop to'xtasa, o'zi xabar beradi. Telegram'da olish: [AFK qo'llanmasi](afk.md#xabarlarni-telegramda-olish).
 - To'xtatish uchun `Ctrl+C`. O'sha buyruq qayta berilsa, to'xtagan joyidan davom etadi.
 - Pro/Max obunada limit tugasa, yangilanishini kutadi. Haftalik limitda bu bir necha kun bo'lishi mumkin.
 - MCP: loyihadagi `.mcp.json` serverlari (masalan, Playwright) AFK'da ham ishlaydi. Baza MCP'sini production'ga ulamang.

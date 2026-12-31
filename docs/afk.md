@@ -27,7 +27,9 @@ bash "$AFK" docs/plan-phase-<nom>.md
 
 Dry-run oxirida `Dry-run: hammasi joyida` chiqishi kerak. Undan oldingi ro'yxatda fazalar, qolgan topshiriqlar soni va tekshiruv buyruqlari to'g'riligini ko'ring.
 
-`--dry-run` buyruqlarni **ko'rsatadi, lekin bajarmaydi**. `--setup` va `--check` ni birinchi marta yozgan bo'lsangiz, avval ularni qo'lda sinab ko'ring.
+`--dry-run` buyruqlarni **ko'rsatadi, lekin bajarmaydi**. Ularni bajarib ko'rish uchun `--try` bering: `--setup` va hamma `--check` `main` dagi kodda ishlaydi, barcha xatolar birdaniga chiqadi, Claude sessiyasi ochilmaydi. Claude ichidagi `/common:afk` buni o'zi qiladi va xato chiqsa, tuzatishni taklif qiladi.
+
+Haqiqiy ishga tushirishda ular birinchi Claude sessiyasidan oldin `main` dagi kodda sinab ko'riladi: biror buyruq yiqilsa, loop token sarflamay to'xtaydi. Reja aynan yiqilgan testlarni tuzatish haqida bo'lsa, `--no-baseline` qo'shing.
 
 ## 3. Loyiha turiga qarab
 
@@ -73,6 +75,7 @@ bash "$AFK" docs/plan-phase-<nom>.md \
 - **Alohida test bazasi bering.** Testlar bazani tozalashi mumkin, dev yoki production bazani ko'rsatmang.
 - `--check` ni bir necha marta berish mumkin. Bittasi berilsa ham, avtomatik topish o'chadi: kerakli tekshiruvlarning hammasini yozing.
 - Buyruqni bir qatorga yozsangiz, `\` belgilarini olib tashlang.
+- **Uzun buyruqni terminaldan (masalan, Claude javobidan) nusxalamang.** Qator ekranga sig'magan joyda satr uzilishi qo'shilib, buyruq buziladi. Uni faylga yozib, `bash <fayl>` bilan ishga tushiring. `/common:afk` buyruqni o'zi `.claude/afk/<nom>.sh` ga yozadi.
 
 ## 5. Loop nimani bajaradi
 
@@ -93,6 +96,60 @@ Topshiriqlar **rejadagi `- [ ]` qatorlardan** olinadi, milestone'dan emas. GitHu
 
 `<nom>` reja faylining nomi, `plan-phase-` siz. Loop yonma-yon `<loyiha>-afk-<nom>` papkasida ishlaydi, shuning uchun asosiy papkada ishlayverishingiz mumkin. Terminalni yopmang.
 
+### Jarayonni tekshirish
+
+Buyruqlar faqat o'qiydi, loop'ga xalaqit bermaydi. Loyiha papkasida, boshqa terminalda bering. Avval reja nomini yozib qo'ying:
+
+```bash
+N=<nom>
+```
+
+**1. Qaysi topshiriqda va tekshiruvlar o'tdimi?** `✓` o'tgan, `O'tmadi` qayta urinilyapti, `✗` faza chetga qo'yilgan, `TO'XTADI` loop to'xtagan.
+
+```bash
+tail -n 15 .claude/afk/$N/afk.log
+```
+
+**2. Claude hozir nima qilyapti?** Oxirgi sessiyaning so'nggi qadamlari:
+
+```bash
+F=$(ls -t .claude/afk/$N/*.jsonl | head -1)
+grep -oE '"description":"[^"]+' "$F" | uniq | tail -n 10
+```
+
+**3. Qotib qolmaganmi?** Fayl oxirgi marta qachon yozilgani va hozirgi vaqt. Uzun test paytida farq 10 daqiqagacha bo'lishi mumkin, bu normal.
+
+```bash
+ls -l "$F"; date
+```
+
+**4. Qanday kod yozildi?** Commit'lar va hali commit qilinmagan fayllar:
+
+```bash
+W=../$(basename "$PWD")-afk-$N
+git -C "$W" log --oneline -5
+git -C "$W" status --short
+```
+
+**5. Oxirgi tekshiruv nega yiqildi?** Oxirgi `--setup` yoki `--check` ning to'liq chiqishi:
+
+```bash
+tail -n 40 .claude/afk/$N/check.log
+```
+
+### Xabarlar
+
+Log'ni kuzatib turish shart emas. Loop faza tugaganda, yiqilganda, limit tugaganda va to'xtaganda o'zi xabar beradi. Sessiya uzoq davom etsa, log'ga har 10 daqiqada `... ishlayapti` qatori yoziladi. Faza yiqilsa, loop tekshiruvlarni `afk/<nom>` ning o'zida ham sinaydi: u yerda ham o'tmasa, sabab umumiy, shuning uchun keyingi fazaga token sarflamay to'xtaydi.
+
+### Xabarlarni Telegram'da olish
+
+Server kerak emas, loop xabarni kompyuteringizdan yuboradi. Bir marta sozlanadi va hamma loyihada ishlaydi:
+
+1. Telegram'da `@BotFather` ga `/newbot` yozib, bot oching va tokenini oling.
+2. Oddiy terminalda (Claude ichida emas) `bash "$AFK" --telegram-setup` ni ishga tushiring, tokenni qo'ying, chiqqan havolani ochib, **Start** bosing.
+
+Tokenni chatga yozmang va repo'ga qo'shmang. U `~/.config/afk/telegram` da, faqat siz o'qiy oladigan faylda saqlanadi. O'chirish uchun shu faylni o'chiring. Xabarda reja va faza nomi, yiqilish sababi va PR havolasi bo'ladi. Kompyuter o'chsa yoki internet uzilsa, xabar kelmaydi.
+
 ## 7. Tugagandan keyin
 
 1. `main` ga ochilgan yakuniy PR'ni ko'rib chiqing va o'zingiz merge qiling. Issue'lar shunda yopiladi.
@@ -103,7 +160,7 @@ Topshiriqlar **rejadagi `- [ ]` qatorlardan** olinadi, milestone'dan emas. GitHu
 
 Ba'zi fazalar yiqilsa, yakuniy PR ochilmaydi. Jurnal oxiridagi `✗` sababini hal qilib, buyruqni qayta bering.
 
-## 8. Dry-run xatolari
+## 8. Boshlanishdagi xatolar
 
 | Xabar | Yechim |
 |---|---|
@@ -111,7 +168,9 @@ Ba'zi fazalar yiqilsa, yakuniy PR ochilmaydi. Jurnal oxiridagi `✗` sababini ha
 | `milestone'i yo'q` | Claude ichida `/common:issues docs/plan-phase-<nom>.md` |
 | `package.json yo'q` yoki `test buyrug'i yo'q` | Tekshiruvlarni `--check` bilan bering |
 | `ANTHROPIC_API_KEY ... o'rnatilgan` | `unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN` |
+| `ichida satr uzilishi bor` | Buyruqni bir qatorga keltiring yoki faylga yozib ishga tushiring |
+| `tekshiruv ... ning o'zida o'tmadi` | `--try` da yoki ishga tushirishda chiqadi. Xabar ostidagi xatoni tuzating: buyruqda yoki ko'rsatilgan branch'dagi kodda |
 | `ga PR ochiq` | Shu fazaning eski PR'ini merge qiling yoki yoping |
 | `gh repo'ni o'qiy olmadi` | `gh auth login` |
 
-Buyruqni o'zingiz yozgingiz kelmasa, Claude ichida `/common:afk docs/plan-phase-<nom>.md` ni bering: u loyihani tekshirib, tayyor buyruqni yozib beradi. Soddaroq zaxira variant: [Ralph](ralph.md).
+Buyruqni o'zingiz yozgingiz kelmasa, Claude ichida `/common:afk docs/plan-phase-<nom>.md` ni bering: u loyihani tekshiradi, buyruqni `.claude/afk/<nom>.sh` ga yozadi va sinab ko'radi. Soddaroq zaxira variant: [Ralph](ralph.md).
