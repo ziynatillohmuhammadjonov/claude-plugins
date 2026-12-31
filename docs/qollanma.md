@@ -78,13 +78,13 @@ Birinchi marta ishlatilganda loyihaning `CLAUDE.md` fayliga bitta qoida qo'shila
 /issues docs/plan-phase-user-login.md
 ```
 
-Avval ro'yxat ko'rsatiladi, siz tasdiqlagandan keyingina GitHub'ga yoziladi.
+Avval ro'yxat ko'rsatiladi, siz tasdiqlagandan keyingina GitHub'ga yoziladi. Loyihada birinchi marta `.github/workflows/close-milestone.yml` ham qo'shiladi: u milestone'dagi oxirgi issue yopilganda milestone'ni yopadi.
 
 > Shundan keyin rejadagi faza va topshiriq nomlarini o'zgartirmang: `/implement` milestone va issue'larni nomi bo'yicha topadi.
 
 ### 3.5. Hujjatlarni merge qilish
 
-`/implement` rejani asosiy branch'dan (`main`) o'qiydi. Shuning uchun `docs/` va `CLAUDE.md` o'zgarishlarini PR qilib, merge qiling:
+`/implement` rejani asosiy branch'dan (`main`) o'qiydi. Shuning uchun `docs/`, `CLAUDE.md` va `.github/workflows/` o'zgarishlarini PR qilib, merge qiling:
 
 ```
 /pr login uchun PRD, reja va research hujjatlari
@@ -118,7 +118,7 @@ Skill hammasi tayyorligini tekshirib, terminalda ishga tushiriladigan buyruqni b
 2. Issue'lar tugagach PR ochadi, CI'ni va alohida sessiyadagi review'ni tekshiradi. Biror qadam o'tmasa, 2 martagacha tuzattiradi, keyin bu fazani chetga qo'yadi va unga bog'liq bo'lmagan fazalarga o'tadi.
 3. PR'ni `afk/user-login` branch'iga merge qiladi va keyingi fazaga o'tadi.
 
-Hamma faza tugagach, `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, merge qilasiz, issue'lar shunda yopiladi.
+Hamma faza tugagach, `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, merge qilasiz, issue va milestone'lar shunda yopiladi.
 
 | Parametr | Vazifasi |
 |---|---|

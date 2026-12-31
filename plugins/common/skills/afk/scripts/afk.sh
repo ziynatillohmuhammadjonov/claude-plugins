@@ -146,6 +146,8 @@ MERGE_FLAG=$(gh repo view --json mergeCommitAllowed,squashMergeAllowed \
 for check in "${CHECKS[@]}"; do say "Tekshiruv: $check"; done
 [ -z "$MCP" ] || say "MCP: $MCP_NAMES"
 say "Model: ${MODEL:-Claude sozlamasidagi}, review: $REVIEW_MODEL"
+git cat-file -e "origin/$MAIN:.github/workflows/close-milestone.yml" 2> /dev/null ||
+  say "Eslatma: $MAIN da close-milestone.yml workflow yo'q, milestone'larni qo'lda yopasiz (uni /common:issues qo'shadi)"
 say "Sessiya chegarasi: $TIMEOUT, tuzatish urinishlari: $FIXES"
 if [ "$DRY_RUN" -eq 1 ]; then say "Dry-run: hammasi joyida, hech narsa yaratilmadi"; exit 0; fi
 

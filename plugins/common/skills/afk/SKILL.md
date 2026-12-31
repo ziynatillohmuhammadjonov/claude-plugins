@@ -23,10 +23,12 @@ Loop'ni foydalanuvchi o'z terminalida ishga tushiradi. Skriptni `--dry-run` siz 
 4. **MCP'ni tekshir.** AFK sessiyalarida faqat loyihadagi `.mcp.json` (yoki `--mcp <fayl>`) serverlari ishlaydi, dry-run ularni ko'rsatadi. Rejadagi ishga boshqasi kerak bo'lsa, ayt. Baza MCP'si dev bazaga, iloji bo'lsa faqat o'qish huquqi bilan ulangan bo'lsin: production bazaga ulangan bo'lsa, AFK'ni boshlashdan oldin olib tashlashni ayt. Sozlamadagi maxfiy qiymatlarni ko'rsatma.
 5. **Buyruqni ber.** To'liq yo'l bilan, `--dry-run` siz, nusxalab ishga tushiriladigan ko'rinishda. Uni alohida terminalda ishga tushirishni ayt.
 
+Dry-run `close-milestone.yml` yo'qligini aytsa, `${CLAUDE_SKILL_DIR}/../issues/templates/close-milestone.yml` ni `.github/workflows/` ga qo'shib, `main` ga merge qilishni taklif qil. Bu shart emas.
+
 ## Foydalanuvchiga eslat
 
 - Har issue yangi Claude sessiyasida bajariladi, `--timeout` bitta issue uchun. Har issue'dan keyin tekshiruvlar ishlaydi, faza oxirida review ham.
-- Faza PR'lari `afk/<nom>` ga merge bo'ladi. `main` ga yakuniy PR ochiladi, uni foydalanuvchi o'zi merge qiladi.
+- Faza PR'lari `afk/<nom>` ga merge bo'ladi. `main` ga yakuniy PR ochiladi, uni foydalanuvchi o'zi merge qiladi. Shunda issue'lar yopiladi, `close-milestone.yml` workflow bo'lsa, milestone'lar ham.
 - Faza yiqilsa, unga bog'liq bo'lmagan fazalar davom etadi. `**Bog'liqlik:**` maydoni yo'q eski rejada har faza oldingilariga bog'liq deb olinadi.
 - Hamma faza tugamaguncha yakuniy PR ochilmaydi. Buyruq qayta berilsa, faqat qolganlari bajariladi.
 - To'xtatish: `Ctrl+C`. O'sha buyruq qayta berilsa, to'xtagan joyidan davom etadi.

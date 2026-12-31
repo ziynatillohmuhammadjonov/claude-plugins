@@ -18,8 +18,8 @@ Rejani fayldan o'qi: $ARGUMENTS
    gh issue list --state all --limit 1000 --json number,title,milestone
    gh label list --limit 1000
    ```
-   `{owner}` va `{repo}` ni o'zgartirma, `gh` ularni joriy repodan o'zi oladi.
-3. **Tasdiq ol.** Repo nomi va yaratiladigan milestone, issue va label'lar ro'yxatini ko'rsat. Foydalanuvchi tasdiqlamaguncha hech narsa yaratma.
+   `{owner}` va `{repo}` ni o'zgartirma, `gh` ularni joriy repodan o'zi oladi. `.github/workflows/close-milestone.yml` bor-yo'qligini ham qara.
+3. **Tasdiq ol.** Repo nomi va yaratiladigan milestone, issue va label'lar ro'yxatini ko'rsat. Workflow yo'q bo'lsa, uni ham ro'yxatga qo'sh. Foydalanuvchi tasdiqlamaguncha hech narsa yaratma.
 4. **Yetishmayotgan label'larni yarat:**
    ```bash
    gh label create "<label>"
@@ -32,7 +32,8 @@ Rejani fayldan o'qi: $ARGUMENTS
    ```bash
    gh issue create --title "<topshiriq>" --body "<tavsif>" --label "<label>" --milestone "<faza nomi>"
    ```
-7. **Xulosa ber.** Yaratilgan milestone va issue'lar havolasini, o'tkazib yuborilgan yoki xato bergan topshiriqlarni ko'rsat.
+7. **Milestone'ni avtomatik yopish.** Workflow yo'q bo'lsa, `${CLAUDE_SKILL_DIR}/templates/close-milestone.yml` ni git ildizidagi `.github/workflows/` ga nusxala. U oxirgi issue yopilganda milestone'ni yopadi va faqat asosiy branch'ga merge bo'lgach ishlaydi: reja hujjatlari bilan bitta PR'da merge qilishni ayt. O'zing commit qilma.
+8. **Xulosa ber.** Yaratilgan milestone va issue'lar havolasini, o'tkazib yuborilgan yoki xato bergan topshiriqlarni ko'rsat.
 
 ## Issue formati
 
