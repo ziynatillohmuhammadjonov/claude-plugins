@@ -83,9 +83,9 @@ Commits belong to the user alone, via their git config. Never add a `Co-Authored
 ### 5. Stage and commit
 
 ```bash
-# Stage all changes (review what's included)
-git add -A
-git status
+# Stage only the files of this change, by path. Never `git add -A` or `git add .`
+git add -- <file> <file>
+git diff --cached --stat
 
 # Commit with the message
 git commit -m "$(cat <<'EOF'
@@ -93,6 +93,9 @@ git commit -m "$(cat <<'EOF'
 EOF
 )"
 ```
+
+- If the user has already staged files, commit only those, unless they ask for more.
+- Leave unrelated changes alone and list them at the end. If they are separate finished work, offer a second commit.
 
 Before staging, check for sensitive files (.env, credentials, secrets). If you spot any, warn the user and exclude them.
 
