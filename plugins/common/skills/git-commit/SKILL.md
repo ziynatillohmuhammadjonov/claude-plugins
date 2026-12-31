@@ -1,6 +1,6 @@
 ---
-name: commit
-description: "Git commit using Conventional Commits format. Use this skill whenever the user asks to commit changes, make a commit, save changes to git, or types /commit. Takes an argument describing the change — the skill figures out the right type, scope, and message. Handles staging, authorship (always the user alone), and creates the commit."
+name: git-commit
+description: "Git commit using Conventional Commits format. Use this skill whenever the user asks to commit changes, make a commit, save changes to git, or types /git-commit. Takes an argument describing the change — the skill figures out the right type, scope, and message. Handles staging, authorship (always the user alone), and creates the commit."
 ---
 
 # Conventional Commit Skill
@@ -10,7 +10,7 @@ Create a git commit following the [Conventional Commits v1.0.0](https://www.conv
 ## Usage
 
 ```
-/commit <description of the change>
+/git-commit <description of the change>
 ```
 
 The argument is a short, natural-language description of what changed. You will turn it into a proper conventional commit message.
@@ -83,9 +83,9 @@ Commits belong to the user alone, via their git config. Never add a `Co-Authored
 ### 5. Stage and commit
 
 ```bash
-# Stage all changes (review what's included)
-git add -A
-git status
+# Stage only the files of this change, by path. Never `git add -A` or `git add .`
+git add -- <file> <file>
+git diff --cached --stat
 
 # Commit with the message
 git commit -m "$(cat <<'EOF'
@@ -93,6 +93,9 @@ git commit -m "$(cat <<'EOF'
 EOF
 )"
 ```
+
+- If the user has already staged files, commit only those, unless they ask for more.
+- Leave unrelated changes alone and list them at the end. If they are separate finished work, offer a second commit.
 
 Before staging, check for sensitive files (.env, credentials, secrets). If you spot any, warn the user and exclude them.
 

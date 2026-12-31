@@ -11,8 +11,8 @@ plugins/
     bin/lint-before-pr.sh
     bin/notify-question.sh
     skills/
-      commit/SKILL.md            # /commit — Conventional Commits
-      pr/SKILL.md                # /pr — Structured PR creation
+      git-commit/SKILL.md        # /git-commit — Conventional Commits
+      git-pr/SKILL.md            # /git-pr — Structured PR creation
       prd/SKILL.md               # /prd — Feature talablari (PRD)
       feature/SKILL.md           # /feature — Feature texnik rejasi
       plan-phase/SKILL.md        # /plan-phase — PRD'ni fazalarga bo'lish
@@ -22,14 +22,32 @@ plugins/
       afk/SKILL.md               # /afk — Barcha fazalarni odamsiz bajarish (Ralph loop)
       ralph/SKILL.md             # /ralph — Zaxira loop: Stop hook'li klassik Ralph
       fixes/SKILL.md             # /fixes — Xatolarni topib hujjatlashtirish
+      build/SKILL.md             # /build — Build va xatolari
+      test/SKILL.md              # /test — JS va PHP testlari
+      ui-ux-fix/SKILL.md         # /ui-ux-fix — UI/UX muammolarini tuzatish
       setup-hooks/SKILL.md       # /setup-hooks — Husky yoki PHP git hook'larini o'rnatish
       setup-statusline/SKILL.md  # /setup-statusline — Status line o'rnatish
 
   frontend/                      # Frontend loyihalar uchun
     skills/
-      fsd/SKILL.md               # /fsd — Feature-Sliced Design generator
-      build/SKILL.md             # /build — Build runner
-      test/SKILL.md              # /test — Test runner
+      fsd/SKILL.md               # /fsd — Soddalashtirilgan Feature-Sliced Design
+      page/SKILL.md              # /page — Accessibility, performance va SEO bilan sahifa yozish
+      frontend-review/SKILL.md   # /frontend-review — Tekshirib, hisobot yozish
+
+  expo/                          # Expo (React Native) loyihalar uchun
+    skills/
+      expo-architecture/SKILL.md     # /expo-architecture — Expo qoidalari
+      expo-review/SKILL.md           # /expo-review — Kod va UI/UX'ni tekshirib, hisobot yozish
+
+  laravel/                       # Laravel loyihalar uchun
+    skills/
+      laravel-architecture/SKILL.md  # /laravel-architecture — Laravel qatlamlari
+      laravel-review/SKILL.md        # /laravel-review — Tekshirib, hisobot yozish
+
+  nestjs/                        # NestJS loyihalar uchun
+    skills/
+      nestjs-architecture/SKILL.md   # /nestjs-architecture — NestJS best practice'lari
+      nestjs-review/SKILL.md         # /nestjs-review — Tekshirib, hisobot yozish
 ```
 
 ## Plugins
@@ -40,8 +58,8 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 
 | Skill/Hook | Type | Description |
 |------------|------|-------------|
-| `/commit <description>` | Skill | Git commit following [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). Auto-detects type and scope. |
-| `/pr <description>` | Skill | GitHub PR with structured title and body (Summary, Changes, Test plan). |
+| `/git-commit <description>` | Skill | Git commit following [Conventional Commits v1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). Auto-detects type and scope. |
+| `/git-pr <description>` | Skill | GitHub PR with structured title and body (Summary, Changes, Test plan). |
 | `/prd <feature>` | Skill | Feature talablarini `docs/prd-<nom>.md` ga yozadi. |
 | `/feature <feature>` | Skill | Feature texnik rejasini `docs/feature-<nom>.md` ga yozadi. |
 | `/plan-phase <PRD fayli>` | Skill | PRD'ni bajarish fazalariga bo'lib, `docs/plan-phase-<nom>.md` ga yozadi. |
@@ -51,9 +69,12 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 | `/afk <reja fayli> [parametrlar]` | Skill | Barcha fazalarni odamsiz bajaradigan loop'ga tayyorgarlikni tekshirib, terminal buyrug'ini beradi. Faza PR'lari `afk/<nom>` ga merge bo'ladi, `main` ga bitta yakuniy PR ochiladi. |
 | `/ralph <reja fayli>` | Skill | `/afk` ning zaxirasi: Stop hook'li klassik Ralph loop. Loyihaga sozlama yozib, terminal buyrug'ini beradi. [Qo'llanma](docs/ralph.md). |
 | `/fixes [qamrov]` | Skill | Xatolarni topib, har birini alohida `docs/fix-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. |
+| `/build` | Skill | Loyihani build qilib, xatolarini ko'rsatadi. Tuzatmaydi. |
+| `/test [fayl yoki nom]` | Skill | Testlarni ishga tushiradi: Vitest, Jest, Playwright, Pest, PHPUnit, kerak bo'lsa Docker ichida. |
+| `/ui-ux-fix [hisobot yoki ekran]` | Skill | Web va mobil UI/UX muammolarini loyiha dizayni doirasida tuzatadi. [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) o'rnatilgan bo'lsa, undan maslahat oladi. |
 | `/setup-hooks [js\|php]` | Skill | Git hook'larni o'rnatadi: JS/TS uchun Husky va lint-staged, PHP/Laravel uchun Pint. Har loyihada bir marta ishlatiladi. |
 | `/setup-statusline` | Skill | Gruvbox ranglaridagi status line'ni (papka, git branch, model, kontekst foizi) `~/.claude/` ga o'rnatadi. Har kompyuterda bir marta ishlatiladi. |
-| Lint before PR | Hook | Runs the project's linter before `gh pr create`. Blocks PR if lint fails. |
+| Lint before PR | Hook | Runs the project's linters before `gh pr create`: the `lint` script, ESLint or Biome, and Pint and PHPStan for PHP (on the host or in a running compose service). Blocks PR if one fails. |
 | Notification | Hook | Desktop notification (Linux/macOS/WSL) when Claude asks a question. |
 
 Feature ustida ishlash tartibi: `/prd` → `/plan-phase` → `/research` → `/issues` → `/implement` (har bir faza uchun) yoki `/afk` (hammasi birdaniga).
@@ -66,9 +87,50 @@ Frontend loyihalar uchun (React, Next.js, Vue, Vite).
 
 | Skill | Command | Description |
 |-------|---------|-------------|
-| **FSD** | `/fsd <layer> <name>` | Feature-Sliced Design slice generator. Layers: `page`, `widget`, `feature`, `entity`, `shared`. |
-| **Build** | `/build` | Detects package manager and framework, runs build, reports errors. |
-| **Test** | `/test [pattern]` | Runs tests (Vitest, Jest, Playwright), reports failures. |
+| **FSD** | `/fsd [vazifa]` | Soddalashtirilgan Feature-Sliced Design: tekis slice'lar, re-export fayllarsiz, har fayl ko'pi bilan 200 qator. Mos loyihada kod yozilganda o'zi ham ishga tushadi. |
+| **Page** | `/page [vazifa]` | Sahifani accessibility, performance va SEO qoidalari bilan yozadi, ochiq sahifaga meta teglar va JSON-LD qo'yadi. Sahifa yozilganda o'zi ham ishga tushadi. |
+| **Review** | `/frontend-review [papka, sahifa yoki URL] [--full] [--init]` | Kod, sahifa va UI/UX'ni tekshirib, `docs/review-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. `--full`: Lighthouse bilan. |
+
+### expo
+
+Expo (React Native) loyihalar uchun.
+
+| Skill | Command | Description |
+|-------|---------|-------------|
+| **Architecture** | `/expo-architecture [vazifa]` | Router, tuzilish, paketlar, tezlik, token saqlash va EAS Update qoidalari. Expo kodi yozilganda o'zi ham ishga tushadi. |
+| **Review** | `/expo-review [papka yoki ekran] [--init]` | `expo-doctor`, kod va mobil UI/UX'ni tekshirib, `docs/review-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. |
+
+### laravel
+
+Laravel loyihalar uchun.
+
+| Skill | Command | Description |
+|-------|---------|-------------|
+| **Architecture** | `/laravel-architecture [vazifa]` | FormRequest, DTO, Service, Action, Repository, Query, Job va interfeys qachon kerakligi. Laravel kodi yozilganda o'zi ham ishga tushadi. |
+| **Review** | `/laravel-review [papka] [--init]` | Kodni tekshirib, `docs/review-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. |
+
+### nestjs
+
+NestJS loyihalar uchun.
+
+| Skill | Command | Description |
+|-------|---------|-------------|
+| **Architecture** | `/nestjs-architecture [vazifa]` | Modul, controller, DTO, service, use case, guard, queue va config qoidalari. NestJS kodi yozilganda o'zi ham ishga tushadi. |
+| **Review** | `/nestjs-review [papka] [--init]` | Kodni tekshirib, `docs/review-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. |
+
+### Yozish → review → tuzatish
+
+Yozish skill'lari faqat kod yozadi, review skill'lari faqat hisobot yozadi:
+
+```
+/laravel-architecture mijozlar CRUD          # yozish
+/laravel-review                              # docs/review-<nom>.md
+/laravel-architecture docs/review-<nom>.md   # hisobot bo'yicha tuzatish
+```
+
+Frontend va Expo hisobotidagi UI/UX bandlarini `/ui-ux-fix docs/review-<nom>.md` tuzatadi.
+
+`--init` loyiha ildiziga `REVIEW.md` qo'yadi: `/code-review`, `/afk` va `/ralph` review'lari shu qoidalarga ham qaraydi. U hisobot emas, qoidalar ro'yxati.
 
 ## Installation
 
@@ -78,7 +140,12 @@ Add this repo as a marketplace, then install the plugins you need:
 claude plugin marketplace add ziynatillohmuhammadjonov/claude-plugins
 claude plugin install common@ziynatilloh-plugins
 claude plugin install frontend@ziynatilloh-plugins
+claude plugin install expo@ziynatilloh-plugins
+claude plugin install laravel@ziynatilloh-plugins
+claude plugin install nestjs@ziynatilloh-plugins
 ```
+
+`frontend` and `expo` depend on `common`, which is installed with them.
 
 To install from a local clone, pass its path instead: `claude plugin marketplace add /path/to/claude-plugins`.
 
@@ -88,7 +155,7 @@ To set up the status line on a new machine, run `/common:setup-statusline` once 
 
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI
 - `jq` or `node` (used by hook scripts to parse JSON)
-- `gh` CLI, authenticated (for `/pr`, `/issues`, `/implement`, and `/afk`)
+- `gh` CLI, authenticated (for `/git-pr`, `/issues`, `/implement`, and `/afk`)
 - `node`, `timeout`, and `flock` (for `/afk`)
 - `notify-send` (Linux), `osascript` (macOS), or `powershell.exe` (WSL) for desktop notifications
 

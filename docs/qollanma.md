@@ -11,11 +11,14 @@ gh auth login
 claude plugin marketplace add ziynatillohmuhammadjonov/claude-plugins
 claude plugin install common@ziynatilloh-plugins
 claude plugin install frontend@ziynatilloh-plugins   # faqat frontend loyihalar uchun
+claude plugin install expo@ziynatilloh-plugins       # faqat Expo loyihalar uchun
+claude plugin install laravel@ziynatilloh-plugins    # faqat Laravel loyihalar uchun
+claude plugin install nestjs@ziynatilloh-plugins     # faqat NestJS loyihalar uchun
 ```
 
 Status line kerak bo'lsa, Claude Code ichida `/common:setup-statusline` ni ishga tushiring.
 
-> Plugin orqali o'rnatilganda buyruqning to'liq nomi plugin nomi bilan yoziladi: `/common:prd`, `/frontend:build`. Quyida qisqalik uchun `/prd` deb yozilgan.
+> Plugin orqali o'rnatilganda buyruqning to'liq nomi plugin nomi bilan yoziladi: `/common:prd`, `/frontend:page`. Quyida qisqalik uchun `/prd` deb yozilgan.
 
 Har bir loyihada bir marta `/common:setup-hooks` ni ishga tushiring:
 
@@ -87,7 +90,7 @@ Avval ro'yxat ko'rsatiladi, siz tasdiqlagandan keyingina GitHub'ga yoziladi. Loy
 `/implement` rejani asosiy branch'dan (`main`) o'qiydi. Shuning uchun `docs/`, `CLAUDE.md` va `.github/workflows/` o'zgarishlarini PR qilib, merge qiling:
 
 ```
-/pr login uchun PRD, reja va research hujjatlari
+/git-pr login uchun PRD, reja va research hujjatlari
 ```
 
 ### 3.6. Fazani bajarish
@@ -153,21 +156,27 @@ Bilib qo'ying:
 |---|---|
 | `/feature <tavsif>` | Fazalarga bo'lish shart bo'lmagan bitta feature'ga texnik reja kerak bo'lganda |
 | `/fixes [papka yoki modul]` | Koddagi xatolarni topib, `docs/fix-<nom>.md` ga yozish uchun. Kodni tuzatmaydi |
-| `/commit <tavsif>` | O'zgarishlarni Conventional Commits formatida commit qilish uchun |
-| `/pr <tavsif>` | `/implement` dan tashqari ishlarga PR ochish uchun |
-| `/fsd <layer> <name>` | Feature-Sliced Design slice'ini yaratish uchun, masalan `/fsd feature auth-form` |
-| `/build`, `/test [pattern]` | Frontend loyihada build yoki testlarni ishga tushirish uchun |
+| `/git-commit <tavsif>` | O'zgarishlarni Conventional Commits formatida commit qilish uchun |
+| `/git-pr <tavsif>` | `/implement` dan tashqari ishlarga PR ochish uchun |
+| `/fsd [vazifa]` | Soddalashtirilgan FSD bo'yicha kod yozish yoki mavjud slice'ni soddalashtirish uchun, masalan `/fsd views/devices ni soddalashtir`. Frontend kod yozilganda o'zi ham ishga tushadi |
+| `/laravel-architecture [vazifa]` | Laravel kodini qatlamlarga bo'lib yozish uchun, masalan `/laravel-architecture mijozlar CRUD`. Laravel kodi yozilganda o'zi ham ishga tushadi |
+| `/nestjs-architecture [vazifa]` | NestJS kodini best practice bo'yicha yozish uchun. NestJS kodi yozilganda o'zi ham ishga tushadi |
+| `/page [vazifa]` | Sahifani accessibility, performance va SEO qoidalari bilan yozish uchun. Sahifa yozilganda o'zi ham ishga tushadi |
+| `/expo-architecture [vazifa]` | Expo ilovasiga kod yozish uchun. Expo kodi yozilganda o'zi ham ishga tushadi |
+| `/ui-ux-fix [hisobot yoki ekran]` | UI/UX muammolarini tuzatish uchun, masalan `/ui-ux-fix docs/review-cart.md` yoki `/ui-ux-fix savat ekranida tugmalar kichik` |
+| `/laravel-review`, `/nestjs-review`, `/frontend-review`, `/expo-review` `[papka]` | Kodni tekshirib, `docs/review-<nom>.md` ga yozish uchun. Kodni o'zgartirmaydi. Tuzatish: hisobotni yozish skill'iga bering, masalan `/laravel-architecture docs/review-sales.md`. `--init` ildizga `/code-review` uchun `REVIEW.md` qo'yadi |
+| `/build`, `/test [pattern]` | Build yoki testlarni ishga tushirish uchun, JS va PHP loyihalarda |
 
 Avtomatik ishlaydiganlar:
 
-- **PR oldidan linter:** loyihada linter bo'lsa, `gh pr create` dan oldin ishga tushadi. Xato chiqsa, PR ochilmaydi.
+- **PR oldidan linter:** loyihada linter (ESLint, Biome, Pint, PHPStan) bo'lsa, `gh pr create` dan oldin ishga tushadi. Xato chiqsa, PR ochilmaydi.
 - **Bildirishnoma:** Claude sizdan javob kutsa, desktop'da xabar chiqadi.
 
 ## 5. Qaysi yo'lni tanlash
 
 - **Katta feature, bir nechta PR:** to'liq tartib.
-- **O'rtacha feature, bitta PR:** `/feature`, keyin Claude'dan rejani bajarishni so'rang, oxirida `/pr`.
-- **Kichik tuzatish:** Claude'ga to'g'ridan-to'g'ri ayting, keyin `/commit` va `/pr`.
+- **O'rtacha feature, bitta PR:** `/feature`, keyin Claude'dan rejani bajarishni so'rang, oxirida `/git-pr`.
+- **Kichik tuzatish:** Claude'ga to'g'ridan-to'g'ri ayting, keyin `/git-commit` va `/git-pr`.
 
 ## 6. Muammolar va yechimlar
 

@@ -15,6 +15,6 @@
 
 - Hamma test yashil va issue talablari to'liq bajarilganini tekshir.
 - **Review:** commit'dan oldin shu ishning fayllarini `git add` qil va `code-review` skill'ini `low --fix` argumenti bilan bir marta chaqir. U xatolarni kodning o'zida tuzatadi, hisobot qaytarmasligi mumkin, bu normal. Keyin `git diff` faqat review o'zgartirgan joylarni ko'rsatadi: noto'g'risini qaytar, xatti-harakat xatosi tuzatilgan bo'lsa, unga test qo'sh, testlarni qayta ishga tushir. `git diff` bo'sh bo'lsa, xato topilmagan. Faqat hujjat yoki konfiguratsiya o'zgargan bo'lsa, o'tkazib yubor. Review'dan keyin to'xtama, quyidagilarni ham bajar.
-- `common:commit` skill'i qoidalari bo'yicha commit qil. `--no-verify` ishlatma. Commit qilinmagan fayl qolmasin.
+- `common:git-commit` skill'i qoidalari bo'yicha commit qil. `--no-verify` ishlatma. Commit qilinmagan fayl qolmasin.
 - Branch'ni push qil va issue'ni yop.
 - PR ochma, keyingi issue'ni olma: buni loop qiladi. Sessiyani tugat.

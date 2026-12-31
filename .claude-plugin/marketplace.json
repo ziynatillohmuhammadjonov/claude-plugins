@@ -18,7 +18,25 @@
     {
       "name": "frontend",
       "source": "./plugins/frontend",
-      "description": "Frontend development tools: FSD architecture, build checks, and test runners",
+      "description": "Frontend development tools: simplified FSD architecture, accessible and SEO-ready pages, and code review reports",
+      "version": "1.1.0"
+    },
+    {
+      "name": "laravel",
+      "source": "./plugins/laravel",
+      "description": "Laravel skills: layered architecture without unnecessary abstractions, and code review reports",
+      "version": "1.0.0"
+    },
+    {
+      "name": "nestjs",
+      "source": "./plugins/nestjs",
+      "description": "NestJS skills: modular architecture and best practices, and code review reports",
+      "version": "1.0.0"
+    },
+    {
+      "name": "expo",
+      "source": "./plugins/expo",
+      "description": "Expo and React Native skills: architecture and platform rules, and code and UI/UX review reports",
       "version": "1.0.0"
     }
   ]

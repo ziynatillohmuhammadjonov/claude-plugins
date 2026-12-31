@@ -8,7 +8,7 @@
             "type": "command",
             "if": "Bash(gh pr create *)",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/bin/lint-before-pr.sh\"",
-            "timeout": 120,
+            "timeout": 300,
             "statusMessage": "Running linter before PR..."
           }
         ]
