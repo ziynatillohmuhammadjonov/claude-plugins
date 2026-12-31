@@ -30,7 +30,10 @@ Foydalanish: afk.sh <reja fayli> [parametrlar]
   --telegram-setup   Telegram xabarlarini bir marta sozlaydi va chiqadi
   --dry-run          faqat tekshiradi, hech narsa yaratmaydi
   --try              --setup va hamma --check ni asosiy branch'dagi kodda bajarib ko'radi va chiqadi.
-                     Claude sessiyasi, branch va PR ochilmaydi
+                     Branch va PR ochilmaydi. Sandbox yoqilgan bo'lsa, bitta qisqa Claude sessiyasi
+                     tekshiruvlarni ishga tushira olishini ham sinaydi
+  --no-sandbox       loop sessiyalari sandbox'siz ishlaydi, boshqa cheklovlar qoladi
+                     (masalan, alohida yoqilgan serverga ulanish kerak bo'lsa)
 EOF
 }
 
@@ -55,7 +58,7 @@ die() {
 
 # --- Arguments ---------------------------------------------------------------
 
-PLAN="" TIMEOUT=2h FIXES=2 SETUP="" MODEL=sonnet REVIEW_MODEL=opus MCP="" DRY_RUN=0 TRY=0 BASELINE=1 CHECKS=()
+PLAN="" TIMEOUT=2h FIXES=2 SETUP="" MODEL=sonnet REVIEW_MODEL=opus MCP="" DRY_RUN=0 TRY=0 BASELINE=1 NO_SANDBOX=0 CHECKS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --timeout | --fixes | --check | --setup | --model | --review-model | --mcp)
@@ -74,6 +77,7 @@ while [ $# -gt 0 ]; do
     --dry-run) DRY_RUN=1; shift ;;
     --try) TRY=1; shift ;;
     --no-baseline) BASELINE=0; shift ;;
+    --no-sandbox) NO_SANDBOX=1; shift ;;
     --telegram-setup) exec bash "$SCRIPT_DIR/telegram.sh" setup ;;
     -h | --help) usage; exit 0 ;;
     -*) usage >&2; die "noma'lum parametr: $1" ;;
@@ -167,6 +171,7 @@ MERGE_FLAG=$(gh repo view --json mergeCommitAllowed,squashMergeAllowed \
 for check in "${CHECKS[@]}"; do say "Tekshiruv: $check"; done
 [ -z "$MCP" ] || say "MCP: $MCP_NAMES"
 say "Model: $MODEL, PR review: $REVIEW_MODEL"
+[ "$NO_SANDBOX" -eq 0 ] || say "Sandbox: o'chiq (--no-sandbox)"
 git cat-file -e "origin/$MAIN:.github/workflows/close-milestone.yml" 2> /dev/null ||
   say "Eslatma: $MAIN da close-milestone.yml workflow yo'q, milestone'larni qo'lda yopasiz (uni /common:issues qo'shadi)"
 say "Sessiya chegarasi: $TIMEOUT, tuzatish urinishlari: $FIXES"
@@ -291,6 +296,19 @@ session() {
     return 0
   done
 }
+
+# Flags for the sessions that write code. With /setup-permissions they run in the sandbox, and only the
+# check scripts are let out of it. $STATE is outside the worktree, so a session cannot change them.
+work_flags() {
+  local out
+  out=$(helper checks "$STATE/checks" "$TREE" "${CHECKS[@]}") || die "tekshiruv skriptlari yozilmadi"
+  WORK_FLAGS=(
+    --append-system-prompt "$(cat "$PLUGIN_ROOT/skills/setup-permissions/references/unattended.md")"$'\n\n'"${out#*$'\n'}"
+    --settings "${out%%$'\n'*}"
+  )
+  [ "$NO_SANDBOX" -eq 0 ] || WORK_FLAGS[3]=$(node -e 'const s = JSON.parse(process.argv[1]); s.sandbox.enabled = false; console.log(JSON.stringify(s))' "${WORK_FLAGS[3]}")
+}
+work_flags
 
 # --- Gates: every one must pass before a merge ----------------------------------
 
@@ -451,7 +469,7 @@ run_phase() {
     else
       prompt="/common:implement $PLAN $n --afk $BASE"
       [ "$attempt" -eq 1 ] || prompt+=" --fix .claude/afk/failure.md"
-      session "$label-urinish-$attempt" "$DONE_SCHEMA" "$prompt" --permission-mode auto --model "$MODEL" ${MCP:+--mcp-config "$MCP"}
+      session "$label-urinish-$attempt" "$DONE_SCHEMA" "$prompt" --permission-mode auto --model "$MODEL" "${WORK_FLAGS[@]}" ${MCP:+--mcp-config "$MCP"}
       session_state=$S_STATE
       if [ "$S_STATE" = ok ] && [ "$S_STATUS" = blocked ]; then PHASE_ERROR="$what: Claude davom eta olmadi: $S_REASON"; return 1; fi
       [ "$S_STATE" != error ] || { say "Sessiya xatosi: $S_REASON"; pause "${AFK_ERROR_PAUSE:-60}"; }
@@ -515,10 +533,25 @@ check_base() {
   die "tekshiruv $2 ning o'zida o'tmadi, hamma fazada ham shunday bo'ladi. Buyruqni yoki $2 dagi kodni tuzating. $FAILURE"
 }
 
+# The checks above ran outside the sandbox. Shows that a session can start them too. The proof is a
+# file that a sandboxed command cannot create, not what Claude says.
+try_sandbox() {
+  local script prompt="Bu ruxsatlar sinovi. Quyidagi buyruqlarni aynan yozilgandek, har birini alohida Bash chaqiruvida bajar. Xato chiqsa, boshqa yo'l qidirma. Boshqa hech narsa qilma."
+  if [ "$NO_SANDBOX" -eq 1 ] || ! helper sandboxed; then return 0; fi
+  for script in "$STATE"/checks/check-*.sh; do prompt+=$'\n'"- bash $(printf %q "$script") --probe"; done
+  say "Sandbox yoqilgan: Claude tekshiruvlarni ishga tushira oladimi, sinayapman"
+  session sinov "$DONE_SCHEMA" "$prompt" --permission-mode auto --model "$MODEL" "${WORK_FLAGS[@]}"
+  [ "$S_STATE" = ok ] || die "sinov sessiyasi ishlamadi ($S_STATE): ${S_REASON:-log: $STATE}"
+  for script in "$STATE"/checks/check-*.sh; do
+    [ -e "$script.ok" ] || die "Claude $script ni sandbox'dan tashqarida ishga tushira olmadi: ${S_REASON:-}. Loop bu holatda to'xtab qoladi. Yechim: --no-sandbox"
+  done
+}
+
 if [ "$TRY" -eq 1 ]; then
   [ "$LEFT" -gt 0 ] || { say "Hamma faza bajarilgan, sinaydigan narsa yo'q"; exit 0; }
   [ -z "$(git status --porcelain)" ] || die "$TREE da yarim qolgan ish bor, sinov uni o'chirib yuborardi. Loop'ni davom ettiring"
   check_base "Buyruqlarni $START dagi kodda sinayapman" "$START"
+  try_sandbox
   say "=== Sinov o'tdi: hamma buyruq $START da ishlaydi ==="
   exit 0
 fi

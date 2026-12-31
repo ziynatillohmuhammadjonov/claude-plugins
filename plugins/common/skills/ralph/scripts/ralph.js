@@ -3,6 +3,7 @@
 // u yozmasa, loop to'xtaydi. Demak, xato bo'lsa sikl davom etmaydi, tugaydi.
 const { execFileSync, spawnSync } = require('child_process')
 const fs = require('fs')
+const os = require('os')
 const path = require('path')
 const { decide, gh, issuesOf, passMark, runCheck } = require('./stop.js')
 
@@ -64,10 +65,24 @@ function checkout(branch, base) {
   else git('checkout', '--no-track', '-b', branch, `origin/${base}`)
 }
 
+// /setup-permissions sandbox'ida ham test ishlashi uchun check skriptga yoziladi va faqat u tashqariga chiqadi.
+// Skript loyihadan tashqarida: sessiya uni o'zgartira olmasin.
+function writeCheck(config) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ralph-'))
+  process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }))
+  const helper = path.join(PLUGIN_ROOT, 'skills/afk/scripts/afk-helper.js')
+  const [settings, ...rules] = execFileSync('node', [helper, 'checks', dir, process.cwd(), config.check], { encoding: 'utf8' }).split('\n')
+  return { settings: JSON.parse(settings), rules: rules.join('\n') }
+}
+
+const SANDBOX_RULES = fs.readFileSync(path.join(PLUGIN_ROOT, 'skills/setup-permissions/references/unattended.md'), 'utf8')
+
 // Xato matnini yoki null qaytaradi. `json` berilsa, sxemaga mos javob `json.result` ga yoziladi.
-function claude(config, prompt, { model, env = {}, extra = [], json }) {
+function claude(config, prompt, { model, env = {}, extra = [], json, hooks }) {
+  const { settings, rules } = config.sandbox
   const args = ['-p', prompt, '--plugin-dir', PLUGIN_ROOT, '--max-turns', String(config.maxTurns),
-    '--model', model, ...(extra.includes('--permission-mode') ? [] : ['--permission-mode', 'auto']),
+    '--model', model, '--append-system-prompt', `${SANDBOX_RULES}\n\n${rules}`,
+    '--settings', JSON.stringify({ ...settings, ...(hooks ? { hooks } : {}) }), ...(extra.includes('--permission-mode') ? [] : ['--permission-mode', 'auto']),
     ...(json ? ['--output-format', 'json', '--json-schema', JSON.stringify(json.schema)] : []), ...extra]
   const run = spawnSync('claude', args, {
     stdio: ['ignore', json ? 'pipe' : 'inherit', 'inherit'],
@@ -200,7 +215,8 @@ function main() {
 
   const stateFile = path.resolve('.claude/ralph.state.json')
   const hook = { type: 'command', command: `node "${path.join(__dirname, 'stop.js')}"`, timeout: 1800 }
-  const settings = JSON.stringify({ hooks: { Stop: [{ hooks: [hook] }] } })
+  const hooks = { Stop: [{ hooks: [hook] }] }
+  config.sandbox = writeCheck(config)
   const attempts = {}
 
   let count = 0
@@ -224,7 +240,7 @@ function main() {
       const prompt = config.prompt.replace(/\{(milestone|branch|issue)\}/g, (_, k) => values[k]) +
         `\n\nTekshiruv buyrug'i: ${config.check}`
       fs.writeFileSync(stateFile, JSON.stringify({ config, step }))
-      const error = claude(config, prompt, { model: config.model, env: { RALPH_STATE: stateFile }, extra: ['--settings', settings] })
+      const error = claude(config, prompt, { model: config.model, env: { RALPH_STATE: stateFile }, hooks })
       if (error) die(error)
       const { next } = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
       if (!next) die("Stop hook keyingi qadamni yozmadi")

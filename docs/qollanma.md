@@ -18,6 +18,8 @@ claude plugin install nestjs@ziynatilloh-plugins     # faqat NestJS loyihalar uc
 
 Status line kerak bo'lsa, Claude Code ichida `/common:setup-statusline` ni ishga tushiring.
 
+**Xavfsizlik:** `/common:setup-permissions` Claude'ni loyiha papkasi bilan cheklaydi. Boshqa papka kerak bo'lsa, sessiyada `/add-dir <papka>` bering.
+
 > Plugin orqali o'rnatilganda buyruqning to'liq nomi plugin nomi bilan yoziladi: `/common:prd`, `/frontend:page`. Quyida qisqalik uchun `/prd` deb yozilgan.
 
 Har bir loyihada bir marta `/common:setup-hooks` ni ishga tushiring:
@@ -135,6 +137,7 @@ Hamma faza tugagach, `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, m
 | `--no-baseline` | Tekshiruvlar loop boshlanishidan oldin o'tishi shart emas |
 | `--telegram-setup` | Telegram xabarlarini bir marta sozlaydi |
 | `--try` | `--setup` va `--check` larni bajarib ko'radi, loop'ni boshlamaydi |
+| `--no-sandbox` | Loop sessiyalari sandbox'siz ishlaydi. Faqat sandbox testlarga xalaqit bersa |
 | `--dry-run` | Faqat tekshiradi, buyruqlarni bajarmaydi |
 
 Bilib qo'ying:
