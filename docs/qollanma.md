@@ -112,7 +112,7 @@ Kompyuterni qoldirib ketmoqchi bo'lsangiz, 3.5-qadamdan keyin `/implement` o'rni
 /afk docs/plan-phase-user-login.md --timeout 90m
 ```
 
-Skill hammasi tayyorligini tekshirib, terminalda ishga tushiriladigan buyruqni beradi. Loop'ni o'zi boshlamaydi. Loop har faza uchun:
+Skill hammasi tayyorligini tekshirib, buyruqni `.claude/afk/<nom>.sh` ga yozadi, uni terminalda `bash .claude/afk/<nom>.sh` bilan ishga tushirasiz. Loop'ni o'zi boshlamaydi. Loop har faza uchun:
 
 1. Har issue'ni yangi Claude sessiyasida bajaradi (avval test, keyin kod). Sessiya commit'dan oldin o'z ishini yengil review qilib, xatolarini tuzatadi. Keyin skript testlarni o'zi tekshiradi.
 2. Issue'lar tugagach PR ochadi, CI'ni va alohida sessiyadagi review'ni tekshiradi. Biror qadam o'tmasa, 2 martagacha tuzattiradi, keyin bu fazani chetga qo'yadi va unga bog'liq bo'lmagan fazalarga o'tadi.

@@ -27,7 +27,7 @@ bash "$AFK" docs/plan-phase-<nom>.md
 
 Dry-run oxirida `Dry-run: hammasi joyida` chiqishi kerak. Undan oldingi ro'yxatda fazalar, qolgan topshiriqlar soni va tekshiruv buyruqlari to'g'riligini ko'ring.
 
-`--dry-run` buyruqlarni **ko'rsatadi, lekin bajarmaydi**. `--setup` va `--check` ni birinchi marta yozgan bo'lsangiz, avval ularni qo'lda sinab ko'ring.
+`--dry-run` buyruqlarni **ko'rsatadi, lekin bajarmaydi**. Haqiqiy ishga tushirishda `--setup` birinchi Claude sessiyasidan oldin sinab ko'riladi: yiqilsa, loop token sarflamay to'xtaydi. `--check` esa faqat birinchi topshiriqdan keyin ishlaydi, uni birinchi marta yozgan bo'lsangiz, avval qo'lda sinab ko'ring.
 
 ## 3. Loyiha turiga qarab
 
@@ -73,6 +73,7 @@ bash "$AFK" docs/plan-phase-<nom>.md \
 - **Alohida test bazasi bering.** Testlar bazani tozalashi mumkin, dev yoki production bazani ko'rsatmang.
 - `--check` ni bir necha marta berish mumkin. Bittasi berilsa ham, avtomatik topish o'chadi: kerakli tekshiruvlarning hammasini yozing.
 - Buyruqni bir qatorga yozsangiz, `\` belgilarini olib tashlang.
+- **Uzun buyruqni terminaldan (masalan, Claude javobidan) nusxalamang.** Qator ekranga sig'magan joyda satr uzilishi qo'shilib, buyruq buziladi. Uni faylga yozib, `bash <fayl>` bilan ishga tushiring. `/common:afk` buyruqni o'zi `.claude/afk/<nom>.sh` ga yozadi.
 
 ## 5. Loop nimani bajaradi
 
@@ -103,7 +104,7 @@ Topshiriqlar **rejadagi `- [ ]` qatorlardan** olinadi, milestone'dan emas. GitHu
 
 Ba'zi fazalar yiqilsa, yakuniy PR ochilmaydi. Jurnal oxiridagi `✗` sababini hal qilib, buyruqni qayta bering.
 
-## 8. Dry-run xatolari
+## 8. Boshlanishdagi xatolar
 
 | Xabar | Yechim |
 |---|---|
@@ -111,7 +112,9 @@ Ba'zi fazalar yiqilsa, yakuniy PR ochilmaydi. Jurnal oxiridagi `✗` sababini ha
 | `milestone'i yo'q` | Claude ichida `/common:issues docs/plan-phase-<nom>.md` |
 | `package.json yo'q` yoki `test buyrug'i yo'q` | Tekshiruvlarni `--check` bilan bering |
 | `ANTHROPIC_API_KEY ... o'rnatilgan` | `unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN` |
+| `ichida satr uzilishi bor` | Buyruqni bir qatorga keltiring yoki faylga yozib ishga tushiring |
+| `--setup ... kod bilan tugadi` | Dry-run'da emas, ishga tushirishda chiqadi. Xabar ostidagi xatoni tuzating |
 | `ga PR ochiq` | Shu fazaning eski PR'ini merge qiling yoki yoping |
 | `gh repo'ni o'qiy olmadi` | `gh auth login` |
 
-Buyruqni o'zingiz yozgingiz kelmasa, Claude ichida `/common:afk docs/plan-phase-<nom>.md` ni bering: u loyihani tekshirib, tayyor buyruqni yozib beradi. Soddaroq zaxira variant: [Ralph](ralph.md).
+Buyruqni o'zingiz yozgingiz kelmasa, Claude ichida `/common:afk docs/plan-phase-<nom>.md` ni bering: u loyihani tekshirib, buyruqni `.claude/afk/<nom>.sh` ga yozib beradi. Soddaroq zaxira variant: [Ralph](ralph.md).

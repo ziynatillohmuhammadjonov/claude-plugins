@@ -21,7 +21,15 @@ Loop'ni foydalanuvchi o'z terminalida ishga tushiradi. Skriptni `--dry-run` siz 
 2. **Rejani o'qi.** Odamsiz bajarib bo'lmaydigan joylarni top: noaniq talab, hal qilinmagan savol, maxfiy kalit, tashqi xizmatda qo'lda qilinadigan ish. Topilsa, ketishdan oldin hal qilish kerakligini ayt.
 3. **Muhitni tekshir.** Loop alohida worktree'da ishlaydi, git'ga kirmagan fayllar (`.env` kabi) u yerda bo'lmaydi. Testlarga kerak bo'lsa, `--setup` ni taklif qil, masalan `--setup 'cp "$AFK_SOURCE/.env" . && npm ci'`. `.env` ichini o'qima. `docker compose exec` ham mos emas: konteyner asosiy papkani ko'radi, worktree'ni emas, natija noto'g'ri bo'ladi. O'rniga worktree'ni ulaydigan buyruq ber: `--check 'docker run --rm -v "$PWD":/var/www -w /var/www <image> php artisan test'`, `vendor` ni ham `--setup` da o'rnat.
 4. **MCP'ni tekshir.** AFK sessiyalarida faqat loyihadagi `.mcp.json` (yoki `--mcp <fayl>`) serverlari ishlaydi, dry-run ularni ko'rsatadi. Rejadagi ishga boshqasi kerak bo'lsa, ayt. Baza MCP'si dev bazaga, iloji bo'lsa faqat o'qish huquqi bilan ulangan bo'lsin: production bazaga ulangan bo'lsa, AFK'ni boshlashdan oldin olib tashlashni ayt. Sozlamadagi maxfiy qiymatlarni ko'rsatma.
-5. **Buyruqni ber.** To'liq yo'l bilan, `--dry-run` siz, nusxalab ishga tushiriladigan ko'rinishda. Uni alohida terminalda ishga tushirishni ayt.
+5. **Buyruqni faylga yoz.** Uzun buyruqni chatda berma: terminaldan nusxalaganda ichiga satr uzilishlari tushib, buziladi. Uni loyiha ildizidagi `.claude/afk/<nom>.sh` ga yoz (`<nom>` — reja faylining nomi, `plan-phase-` siz). Har parametr alohida qatorda, `--setup` va `--check` qiymatlarining ichida satr uzilishi bo'lmasin, maxfiy qiymat yozma:
+   ```bash
+   #!/usr/bin/env bash
+   exec bash "<afk.sh ning to'liq yo'li>" <reja fayli> \
+     --setup '<buyruq>' \
+     --check '<buyruq>' \
+     "$@"
+   ```
+   `bash .claude/afk/<nom>.sh --dry-run` bilan tekshir. Keyin foydalanuvchiga faqat qisqa buyruqni ber: loyiha ildizida, alohida terminalda `bash .claude/afk/<nom>.sh`.
 
 Dry-run `close-milestone.yml` yo'qligini aytsa, `${CLAUDE_SKILL_DIR}/../issues/templates/close-milestone.yml` ni `.github/workflows/` ga qo'shib, `main` ga merge qilishni taklif qil. Bu shart emas.
 

@@ -67,6 +67,11 @@ done
 [ -n "$PLAN" ] || { usage >&2; exit 1; }
 [[ $TIMEOUT =~ ^[1-9][0-9]*[smh]$ ]] || die "--timeout birligi bilan yoziladi: 2m, 90m, 3h"
 [[ $FIXES =~ ^[0-9]$ ]] || die "--fixes 0 dan 9 gacha son bo'lsin"
+# A long command copied from a terminal comes with line breaks where it was wrapped,
+# and bash would run every piece as a command of its own
+for command in "$SETUP" "${CHECKS[@]}"; do
+  [[ $command != *$'\n'* ]] || die "--setup yoki --check ichida satr uzilishi bor, odatda uzun buyruqni terminaldan nusxalaganda paydo bo'ladi. Uni bir qatorga keltiring, alohida buyruqlarni && bilan ulang:"$'\n'"$command"
+done
 
 # Restart under systemd-inhibit, so that the computer does not fall asleep
 if [ "$DRY_RUN" -eq 0 ] && [ -z "${AFK_INHIBITED:-}" ]; then
@@ -454,6 +459,20 @@ deps_done() {
   [ "$1" != - ] || return 0
   for d in ${1//,/ }; do is_done "$d" || return 1; done
 }
+
+# A broken --setup fails every phase, so find out before spending a session on it.
+# Skipped when unfinished work is in the worktree: the cleanup would delete it.
+check_setup() {
+  local log="$STATE/check.log" code
+  [ -n "$SETUP" ] && [ "$LEFT" -gt 0 ] && [ -z "$(git status --porcelain)" ] || return 0
+  git switch -q --detach "origin/$BASE" || die "$BASE ga o'tib bo'lmadi"
+  say "Tayyorlash buyrug'ini sinayapman: $SETUP"
+  limited 30m bash -c "$SETUP" > "$log" 2>&1
+  code=$?
+  git reset -q --hard && git clean -fdq || die "$TREE ni tozalab bo'lmadi"
+  [ "$code" -eq 0 ] || die "--setup $BASE da $code kod bilan tugadi, Claude sessiyasi boshlanmadi. Oxirgi qatorlar:"$'\n'"$(tail -n 20 "$log")"
+}
+check_setup
 
 # Pick the first phase that is ready, until none is left or ready
 declare -A TITLE DEPS FAILED
