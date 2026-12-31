@@ -1,6 +1,6 @@
 {
   "base": "main",
-  "maxIterations": 10,
+  "maxIterations": 30,
   "maxAttempts": 2,
   "maxTurns": 500,
   "timeoutMinutes": 120,

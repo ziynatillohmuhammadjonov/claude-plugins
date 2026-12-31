@@ -7,39 +7,58 @@ const fs = require('fs')
 const gh = (...args) =>
   execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 
-function openIssues(milestone) {
-  const out = gh('issue', 'list', '--milestone', milestone, '--state', 'open',
-    '--limit', '500', '--json', 'number,title')
-  return JSON.parse(out).sort((a, b) => a.number - b.number)
+// `gh issue list --milestone` qidiruv indeksidan o'qiydi va u kechikadi: yangi yopilgan issue ochiq
+// ko'rinishi mumkin. Shuning uchun milestone raqami bilan to'g'ridan-to'g'ri REST API.
+function issuesOf({ number }, state) {
+  const out = gh('api', '--paginate', `repos/{owner}/{repo}/issues?milestone=${number}&state=${state}&per_page=100`,
+    '--jq', '.[] | select(.pull_request | not) | {number, title, body} | tojson')
+  return out.split('\n').filter(Boolean).map((line) => JSON.parse(line)).sort((a, b) => a.number - b.number)
 }
 
-function hasPr(branch) {
-  return JSON.parse(gh('pr', 'list', '--head', branch, '--state', 'all', '--json', 'number')).length > 0
+function findPr(branch) {
+  const prs = JSON.parse(gh('pr', 'list', '--head', branch, '--state', 'all', '--json', 'number,state,headRefOid'))
+  return prs.find((pr) => pr.state === 'OPEN') || prs[0]
+}
+
+// Review'dan o'tgani PR izohida commit bilan yoziladi: keyin commit qo'shilsa, review qaytadan bo'ladi.
+const passMark = (sha) => `<!-- ralph-review: pass ${sha} -->`
+function isReviewed(pr) {
+  const { comments } = JSON.parse(gh('pr', 'view', String(pr.number), '--json', 'comments'))
+  return comments.some((c) => c.viewerDidAuthor && c.body.includes(passMark(pr.headRefOid)))
 }
 
 // Holat faylda emas, GitHub'da: shuning uchun qayta ishga tushirish xavfsiz.
 function decide(config) {
-  for (const [phase, { milestone, branch }] of config.phases.entries()) {
-    const issues = openIssues(milestone)
-    if (issues.length) return { type: 'issue', phase, issue: issues[0], left: issues.length }
-    if (!hasPr(branch)) return { type: 'pr', phase }
+  for (const [phase, item] of config.phases.entries()) {
+    const issues = issuesOf(item, 'open')
+    if (issues.length) {
+      const { number, title } = issues[0]
+      return { type: 'issue', phase, issue: { number, title }, left: issues.length }
+    }
+    const pr = findPr(item.branch)
+    if (!pr) return { type: 'pr', phase }
+    if (pr.state === 'OPEN' && !isReviewed(pr)) return { type: 'review', phase, pr: pr.number }
   }
   return { type: 'done' }
+}
+
+// Tekshiruv yashil bo'lsa null, aks holda xato matni
+function runCheck(config) {
+  const run = spawnSync('bash', ['-c', config.check], { encoding: 'utf8', maxBuffer: 1 << 28 })
+  if (run.status === 0) return null
+  const output = `${run.stdout || ''}${run.stderr || ''}`.slice(-3000)
+  return `Tekshiruv yiqildi: \`${config.check}\`\n\n~~~\n${output}\n~~~`
 }
 
 // Yopilgan issue testlar yashil bo'lsagina tugagan. Qizil bo'lsa, issue qayta ochiladi.
 function verify(config, step) {
   if (step.type !== 'issue') return
-  const { milestone } = config.phases[step.phase]
-  if (openIssues(milestone).some((i) => i.number === step.issue.number)) return
-  const run = spawnSync('bash', ['-c', config.check], { encoding: 'utf8', maxBuffer: 1 << 28 })
-  if (run.status === 0) return
-  const output = `${run.stdout || ''}${run.stderr || ''}`.slice(-3000)
-  gh('issue', 'reopen', String(step.issue.number), '--comment',
-    `Tekshiruv yiqildi: \`${config.check}\`\n\n~~~\n${output}\n~~~`)
+  if (issuesOf(config.phases[step.phase], 'open').some((i) => i.number === step.issue.number)) return
+  const failure = runCheck(config)
+  if (failure) gh('issue', 'reopen', String(step.issue.number), '--comment', failure)
 }
 
-module.exports = { decide, gh }
+module.exports = { decide, gh, issuesOf, passMark, runCheck }
 
 if (require.main === module) {
   // Oddiy sessiyada bu o'zgaruvchi yo'q, hook hech narsa qilmaydi.

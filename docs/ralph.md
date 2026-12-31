@@ -9,7 +9,8 @@ Kursdagi Stop hook usulining tuzatilgan ko'rinishi. Asosiy variant: [`/afk`](qol
 | Faza yiqilsa | Mustaqil fazalar davom etadi | Loop to'xtaydi |
 | Bog'liq fazalar | Hisobga oladi | Hisobga olmaydi: har faza `main` dan boshlanadi |
 | Obuna limiti | Kutadi | To'xtaydi, buyruqni qayta berasiz |
-| Review | Yiqilsa, tuzattiradi | PR'ga izoh yozadi |
+| Review | Yiqilsa, tuzattiradi va qayta review qiladi | Xuddi shunday, natijani PR'ga izoh qilib ham yozadi |
+| Issue va milestone | Yakuniy PR `main` ga merge bo'lganda yopiladi | Issue bajarilganda, milestone review o'tganda yopiladi |
 
 ## Ishlatish
 
@@ -30,8 +31,8 @@ To'xtatish: `Ctrl+C`. Qayta bersangiz, qolgan issue'lardan davom etadi, chunki h
 | `prompt` | Issue sessiyasi matni. `{issue}`, `{milestone}`, `{branch}` almashtiriladi | majburiy |
 | `check` | Tekshiruv buyrug'i. Yiqilsa, yopilgan issue qayta ochiladi. Laravel kabi `package.json` siz loyihada o'zingiz yozasiz | avtomatik: paket menejeri (pnpm, yarn, bun, npm) lock fayldan, lint, typecheck, test, build `package.json` dan |
 | `base` | PR ochiladigan branch | `main` |
-| `maxIterations` | Bitta ishga tushirishdagi qadamlar (issue va PR) | 10 |
-| `maxAttempts` | Bitta issue yoki PR'ga urinishlar | 2 |
+| `maxIterations` | Bitta ishga tushirishdagi qadamlar: issue, PR, review, tuzatish | 30 |
+| `maxAttempts` | Bitta issue yoki PR'ga urinishlar, review'dan keyingi tuzatishlar | 2 |
 | `timeoutMinutes` | Bitta sessiya vaqti | 120 |
 | `maxTurns` | Bitta sessiyadagi Claude qadamlari | 500 |
 | `model` | Issue va PR sessiyalari modeli | Claude sozlamasidagi |
@@ -41,7 +42,9 @@ Ish qoidalari (TDD, commit, issue'ni yopish) `.claude/ralph.md` da.
 
 ## Qanday ishlaydi
 
-`ralph.js` issue uchun yangi `claude -p` ochadi → sessiya tugaganda Stop hook (`stop.js`) testni tekshirib, keyingi qadamni `.claude/ralph.state.json` ga yozadi → `ralph.js` o'sha qadamni bajaradi. Milestone'da issue qolmasa, PR va review sessiyasi ochiladi.
+`ralph.js` issue uchun yangi `claude -p` ochadi → sessiya tugaganda Stop hook (`stop.js`) testni tekshirib, keyingi qadamni `.claude/ralph.state.json` ga yozadi → `ralph.js` o'sha qadamni bajaradi. Milestone'da issue qolmasa, PR ochiladi.
+
+Keyin `reviewModel` PR'ni review qiladi. Xato topsa: tuzatish sessiyasi → testlar → qayta review. O'tsa, PR'ga belgi qo'yiladi, milestone yopiladi va keyingi fazaga o'tiladi. 2 tuzatishdan keyin ham o'tmasa, loop to'xtaydi, muammolar PR izohida qoladi. Buyruq qayta berilsa, review'dan davom etadi. Review'dan keyin PR'ga commit qo'shsangiz, keyingi ishga tushirishda qayta review bo'ladi.
 
 ## Cheksiz sikl qanday yopildi
 
