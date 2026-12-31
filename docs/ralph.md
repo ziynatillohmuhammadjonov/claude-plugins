@@ -9,7 +9,8 @@ Kursdagi Stop hook usulining tuzatilgan ko'rinishi. Asosiy variant: [`/afk`](qol
 | Faza yiqilsa | Mustaqil fazalar davom etadi | Loop to'xtaydi |
 | Bog'liq fazalar | Hisobga oladi | Hisobga olmaydi: har faza `main` dan boshlanadi |
 | Obuna limiti | Kutadi | To'xtaydi, buyruqni qayta berasiz |
-| Review | Yiqilsa, tuzattiradi va qayta review qiladi | Xuddi shunday, natijani PR'ga izoh qilib ham yozadi |
+| Har issue'da review | `code-review low --fix`, commit'dan oldin | Xuddi shunday |
+| PR review'i (Opus) | Yiqilsa, tuzattiradi va qayta review qiladi | Xuddi shunday, natijani PR'ga izoh qilib ham yozadi |
 | Issue va milestone | Yakuniy PR `main` ga merge bo'lganda yopiladi | Issue bajarilganda, milestone review o'tganda yopiladi |
 
 ## Ishlatish

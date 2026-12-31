@@ -128,6 +128,7 @@ Faqat `--afk <baza>` berilganda. Sessiyani `afk` skripti ishga tushirgan, yoning
 - **Bitta sessiya, bitta qadam.** Faza branch'idagi rejani o'qi (branch hali yo'q bo'lsa, bazadagini):
   - `- [ ]` topshiriq qolgan bo'lsa, faqat **birinchisini** 5-qadam bo'yicha bajar, commit va push qilib, to'xta. Keyingisini yangi sessiya oladi, PR ochma.
   - Hammasi `- [x]` bo'lsa, 6- va 7-qadamni bajar: fazani tekshir va PR och.
+- **Issue review'i.** Topshiriq testlari yashil bo'lgach, commit'dan oldin shu ishning fayllarini `git add` qil va `code-review` skill'ini `low --fix` argumenti bilan bir marta chaqir. U xatolarni kodning o'zida tuzatadi, hisobot qaytarmasligi mumkin, bu normal. Keyin `git diff` faqat review o'zgartirgan joylarni ko'rsatadi: noto'g'risini qaytar, xatti-harakat xatosi tuzatilgan bo'lsa, unga test qo'sh, testlarni qayta ishga tushir. `git diff` bo'sh bo'lsa, xato topilmagan. Faqat hujjat yoki konfiguratsiya o'zgargan bo'lsa yoki `--fix` va PR qadamlarida, o'tkazib yubor. Review'dan keyin to'xtama, qadamni oxirigacha bajar.
 - **Eslatma fayli:** `.claude/afk/notes.md`, oldingi sessiyalardan qolgan. Boshida o'qi (bo'lsa) va u aytgan joydan boshla, loyihani noldan qidirma. U maslahat xolos: kodga zid bo'lsa, kod to'g'ri. Oxirida yangila:
   - Faqat keyingi sessiyaga vaqt tejaydigan narsa: muhim fayllar va vazifasi, qabul qilingan qaror va sababi, tuzoqlar, testni ishga tushirish usuli.
   - Ko'pi bilan 40 qator. Eskirganini o'chir, bajarilgan ishlar ro'yxatini yozma (u git'da bor). Maxfiy ma'lumot yozma, faylni commit qilma.

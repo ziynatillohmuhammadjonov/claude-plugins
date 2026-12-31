@@ -114,7 +114,7 @@ Kompyuterni qoldirib ketmoqchi bo'lsangiz, 3.5-qadamdan keyin `/implement` o'rni
 
 Skill hammasi tayyorligini tekshirib, terminalda ishga tushiriladigan buyruqni beradi. Loop'ni o'zi boshlamaydi. Loop har faza uchun:
 
-1. Har issue'ni yangi Claude sessiyasida bajaradi (avval test, keyin kod) va testlarni o'zi tekshiradi.
+1. Har issue'ni yangi Claude sessiyasida bajaradi (avval test, keyin kod). Sessiya commit'dan oldin o'z ishini yengil review qilib, xatolarini tuzatadi. Keyin skript testlarni o'zi tekshiradi.
 2. Issue'lar tugagach PR ochadi, CI'ni va alohida sessiyadagi review'ni tekshiradi. Biror qadam o'tmasa, 2 martagacha tuzattiradi, keyin bu fazani chetga qo'yadi va unga bog'liq bo'lmagan fazalarga o'tadi.
 3. PR'ni `afk/user-login` branch'iga merge qiladi va keyingi fazaga o'tadi.
 
