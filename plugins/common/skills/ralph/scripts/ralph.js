@@ -64,10 +64,12 @@ function checkout(branch, base) {
   else git('checkout', '--no-track', '-b', branch, `origin/${base}`)
 }
 
+const SANDBOX_RULES = fs.readFileSync(path.join(PLUGIN_ROOT, 'skills/setup-permissions/references/unattended.md'), 'utf8')
+
 // Xato matnini yoki null qaytaradi. `json` berilsa, sxemaga mos javob `json.result` ga yoziladi.
 function claude(config, prompt, { model, env = {}, extra = [], json }) {
   const args = ['-p', prompt, '--plugin-dir', PLUGIN_ROOT, '--max-turns', String(config.maxTurns),
-    '--model', model, ...(extra.includes('--permission-mode') ? [] : ['--permission-mode', 'auto']),
+    '--model', model, '--append-system-prompt', SANDBOX_RULES, ...(extra.includes('--permission-mode') ? [] : ['--permission-mode', 'auto']),
     ...(json ? ['--output-format', 'json', '--json-schema', JSON.stringify(json.schema)] : []), ...extra]
   const run = spawnSync('claude', args, {
     stdio: ['ignore', json ? 'pipe' : 'inherit', 'inherit'],
