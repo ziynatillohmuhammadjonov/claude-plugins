@@ -58,7 +58,7 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 
 Feature ustida ishlash tartibi: `/prd` → `/plan-phase` → `/research` → `/issues` → `/implement` (har bir faza uchun) yoki `/afk` (hammasi birdaniga).
 
-Misollar va muammolar yechimi bilan batafsil: [Foydalanish qo'llanmasi](docs/qollanma.md).
+Misollar va muammolar yechimi bilan batafsil: [Foydalanish qo'llanmasi](docs/qollanma.md). AFK loop'ni terminaldan ishga tushirish: [AFK qo'llanmasi](docs/afk.md).
 
 ### frontend
 

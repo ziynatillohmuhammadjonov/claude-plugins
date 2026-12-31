@@ -1,0 +1,117 @@
+# AFK loop: terminaldan ishga tushirish
+
+Rejaning barcha fazalarini odamsiz bajaradigan buyruqlar. Hammasi **loyiha papkasining ichida**, oddiy terminalda beriladi (Claude ichida emas). Loop nima qilishi va parametrlar jadvali: [qo'llanma, 3.8-bo'lim](qollanma.md#38-afk-rejim-barcha-fazalar-birdaniga).
+
+## 1. Boshlashdan oldin
+
+- [ ] PRD, reja va research fayllari `main` ga merge qilingan. Loop ularni GitHub'dagi `main` dan o'qiydi, lokal o'zgarishni ko'rmaydi.
+- [ ] `/issues` ishlatilgan: har faza uchun milestone va issue'lar bor.
+- [ ] Rejada odam qiladigan ish yo'q: qo'lda tekshirish, maxfiy kalit olish, hal qilinmagan savol. Bo'lsa, uni fazadan chiqaring.
+- [ ] Testlar hozir `main` da o'tadi. Aks holda birinchi topshiriqning o'zi yiqiladi.
+- [ ] `gh auth status` ishlaydi, `ANTHROPIC_API_KEY` o'rnatilmagan (bo'lsa, `unset ANTHROPIC_API_KEY`).
+
+## 2. Ishga tushirish
+
+```bash
+cd ~/Projects/<loyiha>
+
+# Skriptning eng yangi o'rnatilgan versiyasi
+AFK=$(ls -d ~/.claude/plugins/cache/ziynatilloh-plugins/common/*/skills/afk/scripts/afk.sh | sort -V | tail -1)
+
+# 1) Tekshirish: hech narsa yaratmaydi
+bash "$AFK" docs/plan-phase-<nom>.md --dry-run
+
+# 2) Hammasi joyida bo'lsa, xuddi shu buyruq --dry-run siz
+bash "$AFK" docs/plan-phase-<nom>.md
+```
+
+Dry-run oxirida `Dry-run: hammasi joyida` chiqishi kerak. Undan oldingi ro'yxatda fazalar, qolgan topshiriqlar soni va tekshiruv buyruqlari to'g'riligini ko'ring.
+
+`--dry-run` buyruqlarni **ko'rsatadi, lekin bajarmaydi**. `--setup` va `--check` ni birinchi marta yozgan bo'lsangiz, avval ularni qo'lda sinab ko'ring.
+
+## 3. Loyiha turiga qarab
+
+### JS/TS loyiha, `package.json` ildizda
+
+Qo'shimcha parametr kerak emas: paket menejeri, lint, typecheck, test va build o'zi topiladi. Testlarga `.env` kerak bo'lsa:
+
+```bash
+bash "$AFK" docs/plan-phase-<nom>.md --setup 'cp "$AFK_SOURCE/.env" . && npm ci' --dry-run
+```
+
+### Laravel, Docker ichida
+
+```bash
+export DR='docker run --rm -u "$(id -u):$(id -g)" --network <tarmoq> -e HOME=/tmp -e DB_HOST=<baza konteyneri> -e DB_DATABASE=<test bazasi> -v "$PWD":/var/www/html <image>'
+
+bash "$AFK" docs/plan-phase-<nom>.md \
+  --setup "cp .env.example .env && $DR sh -c 'composer install --no-interaction --quiet && php artisan key:generate'" \
+  --check "$DR php artisan test" \
+  --dry-run
+```
+
+### Monorepo: Laravel API, web va mobil
+
+`DR` yuqoridagidek, faqat `-v "$PWD/apps/api":/var/www/html` bilan.
+
+```bash
+bash "$AFK" docs/plan-phase-<nom>.md \
+  --setup "cp apps/api/.env.example apps/api/.env && $DR sh -c 'composer install --no-interaction --quiet && php artisan key:generate' && pnpm -C apps/web install --frozen-lockfile && npm --prefix apps/mobile ci" \
+  --check "$DR php artisan test" \
+  --check "pnpm -C apps/web build" \
+  --check "pnpm -C apps/web lint" \
+  --check "cd apps/mobile && npx tsc --noEmit" \
+  --check "npm --prefix apps/mobile run lint" \
+  --dry-run
+```
+
+## 4. Buyruq yozishdagi tuzoqlar
+
+- **`DR` bitta tirnoqda (`'...'`) yoziladi.** Shunda `$PWD` loop'ning ish papkasida ochiladi. Qo'sh tirnoqda u asosiy papkangizga aylanib qoladi va testlar boshqa kodni tekshiradi.
+- **`$DR` ishlatilgan `--setup` va `--check` qo'sh tirnoqda (`"..."`) yoziladi**, aks holda `DR` ochilmaydi (yoki `export` qilingan bo'lishi kerak).
+- **`docker compose exec` ishlatmang.** U asosiy papkaga ulangan konteynerda ishlaydi, loop'ning kodini ko'rmaydi.
+- **Alohida test bazasi bering.** Testlar bazani tozalashi mumkin, dev yoki production bazani ko'rsatmang.
+- `--check` ni bir necha marta berish mumkin. Bittasi berilsa ham, avtomatik topish o'chadi: kerakli tekshiruvlarning hammasini yozing.
+- Buyruqni bir qatorga yozsangiz, `\` belgilarini olib tashlang.
+
+## 5. Loop nimani bajaradi
+
+Topshiriqlar **rejadagi `- [ ]` qatorlardan** olinadi, milestone'dan emas. GitHub'da milestone'ga keyin qo'shilgan issue o'zi bajarilmaydi. Uni loop'ga berish uchun:
+
+1. Reja faylida kerakli fazaga issue sarlavhasi bilan bir xil matnda `- [ ] ...` qatorini qo'shing.
+2. Issue'ni shu fazaning milestone'iga qo'ying.
+3. Rejani `main` ga merge qiling. Loop allaqachon boshlangan bo'lsa, `afk/<nom>` branch'iga ham: u rejani o'sha yerdan o'qiydi.
+
+## 6. Ishlayotgan paytda
+
+| Kerak | Buyruq |
+|---|---|
+| Jurnalni kuzatish | `tail -f .claude/afk/<nom>/afk.log` |
+| Token sarfi | `column -t -s $'\t' .claude/afk/<nom>/usage.tsv` |
+| To'xtatish | Loop terminalida `Ctrl+C` |
+| Davom ettirish | O'sha buyruqni qayta bering, bajarilganlari qaytarilmaydi |
+
+`<nom>` reja faylining nomi, `plan-phase-` siz. Loop yonma-yon `<loyiha>-afk-<nom>` papkasida ishlaydi, shuning uchun asosiy papkada ishlayverishingiz mumkin. Terminalni yopmang.
+
+## 7. Tugagandan keyin
+
+1. `main` ga ochilgan yakuniy PR'ni ko'rib chiqing va o'zingiz merge qiling. Issue'lar shunda yopiladi.
+2. Vaqtinchalik papkani o'chiring:
+   ```bash
+   git worktree remove ../<loyiha>-afk-<nom>
+   ```
+
+Ba'zi fazalar yiqilsa, yakuniy PR ochilmaydi. Jurnal oxiridagi `✗` sababini hal qilib, buyruqni qayta bering.
+
+## 8. Dry-run xatolari
+
+| Xabar | Yechim |
+|---|---|
+| `... fayli origin/main da yo'q` | Reja, PRD va research'ni `main` ga merge qiling |
+| `milestone'i yo'q` | Claude ichida `/common:issues docs/plan-phase-<nom>.md` |
+| `package.json yo'q` yoki `test buyrug'i yo'q` | Tekshiruvlarni `--check` bilan bering |
+| `ANTHROPIC_API_KEY ... o'rnatilgan` | `unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN` |
+| `ga PR ochiq` | Shu fazaning eski PR'ini merge qiling yoki yoping |
+| `gh repo'ni o'qiy olmadi` | `gh auth login` |
+
+Buyruqni o'zingiz yozgingiz kelmasa, Claude ichida `/common:afk docs/plan-phase-<nom>.md` ni bering: u loyihani tekshirib, tayyor buyruqni yozib beradi. Soddaroq zaxira variant: [Ralph](ralph.md).
