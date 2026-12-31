@@ -18,7 +18,7 @@
     {
       "name": "frontend",
       "source": "./plugins/frontend",
-      "description": "Frontend development tools: simplified FSD architecture, accessible and SEO-ready pages, code review reports, build and test runners",
+      "description": "Frontend development tools: simplified FSD architecture, accessible and SEO-ready pages, and code review reports",
       "version": "1.1.0"
     },
     {
