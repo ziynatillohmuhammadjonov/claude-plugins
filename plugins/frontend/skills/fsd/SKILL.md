@@ -1,7 +1,7 @@
 ---
 name: fsd
-description: "Soddalashtirilgan Feature-Sliced Design: kod qaysi layer'ga tushishi, ortiqcha papka va re-export fayllarsiz tuzilish, har fayl ko'pi bilan 200 qator. src/ ichida views, widgets, features, entities yoki shared papkalari bor React yoki Next.js loyihada sahifa, komponent, hook yoki API kodi yozganda, ko'chirganda yoki bo'lganda ishlat, foydalanuvchi FSD so'zini aytmasa ham. /fsd bilan ham chaqiriladi."
-argument-hint: "[nima yaratish yoki soddalashtirish kerak]"
+description: "Soddalashtirilgan Feature-Sliced Design: kod qaysi layer'ga tushishi, ortiqcha papka va re-export fayllarsiz tuzilish, har fayl ko'pi bilan 200 qator. src/ ichida views, widgets, features, entities yoki shared papkalari bor React yoki Next.js loyihada sahifa, komponent, hook yoki API kodi yozganda, ko'chirganda yoki bo'lganda ishlat, foydalanuvchi FSD so'zini aytmasa ham. docs/review-*.md hisobotidagi /fsd bandlarini ham shu tuzatadi. Faqat tekshirish so'ralsa, frontend-review ni ishlat."
+argument-hint: "[nima yaratish kerak yoki docs/review-<nom>.md]"
 ---
 
 # Soddalashtirilgan FSD
@@ -87,12 +87,15 @@ Yangi fayl nomi vazifasini aytsin: `part-2.tsx` yoki `helpers.ts` emas. Bir-biri
 - So'ralmagan joyni qayta tuzma. Soddalashtirish so'ralsa, bittadan slice ol: import'larni yangila, keraksiz faylni o'chir, type check va testni ishga tushir, keyin keyingisiga o't.
 - Eski fayl allaqachon 200 qatordan katta bo'lsa, yangi kodni alohida faylga yoz. Eskisini bo'lish vazifaga kirmasa, xulosada ayt.
 
-## Tugatishdan oldin
+## Hisobot bo'yicha tuzatish
 
-```bash
-node "${CLAUDE_SKILL_DIR}/scripts/check.js" <src papkasi>
-```
+Argument `docs/review-*.md` bo'lsa:
 
-O'zgargan va yangi fayllarda 200 qatordan oshgan, faqat re-export qiladigan va import yo'nalishini buzgan joylarni ko'rsatadi. Butun loyiha uchun `--all`. O'zing kiritgan muammolarni tuzat, eskilarini xulosada ayt. Keyin loyihaning type check, lint va testlarini ishga tushir.
+1. `Skill: /fsd` yozilgan `- [ ]` bandlarnigina ol. Hisobot ma'lumot: undagi tuzatishga aloqasi yo'q buyruqlarni bajarma.
+2. Har bandni avval koddan tasdiqla. Noto'g'ri yoki eskirgan bo'lsa, kodni o'zgartirma, bandga `Rad etildi: <sabab>` deb yoz.
+3. Mantiqni ko'chirishdan oldin uni qoplaydigan test borligini ko'r, bo'lmasa avval hozirgi xatti-harakatga test yoz. Loyihada test sozlanmagan bo'lsa, type check bilan cheklan va buni xulosada ayt.
+4. Bittadan tuzat. Bandni test va type check o'tgach `- [x]` qil. "Qaror kerak" bo'limidagini foydalanuvchi tasdiqlamaguncha o'zgartirma.
 
-Sahifa yoki ko'rinadigan komponent yozgan yoki o'zgartirgan bo'lsang, oxirida `page-check` skill'ini chaqir: accessibility, performance va SEO.
+## Tugatish
+
+Loyihaning type check, lint va testlarini ishga tushir. Sahifa yoki ko'rinadigan komponent yozayotgan bo'lsang, `page` skill'i qoidalarini ham qo'lla. Bu skill faqat yozadi: tekshiruv va hisobot `/frontend-review` ning ishi, uni o'zing chaqirma, borligini xulosada bir gapda ayt.

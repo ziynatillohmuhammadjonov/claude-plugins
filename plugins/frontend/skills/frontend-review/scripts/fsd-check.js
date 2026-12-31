@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Reports files that break the simplified FSD rules. Usage: check.js [src dir] [--all]
+// Reports files that break the simplified FSD rules. Usage: fsd-check.js [src dir] [--all]
 // Without --all only files changed since the last commit are checked. Exits with 1 on problems.
 const fs = require('fs')
 const path = require('path')
