@@ -1,6 +1,6 @@
 ---
 name: fsd
-description: "Soddalashtirilgan Feature-Sliced Design: kod qaysi layer'ga tushishi, ortiqcha papka va re-export fayllarsiz tuzilish, har fayl ko'pi bilan 200 qator. src/ ichida views, widgets, features, entities yoki shared papkalari bor React yoki Next.js loyihada sahifa, komponent, hook yoki API kodi yozganda, ko'chirganda yoki bo'lganda ishlat, foydalanuvchi FSD so'zini aytmasa ham. docs/review-*.md hisobotidagi /fsd bandlarini ham shu tuzatadi. Faqat tekshirish so'ralsa, frontend-review ni ishlat."
+description: "Soddalashtirilgan Feature-Sliced Design: kod qaysi layer'ga tushishi, ortiqcha papka va re-export fayllarsiz tuzilish, har fayl ko'pi bilan 200 qator. src/ ichida views, widgets, features, entities yoki shared papkalari bor React yoki Next.js loyihada sahifa, komponent, hook yoki API kodi yozganda, ko'chirganda yoki bo'lganda ishlat, foydalanuvchi FSD so'zini aytmasa ham. docs/review-*.md hisobotidagi /fsd bandlarini ham shu tuzatadi. Faqat tekshirish so'ralsa, frontend-review ni, Expo ilovasida expo-architecture ni ishlat."
 argument-hint: "[nima yaratish kerak yoki docs/review-<nom>.md]"
 ---
 

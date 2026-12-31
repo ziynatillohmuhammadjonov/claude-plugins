@@ -10,7 +10,7 @@
   - Joyi: `{fayl:qator}`
   - Muammo: {nima buziladi va qachon}
   - Yechim: {qaysi faylda nima o'zgaradi}
-  - Skill: {/fsd yoki /page}
+  - Skill: {/fsd, /page yoki /ui-ux-fix}
 
 ## Qaror kerak
 {Foydalanuvchi hal qiladigan narsa: dizayn, mazmun, katta qayta tuzish. Bo'lmasa, bo'limni o'chir}
