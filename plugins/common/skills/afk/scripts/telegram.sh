@@ -46,7 +46,7 @@ setup() {
   # The code proves that the chat belongs to the person at this terminal
   code=$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')
   echo "Endi shu havolani ochib, Start bosing: https://t.me/$bot?start=$code"
-  for try in 1 2 3 4 5 6; do
+  for _ in 1 2 3 4 5 6; do
     CHAT=$(call getUpdates --form-string "timeout=${AFK_TELEGRAM_WAIT:-25}" | field chat "$code") || die "Xabarlarni o'qib bo'lmadi"
     [ -z "$CHAT" ] || break
   done
