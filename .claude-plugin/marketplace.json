@@ -18,13 +18,19 @@
     {
       "name": "frontend",
       "source": "./plugins/frontend",
-      "description": "Frontend development tools: simplified FSD architecture, accessibility, performance and SEO checks, build checks, and test runners",
+      "description": "Frontend development tools: simplified FSD architecture, accessible and SEO-ready pages, code review reports, build and test runners",
       "version": "1.1.0"
     },
     {
-      "name": "backend",
-      "source": "./plugins/backend",
-      "description": "Backend development skills: layered Laravel code without unnecessary abstractions",
+      "name": "laravel",
+      "source": "./plugins/laravel",
+      "description": "Laravel skills: layered architecture without unnecessary abstractions, and code review reports",
+      "version": "1.0.0"
+    },
+    {
+      "name": "nestjs",
+      "source": "./plugins/nestjs",
+      "description": "NestJS skills: modular architecture and best practices, and code review reports",
       "version": "1.0.0"
     }
   ]
