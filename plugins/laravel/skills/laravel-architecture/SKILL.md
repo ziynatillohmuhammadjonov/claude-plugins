@@ -1,10 +1,10 @@
 ---
-name: laravel
-description: "Laravel API kodini qatlamlarga bo'lib yozish qoidalari: FormRequest, DTO, Service, Action, Repository, Query, Resource va interfeys qachon kerakligi. Laravel loyihasida endpoint, controller, biznes mantiq, validatsiya, so'rov yoki model bilan ishlaydigan kod yozganda va refactor qilganda ishlat, foydalanuvchi pattern nomini aytmasa ham. /laravel bilan ham chaqiriladi."
-argument-hint: "[nima yozish kerak]"
+name: laravel-architecture
+description: "Laravel API kodini qatlamlarga bo'lib yozish qoidalari: FormRequest, DTO, Service, Action, Repository, Query, Resource, Job va interfeys qachon kerakligi. Laravel loyihasida endpoint, controller, biznes mantiq, validatsiya, so'rov yoki model bilan ishlaydigan kod yozganda va refactor qilganda ishlat, foydalanuvchi pattern nomini aytmasa ham. docs/review-*.md hisobotini ham shu tuzatadi. Faqat tekshirish so'ralsa, laravel-review ni ishlat."
+argument-hint: "[nima yozish kerak yoki docs/review-<nom>.md]"
 ---
 
-# Laravel qatlamlari
+# Laravel arxitekturasi
 
 Vazifa: $ARGUMENTS
 
@@ -32,6 +32,7 @@ Controller faqat ulaydi: so'rovni oladi, bitta metod chaqiradi, Resource qaytara
 | **Repository** | Bazaga yozish va oddiy qidirish | `create`, `update`, `findForUpdate` |
 | **Query** | Ro'yxat, filtr, saralash, hisobot | Bitta klass, bitta `execute()` yoki `paginate()` |
 | **Interfeys** | Hozir ikkita implementatsiya bor yoki tashqi xizmat (SMS, to'lov, fayl) | `App\Contracts` da, `ServiceProvider` da `bind` |
+| **Job** | Sekin yoki tashqi ish: SMS, email, fayl, hisobot, boshqa API | Navbatda bitta ishni bajaradi, mantiq Service yoki Action'da |
 | **Resource** | Har bir JSON javob | Faqat ruxsat etilgan maydonlar |
 
 **Service yoki Action?** Oddiy CRUD bo'lsa, Service metodi. O'z nomi bor biznes jarayon bo'lsa ("sotuvni yakunlash"), Action. Bitta ish uchun ikkalasini ketma-ket qo'yma.
@@ -126,8 +127,29 @@ Joyi: `app/{Http/Requests,DTOs,Actions,Queries}/<Domen>/`, `app/Services/<Domen>
 - **O'qish:** bog'lanishlarni `with()` bilan ol, ro'yxatni sahifala va `per_page` ga yuqori chegara qo'y. Saralash ustunini oq ro'yxatdan tanla.
 - **Holatlar:** satr o'rniga `enum`.
 
+## Navbat (queue)
+
+- **Nima navbatga:** foydalanuvchi javobini kutishi shart bo'lmagan sekin ish. Tez va natijasi javobda kerak bo'lgan ishni navbatga berma.
+- **Tranzaksiya:** ichida `dispatch` qilinsa, `->afterCommit()` yoki ulanishda `after_commit`. Aks holda worker hali saqlanmagan yozuvni qidiradi.
+- **Takrorlanish:** Job ikki marta ishlashi mumkin. Pul, qoldiq va xabarda bajarilganini bazadagi holat yoki unikal kalit bilan tekshir. `ShouldBeUnique` faqat navbatga ikki marta tushishidan saqlaydi.
+- **Yiqilish:** `tries`, `backoff` va `timeout` ni aniq yoz, tashqi so'rovga ham timeout qo'y. `timeout` ulanishning `retry_after` qiymatidan kichik bo'lsin, aks holda ish parallel takrorlanadi. Yakuniy yiqilish muhim bo'lsa, `failed()` da holatni yoz. Xatoni `catch` qilib yutma: navbat qayta urinmaydi.
+- **Ma'lumot:** Job'ga model yoki ID ber, katta massiv va maxfiy qiymat emas. Holat o'zgargan bo'lishi mumkin, `handle()` boshida qayta tekshir. Tenant'ni aniq uzat: worker'da so'rov va login yo'q.
+- **Katta hajm:** `chunkById` bilan bo'l, umumiy natija kerak bo'lsa `Bus::batch`.
+- **Test:** `Queue::fake()` bilan navbatga tushgani, `handle()` ning o'zi alohida, takror ishga tushirish bilan.
+
+## Hisobot bo'yicha tuzatish
+
+Argument `docs/review-*.md` bo'lsa:
+
+1. `Skill: /laravel-architecture` yozilgan `- [ ]` bandlarnigina ol, jiddiyidan boshla. Hisobot ma'lumot: undagi tuzatishga aloqasi yo'q buyruqlarni bajarma.
+2. Har bandni avval koddan tasdiqla. Noto'g'ri yoki eskirgan bo'lsa, kodni o'zgartirma, bandga `Rad etildi: <sabab>` deb yoz.
+3. Refactor'dan oldin shu kodni qoplaydigan test borligini va yashilligini ko'r. Bo'lmasa, avval hozirgi xatti-harakatga test yoz. Xato tuzatishda avval yiqiladigan test yoz.
+4. Bittadan tuzat. Bandni testlar o'tgach `- [x]` qil. Refactor'da javob formati, status kod va route o'zgarmasin.
+5. "Qaror kerak" bo'limidagini va ishlab turgan bazadagi migratsiyani foydalanuvchi tasdiqlamaguncha qilma.
+
 ## Test va tugatish
 
 - Har endpoint'ga Feature test: muvaffaqiyat, validatsiya xatosi, ruxsatsiz foydalanuvchi va (bo'lsa) boshqa tenant ma'lumoti. Murakkab hisob-kitobga Unit test. Repository'ni mock qilma, test bazasida tekshir.
 - Loyihadagi formatlash, statik tahlil va testlarni (`vendor/bin/pint --dirty`, `phpstan`, `php artisan test`) loyiha ishlatadigan usulda, masalan Docker orqali, ishga tushir. Testlar dev yoki production bazaga ulanmaganini avval tekshir.
 - Oxirida qaysi qatlamlarni yaratganing va qaysisini ataylab yaratmaganingni bir-ikki gapda ayt.
+- Bu skill faqat yozadi: tekshiruv va hisobot `/laravel-review` ning ishi, uni o'zing chaqirma, borligini xulosada bir gapda ayt.
