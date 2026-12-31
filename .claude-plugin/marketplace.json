@@ -12,7 +12,7 @@
     {
       "name": "common",
       "source": "./plugins/common",
-      "description": "Hooks and skills for commits, PRs, linting, and notifications",
+      "description": "Hooks and skills for planning, commits, PRs, linting, testing, UI/UX fixes and notifications",
       "version": "1.1.0"
     },
     {
@@ -31,6 +31,12 @@
       "name": "nestjs",
       "source": "./plugins/nestjs",
       "description": "NestJS skills: modular architecture and best practices, and code review reports",
+      "version": "1.0.0"
+    },
+    {
+      "name": "expo",
+      "source": "./plugins/expo",
+      "description": "Expo and React Native skills: architecture and platform rules, and code and UI/UX review reports",
       "version": "1.0.0"
     }
   ]

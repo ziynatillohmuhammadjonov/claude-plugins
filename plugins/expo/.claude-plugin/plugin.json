@@ -1,0 +1,11 @@
+{
+  "name": "expo",
+  "description": "Expo and React Native skills: architecture and platform rules, and code and UI/UX review reports",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ziynatilloh Muhammadjonov"
+  },
+  "dependencies": [
+    "common"
+  ]
+}
