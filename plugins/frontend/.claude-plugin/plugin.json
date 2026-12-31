@@ -1,7 +1,7 @@
 {
   "name": "frontend",
-  "description": "Frontend development tools: FSD architecture, build checks, and test runners",
-  "version": "1.0.0",
+  "description": "Frontend development tools: simplified FSD architecture, accessibility, performance and SEO checks, build checks, and test runners",
+  "version": "1.1.0",
   "author": {
     "name": "Ziynatilloh Muhammadjonov"
   }

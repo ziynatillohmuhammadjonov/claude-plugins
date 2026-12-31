@@ -27,9 +27,14 @@ plugins/
 
   frontend/                      # Frontend loyihalar uchun
     skills/
-      fsd/SKILL.md               # /fsd — Feature-Sliced Design generator
+      fsd/SKILL.md               # /fsd — Soddalashtirilgan Feature-Sliced Design
+      page-check/SKILL.md        # /page-check — Accessibility, performance va SEO
       build/SKILL.md             # /build — Build runner
       test/SKILL.md              # /test — Test runner
+
+  backend/                       # Backend loyihalar uchun
+    skills/
+      laravel/SKILL.md           # /laravel — Laravel qatlamlari
 ```
 
 ## Plugins
@@ -66,9 +71,18 @@ Frontend loyihalar uchun (React, Next.js, Vue, Vite).
 
 | Skill | Command | Description |
 |-------|---------|-------------|
-| **FSD** | `/fsd <layer> <name>` | Feature-Sliced Design slice generator. Layers: `page`, `widget`, `feature`, `entity`, `shared`. |
+| **FSD** | `/fsd [vazifa]` | Soddalashtirilgan Feature-Sliced Design: tekis slice'lar, re-export fayllarsiz, har fayl ko'pi bilan 200 qator. Mos loyihada kod yozilganda o'zi ham ishga tushadi. |
+| **Page check** | `/page-check [sahifa yoki URL] [--full]` | Sahifani accessibility, performance va SEO bo'yicha tekshirib, tuzatadi, ochiq sahifaga meta teglar va JSON-LD qo'yadi. Sahifa yozilgach o'zi ham ishga tushadi. `--full`: Lighthouse bilan. |
 | **Build** | `/build` | Detects package manager and framework, runs build, reports errors. |
 | **Test** | `/test [pattern]` | Runs tests (Vitest, Jest, Playwright), reports failures. |
+
+### backend
+
+Backend loyihalar uchun (Laravel).
+
+| Skill | Command | Description |
+|-------|---------|-------------|
+| **Laravel** | `/laravel [vazifa]` | FormRequest, DTO, Service, Action, Repository, Query va interfeys qachon kerakligi. Laravel kodi yozilganda o'zi ham ishga tushadi. |
 
 ## Installation
 
@@ -78,6 +92,7 @@ Add this repo as a marketplace, then install the plugins you need:
 claude plugin marketplace add ziynatillohmuhammadjonov/claude-plugins
 claude plugin install common@ziynatilloh-plugins
 claude plugin install frontend@ziynatilloh-plugins
+claude plugin install backend@ziynatilloh-plugins
 ```
 
 To install from a local clone, pass its path instead: `claude plugin marketplace add /path/to/claude-plugins`.

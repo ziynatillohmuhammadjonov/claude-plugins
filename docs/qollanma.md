@@ -11,6 +11,7 @@ gh auth login
 claude plugin marketplace add ziynatillohmuhammadjonov/claude-plugins
 claude plugin install common@ziynatilloh-plugins
 claude plugin install frontend@ziynatilloh-plugins   # faqat frontend loyihalar uchun
+claude plugin install backend@ziynatilloh-plugins    # faqat Laravel loyihalar uchun
 ```
 
 Status line kerak bo'lsa, Claude Code ichida `/common:setup-statusline` ni ishga tushiring.
@@ -151,7 +152,9 @@ Bilib qo'ying:
 | `/fixes [papka yoki modul]` | Koddagi xatolarni topib, `docs/fix-<nom>.md` ga yozish uchun. Kodni tuzatmaydi |
 | `/commit <tavsif>` | O'zgarishlarni Conventional Commits formatida commit qilish uchun |
 | `/pr <tavsif>` | `/implement` dan tashqari ishlarga PR ochish uchun |
-| `/fsd <layer> <name>` | Feature-Sliced Design slice'ini yaratish uchun, masalan `/fsd feature auth-form` |
+| `/fsd [vazifa]` | Soddalashtirilgan FSD bo'yicha kod yozish yoki mavjud slice'ni soddalashtirish uchun, masalan `/fsd views/devices ni soddalashtir`. Frontend kod yozilganda o'zi ham ishga tushadi |
+| `/laravel [vazifa]` | Laravel kodini qatlamlarga bo'lib yozish uchun, masalan `/laravel mijozlar CRUD`. Laravel kodi yozilganda o'zi ham ishga tushadi |
+| `/page-check [sahifa yoki URL] [--full]` | Sahifani accessibility, performance va SEO bo'yicha tekshirish uchun. Sahifa yozilgach o'zi ham ishga tushadi, `--full` production build'da Lighthouse'ni ham ishlatadi |
 | `/build`, `/test [pattern]` | Frontend loyihada build yoki testlarni ishga tushirish uchun |
 
 Avtomatik ishlaydiganlar:
