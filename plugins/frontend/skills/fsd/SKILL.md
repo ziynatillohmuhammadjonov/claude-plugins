@@ -1,236 +1,98 @@
 ---
 name: fsd
-description: "Generate Feature-Sliced Design (FSD) slices with proper structure. Use this skill when the user asks to create a page, widget, feature, entity, or shared module following FSD architecture, or types /fsd."
+description: "Soddalashtirilgan Feature-Sliced Design: kod qaysi layer'ga tushishi, ortiqcha papka va re-export fayllarsiz tuzilish, har fayl ko'pi bilan 200 qator. src/ ichida views, widgets, features, entities yoki shared papkalari bor React yoki Next.js loyihada sahifa, komponent, hook yoki API kodi yozganda, ko'chirganda yoki bo'lganda ishlat, foydalanuvchi FSD so'zini aytmasa ham. /fsd bilan ham chaqiriladi."
+argument-hint: "[nima yaratish yoki soddalashtirish kerak]"
 ---
 
-# Feature-Sliced Design Generator
+# Soddalashtirilgan FSD
 
-Generate slices following the [Feature-Sliced Design](https://feature-sliced.design/) architecture.
+Vazifa: $ARGUMENTS
 
-## Usage
+Maqsad: kodni topish oson bo'lsin, fayl va papka esa faqat kerak bo'lganda paydo bo'lsin. Standart FSD bilan bu yerdagi qoida farq qilsa, shu yerdagisi ustun. Loyihaning `CLAUDE.md` si yoki linter qoidasi (masalan, `steiger`, import chegaralari) boshqacha talab qilsa, o'sha ustun.
 
-```
-/fsd <layer> <name> [--segments segment1,segment2]
-```
+## Uchta asosiy qoida
 
-**Arguments:**
-- `layer` — one of: `page`, `widget`, `feature`, `entity`, `shared`
-- `name` — slice name in kebab-case (e.g. `user-profile`, `auth-form`)
-- `--segments` — optional, comma-separated list of segments to include. Default depends on layer.
+1. **Fayl o'z ishini qilsin.** Faqat import qilib, qayta export qiladigan fayl yaratma: `index.ts` ham, `types.ts` ham. To'g'ridan-to'g'ri kerakli fayldan import qil: `@/entities/device/api`.
+2. **Tekis tuzilish.** Slice ichida fayllar yonma-yon turadi. `ui/`, `model/`, `api/`, `lib/` papkalarini oldindan ochma. Bir turdagi fayl 5 tadan oshsagina, o'shalarni papkaga yig'. Bo'sh papka va `.gitkeep` yaratma.
+3. **Har fayl ko'pi bilan 200 qator.** Oshsa, mas'uliyat bo'yicha bo'l (pastda).
 
-## FSD Architecture Reference
+## Kod qayerga tushadi
+
+Yuqoridan pastga o'qi, birinchi mos kelganini ol:
+
+| Savol | Joyi |
+|---|---|
+| Biznesga aloqasi yo'qmi (tugma, API klient, sana formati)? | `shared/` |
+| Faqat bitta sahifada ishlatiladimi? | O'sha sahifaning slice'i, forma, hook va so'rovlari bilan birga |
+| Bir nechta sahifada: biznes obyektining turi, so'rovi yoki ko'rinishimi (mijoz, qurilma)? | `entities/<nom>/` |
+| Bir nechta sahifada: foydalanuvchi amalimi (qidirish, to'lash)? | `features/<nom>/` |
+| Bir nechta sahifada: bir nechta feature'ni birlashtirgan katta blokmi (sidebar, header)? | `widgets/<nom>/` |
+
+- **Sahifadan boshla.** Ikkinchi joyda haqiqatan kerak bo'lganda pastki layer'ga ko'chir. "Keyin kerak bo'lib qolar" sabab emas.
+- `widgets`, `features`, `entities` majburiy emas. Kichik loyihaga `app`, sahifalar va `shared` yetadi.
+- Sahifalar layer'i oddiy React'da `pages/`, Next.js'da `views/` (`pages/` Next.js router'i bilan to'qnashadi).
+
+## Import yo'nalishi
+
+`app → views (pages) → widgets → features → entities → shared`
+
+- Faqat o'zidan pastdagi layer'dan import qil.
+- Bir layer'dagi slice'lar bir-biridan import qilmaydi. Kerak bo'lsa, ularni yuqoridagi layer'da birlashtir yoki umumiy qismini pastga tushir. Faqat tur kerak bo'lgan ikki entity orasida `import type` mumkin.
+- Boshqa slice'dan faqat uning asosiy fayllarini import qil (`api.ts`, komponent), yordamchi faylini emas.
+
+## Namuna
 
 ```
 src/
-├── app/                    # App initialization: providers, router, global styles
-│   ├── providers/
-│   ├── router/
-│   └── styles/
-│
-├── pages/                  # Full pages composed from widgets and features
-│   └── home/
-│       ├── ui/
-│       ├── model/          # Page-level state if needed
-│       └── index.ts
-│
-├── widgets/                # Large self-contained UI blocks
-│   └── header/
-│       ├── ui/
-│       ├── model/
-│       └── index.ts
-│
-├── features/               # User actions and interactions
-│   └── auth-form/
-│       ├── ui/
-│       ├── model/
-│       ├── api/
-│       └── index.ts
-│
-├── entities/               # Business domain objects
-│   └── user/
-│       ├── ui/
-│       ├── model/
-│       ├── api/
-│       ├── lib/
-│       └── index.ts
-│
-└── shared/                 # Reusable code with no business logic
-    ├── ui/                 # UI kit components
-    ├── api/                # API client, interceptors
-    ├── lib/                # Utility functions
-    ├── config/             # Environment, constants
-    └── types/              # Global TypeScript types
+├── app/                          # Next.js router
+├── views/
+│   └── devices/
+│       ├── devices-list-page.tsx
+│       ├── devices-filter.tsx
+│       ├── device-new-page.tsx
+│       └── use-device-form.ts    # faqat shu slice'da kerak
+├── features/
+│   └── customer-search/
+│       └── customer-search.tsx   # bitta fayl ham to'liq slice
+├── entities/
+│   └── device/
+│       ├── api.ts                # so'rovlar, query key'lar va ularning turlari
+│       └── device-status-badge.tsx
+└── shared/
+    ├── api/client.ts
+    └── ui/button.tsx
 ```
 
-## FSD Rules
+Fayl nomlari va CSS yondashuvi loyihadagidek. Turlarni ishlatiladigan faylning o'zida yoz. Paketdagi tayyor turni (`@org/shared-types`) to'g'ridan-to'g'ri paketdan import qil.
 
-These rules are strict — never violate them:
+## 200 qatordan oshsa
 
-1. **Import direction**: upper layers import from lower layers, never the reverse
-   ```
-   app → pages → widgets → features → entities → shared
-   ```
-   A `feature` can import from `entities` and `shared`, but NEVER from `widgets` or `pages`.
+Tartib bilan qara:
 
-2. **No cross-imports within a layer**: slices in the same layer must not import from each other. `features/auth-form` cannot import from `features/search-bar`. If they need shared logic, move it to `entities` or `shared`.
+1. State, effect va hisob-kitoblarni `use-<nom>.ts` hook'iga.
+2. Mustaqil ko'rinish qismini (jadval, filtr, dialog, forma qadami) o'z nomli komponentiga.
+3. Jadval ustunlari, validatsiya sxemasi va doimiy qiymatlarni alohida faylga.
 
-3. **Public API via index.ts**: every slice exposes only what it exports from its `index.ts`. Never import directly from a slice's internal files like `features/auth-form/ui/AuthForm.tsx` — only from `features/auth-form`.
+Yangi fayl nomi vazifasini aytsin: `part-2.tsx` yoki `helpers.ts` emas. Bir-biriga o'nlab prop uzatadigan bo'laklar noto'g'ri chegarani bildiradi, boshqa joydan bo'l. Qator sonini kamaytirish uchun kodni bir qatorga siqma. Generatsiya qilingan fayllarga bu chegara tegishli emas.
 
-4. **Segments have fixed purposes**:
-   - `ui/` — React components, styles
-   - `model/` — state management (store, selectors, types)
-   - `api/` — API calls, data fetching
-   - `lib/` — utility functions specific to this slice
-   - `config/` — constants, enums, configuration
+## Next.js
 
-## Default Segments by Layer
+- Kod yozishdan oldin loyihadagi `AGENTS.md` ga va `node_modules/next/dist/docs/` dagi tegishli bo'limga qara (bor bo'lsa): u o'rnatilgan versiyaga mos, yodingdagi API esa eskirgan bo'lishi mumkin.
+- `page.tsx` faqat `<DevicesPage />` qaytaradigan qobiq bo'lmasin. Unga haqiqiy ish ber: `params`, `metadata`, serverda ma'lumot olish. Bunday ish bo'lmasa, sahifa kodini `page.tsx` ning o'ziga yoz va faqat 200 qatordan oshganda yoki boshqa route ham ishlatganda `views/` ga chiqar.
+- Standart holat server komponent. `"use client"` ni iloji boricha pastga, interaktiv qismning o'ziga qo'y.
 
-| Layer      | Default segments          |
-|------------|---------------------------|
-| `page`     | `ui`                      |
-| `widget`   | `ui`, `model`             |
-| `feature`  | `ui`, `model`, `api`      |
-| `entity`   | `ui`, `model`, `api`, `lib` |
-| `shared`   | depends on module purpose |
+## Mavjud loyihada
 
-## Workflow
+- Avval atrofdagi slice'lar tuzilishini ko'r. Slice'da `index.ts` bor va boshqalar undan import qilayotgan bo'lsa, yangi export'ni o'shanga qo'sh. Yangi slice'ga `index.ts` ochma.
+- So'ralmagan joyni qayta tuzma. Soddalashtirish so'ralsa, bittadan slice ol: import'larni yangila, keraksiz faylni o'chir, type check va testni ishga tushir, keyin keyingisiga o't.
+- Eski fayl allaqachon 200 qatordan katta bo'lsa, yangi kodni alohida faylga yoz. Eskisini bo'lish vazifaga kirmasa, xulosada ayt.
 
-### 1. Determine the project setup
-
-Detect the framework and tooling:
+## Tugatishdan oldin
 
 ```bash
-# Check for framework
-if [ -f "next.config.js" ] || [ -f "next.config.ts" ] || [ -f "next.config.mjs" ]; then
-  echo "Next.js"
-elif [ -f "vite.config.ts" ] || [ -f "vite.config.js" ]; then
-  echo "Vite"
-elif [ -f "angular.json" ]; then
-  echo "Angular"
-fi
-
-# Check for state management
-grep -l "zustand\|@reduxjs/toolkit\|mobx\|pinia\|@tanstack/react-query" package.json 2>/dev/null
-
-# Check src directory structure
-ls src/ 2>/dev/null
+node "${CLAUDE_SKILL_DIR}/scripts/check.js" <src papkasi>
 ```
 
-Adapt the generated code to the detected stack:
-- **Next.js App Router**: pages go in `app/` route segments, but FSD layers stay in `src/`
-- **Zustand**: model/ uses `create()` stores
-- **Redux Toolkit**: model/ uses `createSlice()`
-- **TanStack Query**: api/ uses `useQuery`/`useMutation` hooks
-- **Plain fetch**: api/ uses typed fetch wrappers from `shared/api`
+O'zgargan va yangi fayllarda 200 qatordan oshgan, faqat re-export qiladigan va import yo'nalishini buzgan joylarni ko'rsatadi. Butun loyiha uchun `--all`. O'zing kiritgan muammolarni tuzat, eskilarini xulosada ayt. Keyin loyihaning type check, lint va testlarini ishga tushir.
 
-### 2. Validate the request
-
-- Confirm the layer is valid: `page`, `widget`, `feature`, `entity`, `shared`
-- Convert the name to kebab-case for the folder, PascalCase for components
-- Check if `src/<layer>/<name>/` already exists — if it does, warn the user
-
-### 3. Generate the slice
-
-Create the directory and files. Every slice gets an `index.ts` public API file.
-
-#### Example: `/fsd feature auth-form`
-
-```
-src/features/auth-form/
-├── ui/
-│   ├── AuthForm.tsx
-│   └── AuthForm.module.css   (or .scss, .styled.ts — match project style)
-├── model/
-│   ├── types.ts
-│   └── store.ts              (or slice.ts for Redux)
-├── api/
-│   └── authApi.ts
-└── index.ts
-```
-
-**index.ts** (public API):
-```typescript
-export { AuthForm } from './ui/AuthForm';
-export type { AuthFormValues } from './model/types';
-```
-
-Only export what other slices need. Keep internals private.
-
-#### Example: `/fsd entity user`
-
-```
-src/entities/user/
-├── ui/
-│   └── UserCard.tsx
-├── model/
-│   ├── types.ts
-│   └── store.ts
-├── api/
-│   └── userApi.ts
-├── lib/
-│   └── formatUserName.ts
-└── index.ts
-```
-
-#### Example: `/fsd page home`
-
-```
-src/pages/home/
-├── ui/
-│   └── HomePage.tsx
-└── index.ts
-```
-
-Pages are thin — they compose widgets and features. Put minimal logic here.
-
-#### Example: `/fsd widget header`
-
-```
-src/widgets/header/
-├── ui/
-│   ├── Header.tsx
-│   └── Header.module.css
-├── model/
-│   └── types.ts
-└── index.ts
-```
-
-### 4. Component template
-
-Generate components with this structure:
-
-```typescript
-// src/features/auth-form/ui/AuthForm.tsx
-import styles from './AuthForm.module.css';
-
-interface AuthFormProps {
-  onSubmit: (values: AuthFormValues) => void;
-}
-
-export const AuthForm = ({ onSubmit }: AuthFormProps) => {
-  return (
-    <form className={styles.root}>
-      {/* TODO: implement */}
-    </form>
-  );
-};
-```
-
-Rules for generated code:
-- Named exports only, no default exports
-- Props interface named `<Component>Props`
-- CSS modules by default (match existing project convention if different)
-- No barrel re-exports inside segments — only in the slice's `index.ts`
-
-### 5. Verify imports
-
-After generating, check that no FSD import rules are violated:
-- The new slice only imports from lower layers or `shared`
-- No circular dependencies introduced
-
-### 6. Confirm
-
-Show the user:
-- The full tree of created files
-- The public API (what `index.ts` exports)
-- A reminder of what this slice should contain vs. what belongs in other layers
+Sahifa yoki ko'rinadigan komponent yozgan yoki o'zgartirgan bo'lsang, oxirida `page-check` skill'ini chaqir: accessibility, performance va SEO.
