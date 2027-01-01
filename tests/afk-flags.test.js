@@ -15,15 +15,17 @@ function flags(checks, { noSandbox = 0, state = temp(), tree = temp() } = {}) {
   const out = execFileSync('bash', ['-c', `helper() { node "$HELPER" "$@"; }\n${body}\nCHECKS=("$@"); work_flags; printf '%s\\0' "\${WORK_FLAGS[@]}"`, 'bash', ...checks],
     { env: { ...process.env, PLUGIN_ROOT: plugin, HELPER: helper, STATE: state, TREE: tree, NO_SANDBOX: String(noSandbox) }, encoding: 'utf8' }).split('\0')
   const { sandbox, permissions } = JSON.parse(out[3])
-  return { state, tree, prompt: out[1], sandbox, permissions }
+  return { state, tree, prompt: out[1], sandbox, permissions, rest: out.slice(4, -1) }
 }
 
 test('only the check scripts leave the sandbox, and they are allowed to run', () => {
   const docker = 'docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/app image php artisan test'
-  const { state, prompt, sandbox, permissions } = flags([docker, 'cd web && npm test'])
+  const { state, prompt, sandbox, permissions, rest } = flags([docker, 'cd web && npm test'])
   const scripts = [1, 2].map((n) => `bash ${state}/checks/check-${n}.sh`)
-  assert.deepEqual(sandbox, { excludedCommands: scripts.map((s) => `${s} *`) })
-  assert.deepEqual(permissions, { allow: scripts.map((s) => `Bash(${s} *)`) })
+  assert.deepEqual(sandbox, { excludedCommands: scripts.map((s) => `${s} *`), filesystem: { denyWrite: [`${state}/checks`] } })
+  assert.deepEqual(permissions, { allow: scripts.map((s) => `Bash(${s} *)`), deny: [`Edit(/${state}/checks/**)`] })
+  // Without it blockReadsOutsideWorkingDirectories overrides the allow rules
+  assert.deepEqual(rest, ['--add-dir', `${state}/checks`])
   assert.ok(prompt.includes(`- ${scripts[0]} → ${docker}\n`) && prompt.includes(`- ${scripts[1]} → cd web && npm test`))
   assert.match(prompt, /Sandbox yoqilgan/)
 })
@@ -74,12 +76,55 @@ test('--no-sandbox turns the sandbox off for the sessions', () => {
   assert.equal(permissions.allow.length, 1)
 })
 
-test('finds out whether the sandbox is on', () => {
-  const dir = temp()
-  const status = () => spawnSync('node', [helper, 'sandboxed'], { cwd: dir, env: { ...process.env, CLAUDE_CONFIG_DIR: dir } }).status
-  assert.equal(status(), 1)
-  fs.writeFileSync(path.join(dir, 'settings.json'), '{"sandbox":{"enabled":true}}')
-  assert.equal(status(), 0)
+const use = (id, command) => ({ type: 'assistant', message: { content: [{ type: 'tool_use', id, name: 'Bash', input: { command } }] } })
+const reply = (id, content, is_error = true) => ({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, content, is_error }] } })
+const REFUSED = 'Permission for this action was denied by the Claude Code auto mode classifier. Reason: x'
+const writeLog = (events) => {
+  const log = path.join(temp(), 'log.jsonl')
+  fs.writeFileSync(log, events.map((e) => JSON.stringify(e)).join('\n'))
+  return log
+}
+
+test('finds the check scripts that a session was not allowed to run', () => {
+  const { state } = flags(['npm test', 'npm run lint'])
+  const [one, two] = [1, 2].map((n) => `bash ${state}/checks/check-${n}.sh`)
+  const denied = (...events) => execFileSync('node', [helper, 'denied', writeLog(events), `${state}/checks`], { encoding: 'utf8' }).split('\n').filter(Boolean)
+  assert.deepEqual(denied(use('a', `${one} --filter x`), reply('a', REFUSED)), [one])
+  assert.deepEqual(denied(use('a', two), reply('a', 'no'), { type: 'result', permission_denials: [{ tool_use_id: 'a' }] }), [two])
+  assert.deepEqual(denied(use('a', one), reply('a', 'Exit code 1\n1 test failed')), [], 'a red check is not a refusal')
+  assert.deepEqual(denied(use('a', one), reply('a', REFUSED), use('b', one), reply('b', 'ok', false)), [], 'it ran later')
+  assert.deepEqual(denied(use('a', `cd web && ${one}`), reply('a', REFUSED), use('b', 'git push'), reply('b', REFUSED)), [])
+})
+
+const fn = (name) => source.match(new RegExp(`^${name}\\(\\) \\{[\\s\\S]*?^\\}`, 'm'))[0]
+const shell = (script, env = {}) => spawnSync('bash', ['-c', `helper() { node "$HELPER" "$@"; }; say() { echo "$*"; }; die() { echo "DIE $*"; exit 1; }\n${script}`],
+  { cwd: temp(), env: { ...process.env, HELPER: helper, ...env }, encoding: 'utf8' })
+
+test('a refused check stops the loop, any other block only fails the phase', () => {
+  const { state } = flags(['npm test'])
+  const run = (command) => shell(`
+    git() { :; }; restore() { :; }; plan_phases() { printf '1\\t1\\t0\\t-\\tA\\n'; }; tasks_left() { echo 1; }
+    set_aside() { echo "SAVED $1"; }
+    session() { S_STATE=ok S_STATUS=blocked S_REASON=why S_LOG=$SESSION_LOG; }
+    FIXES=1 NAME=x PLAN=p BASE=b MODEL=m MCP="" WORK_FLAGS=()
+    ${fn('run_phase')}
+    run_phase 1 A; echo "code $? $PHASE_ERROR"`, { STATE: state, SESSION_LOG: writeLog([use('a', command), reply('a', REFUSED)]) }).stdout
+  assert.match(run(`bash ${state}/checks/check-1.sh`), /SAVED 1\nDIE .*ruxsat berilmadi.*check-1\.sh/)
+  const other = run('npm publish')
+  assert.match(other, /code 1 .*why/)
+  assert.doesNotMatch(other, /DIE|SAVED/)
+})
+
+test('--try needs the rule to work on its own, then tries the mode of the loop', () => {
+  const { state } = flags(['npm test', 'npm run lint'])
+  const run = (works) => shell(`
+    session() { echo "session $*" | head -n 1; S_STATE=ok S_REASON=""; S_LOG=log; case " ${works} " in *" \${1#sinov-} "*) touch "$STATE"/checks/check-{1,2}.sh.ok ;; esac; }
+    DONE_SCHEMA=s MODEL=m WORK_FLAGS=()
+    ${fn('try_permissions')}
+    try_permissions; echo passed`, { STATE: state }).stdout
+  assert.match(run('dontAsk auto'), /session sinov-dontAsk[\s\S]*session sinov-auto[\s\S]*passed/)
+  assert.match(run('auto'), /DIE .*\(dontAsk\)/)
+  assert.match(run('dontAsk'), /DIE .*\(auto\)/, 'marks of the first session must not count')
 })
 
 test('the flags are set after the function and before the first session', () => {

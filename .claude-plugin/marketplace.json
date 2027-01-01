@@ -13,7 +13,7 @@
       "name": "common",
       "source": "./plugins/common",
       "description": "Hooks and skills for commits, PRs, linting, and notifications",
-      "version": "1.5.1"
+      "version": "1.5.2"
     },
     {
       "name": "frontend",
