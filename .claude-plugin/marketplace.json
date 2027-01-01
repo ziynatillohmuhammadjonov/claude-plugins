@@ -13,7 +13,7 @@
       "name": "common",
       "source": "./plugins/common",
       "description": "Hooks and skills for commits, PRs, linting, and notifications",
-      "version": "1.4.0"
+      "version": "1.5.0"
     },
     {
       "name": "frontend",
@@ -37,6 +37,12 @@
       "name": "expo",
       "source": "./plugins/expo",
       "description": "Expo and React Native skills: architecture and platform rules, and code and UI/UX review reports",
+      "version": "1.0.0"
+    },
+    {
+      "name": "server",
+      "source": "./plugins/server",
+      "description": "Read-only MCP servers for backend status, logs and database, in Docker, on the host or over SSH, and a template for new MCP servers",
       "version": "1.0.0"
     }
   ]

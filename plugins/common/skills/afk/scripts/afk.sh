@@ -16,9 +16,12 @@ usage() {
 Foydalanish: afk.sh <reja fayli> [parametrlar]
 
   --timeout <vaqt>   bitta Claude sessiyasi uchun chegara: 2m, 90m, 3h (standart: 2h)
-  --fixes <son>      bitta topshiriqda xatoni tuzatish urinishlari (standart: 2)
+  --fixes <son>      bitta topshiriqda xatoni tuzatish urinishlari (standart: 4)
   --check <buyruq>   tekshiruv buyrug'i, bir necha marta berish mumkin.
                      Berilmasa, package.json dagi lint, typecheck, test, build olinadi
+  --pr-check <buyruq>
+                     sekin tekshiruv, masalan to'liq e2e. Har topshiriqda emas, faza oxirida
+                     bir marta, PR review'idan oldin ishlaydi. Bir necha marta berish mumkin
   --setup <buyruq>   tekshiruvlardan oldin bajariladi (standart: paketlarni o'rnatish).
                      $AFK_SOURCE — asosiy papka, masalan: --setup 'cp "$AFK_SOURCE/.env" . && npm ci'
   --mcp <fayl>       MCP sozlamasi (standart: loyihadagi .mcp.json, git'ga kirmagan bo'lsa ham)
@@ -58,15 +61,16 @@ die() {
 
 # --- Arguments ---------------------------------------------------------------
 
-PLAN="" TIMEOUT=2h FIXES=2 SETUP="" MODEL=sonnet REVIEW_MODEL=opus MCP="" DRY_RUN=0 TRY=0 BASELINE=1 NO_SANDBOX=0 CHECKS=()
+PLAN="" TIMEOUT=2h FIXES=4 SETUP="" MODEL=sonnet REVIEW_MODEL=opus MCP="" DRY_RUN=0 TRY=0 BASELINE=1 NO_SANDBOX=0 CHECKS=() PR_CHECKS=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --timeout | --fixes | --check | --setup | --model | --review-model | --mcp)
+    --timeout | --fixes | --check | --pr-check | --setup | --model | --review-model | --mcp)
       [ $# -ge 2 ] && [ -n "$2" ] || die "$1 uchun qiymat kerak"
       case "$1" in
         --timeout) TIMEOUT=$2 ;;
         --fixes) FIXES=$2 ;;
         --check) CHECKS+=("$2") ;;
+        --pr-check) PR_CHECKS+=("$2") ;;
         --setup) SETUP=$2 ;;
         --model) MODEL=$2 ;;
         --review-model) REVIEW_MODEL=$2 ;;
@@ -89,8 +93,8 @@ done
 [[ $FIXES =~ ^[0-9]$ ]] || die "--fixes 0 dan 9 gacha son bo'lsin"
 # A long command copied from a terminal comes with line breaks where it was wrapped,
 # and bash would run every piece as a command of its own
-for command in "$SETUP" "${CHECKS[@]}"; do
-  [[ $command != *$'\n'* ]] || die "--setup yoki --check ichida satr uzilishi bor, odatda uzun buyruqni terminaldan nusxalaganda paydo bo'ladi. Uni bir qatorga keltiring, alohida buyruqlarni && bilan ulang:"$'\n'"$command"
+for command in "$SETUP" "${CHECKS[@]}" "${PR_CHECKS[@]}"; do
+  [[ $command != *$'\n'* ]] || die "--setup, --check yoki --pr-check ichida satr uzilishi bor, odatda uzun buyruqni terminaldan nusxalaganda paydo bo'ladi. Uni bir qatorga keltiring, alohida buyruqlarni && bilan ulang:"$'\n'"$command"
 done
 
 # Restart under systemd-inhibit, so that the computer does not fall asleep
@@ -169,6 +173,7 @@ MERGE_FLAG=$(gh repo view --json mergeCommitAllowed,squashMergeAllowed \
 
 [ -z "$SETUP" ] || say "Tayyorlash: $SETUP"
 for check in "${CHECKS[@]}"; do say "Tekshiruv: $check"; done
+for check in "${PR_CHECKS[@]}"; do say "Tekshiruv (faza oxirida): $check"; done
 [ -z "$MCP" ] || say "MCP: $MCP_NAMES"
 say "Model: $MODEL, PR review: $REVIEW_MODEL"
 [ "$NO_SANDBOX" -eq 0 ] || say "Sandbox: o'chiq (--no-sandbox)"
@@ -301,7 +306,7 @@ session() {
 # check scripts are let out of it. $STATE is outside the worktree, so a session cannot change them.
 work_flags() {
   local out
-  out=$(helper checks "$STATE/checks" "$TREE" "${CHECKS[@]}") || die "tekshiruv skriptlari yozilmadi"
+  out=$(helper checks "$STATE/checks" "$TREE" "${CHECKS[@]}" ${PR_CHECKS:+--pr "${PR_CHECKS[@]}"}) || die "tekshiruv skriptlari yozilmadi"
   WORK_FLAGS=(
     --append-system-prompt "$(cat "$PLUGIN_ROOT/skills/setup-permissions/references/unattended.md")"$'\n\n'"${out#*$'\n'}"
     --settings "${out%%$'\n'*}"
@@ -358,10 +363,17 @@ gate_pr() {
   fail "$branch dan $BASE ga ochiq PR yo'q"
 }
 
+# gate_checks [pr]   With "pr" the slow checks run too, last: a quick one that fails saves their time.
+# The quick ones are skipped when the last task has just passed them on exactly the same files.
+CHECKED_TREE=""
 gate_checks() {
-  local cmd log="$STATE/check.log" code=0 failed=0
+  local cmd log="$STATE/check.log" code=0 failed=0 list=(${SETUP:+"$SETUP"}) tree
+  tree=$(git rev-parse "$SHA^{tree}") || return 2
+  if [ "${1:-}" = pr ] && [ "$tree" = "$CHECKED_TREE" ]; then say "Kod oxirgi tekshiruvdan beri o'zgarmagan, tezkor tekshiruvlar takrorlanmaydi"
+  else list+=("${CHECKS[@]}"); fi
+  [ "${1:-}" != pr ] || list+=("${PR_CHECKS[@]}")
   git switch -q --detach "$SHA" || return 2
-  for cmd in ${SETUP:+"$SETUP"} "${CHECKS[@]}"; do
+  for cmd in "${list[@]}"; do
     say "Tekshiruv: $cmd"
     limited 30m bash -c "$cmd" > "$log" 2>&1
     code=$?
@@ -374,7 +386,9 @@ gate_checks() {
   done
   # The tree was clean before, so this only drops what the checks themselves produced
   git reset -q --hard && git clean -fdq || return 2
-  [ "$failed" -eq 0 ]
+  [ "$failed" -eq 0 ] || return 1
+  # Not after setup_only, which runs without checks
+  [ ${#CHECKS[@]} -eq 0 ] || CHECKED_TREE=$tree
 }
 
 gate_ci() {
@@ -480,7 +494,7 @@ run_phase() {
     if [ "$left" -gt 0 ]; then
       gate_task "$n" "$branch" "$left" && gate_checks
     else
-      gate_pr "$n" "$branch" && gate_checks && gate_ci && gate_review "$n" "$title"
+      gate_pr "$n" "$branch" && gate_checks pr && gate_ci && gate_review "$n" "$title"
     fi
     code=$?
     if [ "$code" -eq 0 ]; then
@@ -526,7 +540,7 @@ check_base() {
   say "$why"
   SHA=$(git rev-parse "$2") || die "$2 topilmadi"
   FAILURE=""
-  gate_checks
+  gate_checks pr
   code=$?
   [ "$code" -ne 0 ] || return 0
   [ "$code" -eq 1 ] || die "tekshiruvlarni $2 da ishga tushirib bo'lmadi"
@@ -563,7 +577,7 @@ if [ "$LEFT" -gt 0 ] && [ -z "$(git status --porcelain)" ]; then
     check_base "Tekshiruvlarni boshlanishdan oldin sinayapman" "$START"
   elif [ -n "$SETUP" ]; then
     # The checks may be red here because the fix is still in an unfinished phase
-    setup_only() { local CHECKS=(); check_base "Tayyorlash buyrug'ini sinayapman" "$START"; }
+    setup_only() { local CHECKS=() PR_CHECKS=(); check_base "Tayyorlash buyrug'ini sinayapman" "$START"; }
     setup_only
   fi
 fi
@@ -628,7 +642,7 @@ if [ -z "$URL" ]; then
     printf '## Summary\n\n`%s` rejasining barcha fazalari AFK rejimda bajarildi.\n\n' "$PLAN"
     printf '## Changes\n\n%s\n\n## Test plan\n\n' "$MERGED"
     printf 'Har bir faza merge qilinishidan oldin o'"'"'tgan tekshiruvlar:\n\n'
-    printf -- '- `%s`\n' "${CHECKS[@]}"
+    printf -- '- `%s`\n' "${CHECKS[@]}" "${PR_CHECKS[@]}"
     printf -- '- Mavjud bo'"'"'lsa, CI\n- Alohida Claude sessiyasida review (odam hali ko'"'"'rmagan)\n'
     printf '\n## Related issues\n\n%s\n' "$CLOSES"
   } > "$STATE/final-pr.md"

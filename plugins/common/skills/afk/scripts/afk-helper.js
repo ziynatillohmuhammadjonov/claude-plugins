@@ -45,12 +45,15 @@ const commands = {
     for (const p of list) console.log([p.n, p.open, p.done, p.deps.join(",") || "-", p.title].join("\t"));
   },
 
-  // checks <folder> <project folder> <command>... Writes one script per check command. With /setup-permissions,
+  // checks <folder> <project folder> <command>... [--pr <command>...] Writes one script per check command. With /setup-permissions,
   // Claude Code keeps a command with `$(...)`, `cd`, `|` or `&&` in the sandbox even when it is excluded, and a
   // script call has none of these. The folder must be one that the session cannot write to.
   // Prints the session settings on the first line, then the rules for the prompt.
   checks() {
-    const [dir, tree, ...list] = process.argv.slice(3);
+    const [dir, tree, ...rest] = process.argv.slice(3);
+    const split = rest.indexOf("--pr");
+    const list = rest.filter((_, i) => i !== split);
+    const slow = (i) => split >= 0 && i >= split;
     fs.rmSync(dir, { recursive: true, force: true });
     fs.mkdirSync(dir, { recursive: true });
     const runs = list.map((command, i) => {
@@ -66,8 +69,8 @@ exec bash -c "$command"
       return `bash ${/^[\w./-]+$/.test(script) ? script : quote(script)}`;
     });
     console.log(JSON.stringify({ sandbox: { excludedCommands: runs.map((run) => `${run} *`) } }));
-    console.log(`Loyihaning tekshiruv buyruqlari skriptga yozilgan. Ular loyiha ildizida va sandbox'dan tashqarida ishlaydi. Har birini aynan shu ko'rinishda, alohida buyruq qilib ber: \`cd\`, \`&&\`, \`|\` yoki faylga yo'naltirish qo'shilsa, sandbox'da qolib ketadi. Oxiriga test filtri qo'shish mumkin.`);
-    runs.forEach((run, i) => console.log(`- ${run} → ${list[i]}`));
+    console.log(`Loyihaning tekshiruv buyruqlari skriptga yozilgan. Ular loyiha ildizida va sandbox'dan tashqarida ishlaydi. Har birini aynan shu ko'rinishda, alohida buyruq qilib ber: \`cd\`, \`&&\`, \`|\` yoki faylga yo'naltirish qo'shilsa, sandbox'da qolib ketadi. Oxiriga test fayli yoki filtri qo'shish mumkin. Testlarni topshiriq davomida faqat filtr bilan ishlat: to'liq holda loop o'zi sessiyadan keyin ishga tushiradi.`);
+    runs.forEach((run, i) => console.log(`- ${run} → ${list[i]}${slow(i) ? " (sekin: filtrsiz ishga tushirma, to'liq holda loop faza oxirida bir marta ishlatadi)" : ""}`));
   },
 
   // Exit code 0 when the settings of the user or the project turn the sandbox on

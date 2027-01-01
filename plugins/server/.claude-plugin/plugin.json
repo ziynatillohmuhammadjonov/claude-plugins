@@ -1,0 +1,8 @@
+{
+  "name": "server",
+  "description": "Read-only MCP servers for backend status, logs and database, in Docker, on the host or over SSH, and a template for new MCP servers",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ziynatilloh Muhammadjonov"
+  }
+}

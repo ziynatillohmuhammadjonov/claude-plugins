@@ -19,6 +19,7 @@ Loop'ni foydalanuvchi o'z terminalida ishga tushiradi. Skriptni faqat `--dry-run
    ```
    Xato chiqsa, sababini va uni qanday tuzatishni ayt. Test buyrug'i topilmasa, loyihadan top va `--check` bilan qayta sina.
 2. **Rejani o'qi.** Odamsiz bajarib bo'lmaydigan joylarni top: noaniq talab, hal qilinmagan savol, maxfiy kalit, tashqi xizmatda qo'lda qilinadigan ish. Topilsa, ketishdan oldin hal qilish kerakligini ayt.
+   Loyihada e2e (Playwright, Cypress) yoki boshqa sekin to'plam bo'lsa, uni `--check` ga emas, `--pr-check` ga ber: u har issue'da emas, faza oxirida, PR review'idan oldin bir marta ishlaydi. Testlar ketma-ket ishlasa (`workers: 1`, `php artisan test` `--parallel` siz), parallel qilishni taklif qil.
 3. **Muhitni tekshir.** Loop alohida worktree'da ishlaydi, git'ga kirmagan fayllar (`.env` kabi) u yerda bo'lmaydi. Testlarga kerak bo'lsa, `--setup` ni taklif qil, masalan `--setup 'cp "$AFK_SOURCE/.env" . && npm ci'`. `.env` ichini o'qima. `docker compose exec` ham mos emas: konteyner asosiy papkani ko'radi, worktree'ni emas, natija noto'g'ri bo'ladi. O'rniga worktree'ni ulaydigan buyruq ber: `--check 'docker run --rm -v "$PWD":/var/www -w /var/www <image> php artisan test'`, `vendor` ni ham `--setup` da o'rnat.
 4. **MCP'ni tekshir.** AFK sessiyalarida faqat loyihadagi `.mcp.json` (yoki `--mcp <fayl>`) serverlari ishlaydi, dry-run ularni ko'rsatadi. Rejadagi ishga boshqasi kerak bo'lsa, ayt. Baza MCP'si dev bazaga, iloji bo'lsa faqat o'qish huquqi bilan ulangan bo'lsin: production bazaga ulangan bo'lsa, AFK'ni boshlashdan oldin olib tashlashni ayt. Sozlamadagi maxfiy qiymatlarni ko'rsatma.
 5. **Buyruqni faylga yoz.** Uzun buyruqni chatda berma: terminaldan nusxalaganda ichiga satr uzilishlari tushib, buziladi. Uni loyiha ildizidagi `.claude/afk/<nom>.sh` ga yoz (`<nom>` — reja faylining nomi, `plan-phase-` siz). Har parametr alohida qatorda, `--setup` va `--check` qiymatlarining ichida satr uzilishi bo'lmasin, maxfiy qiymat yozma:
@@ -27,6 +28,7 @@ Loop'ni foydalanuvchi o'z terminalida ishga tushiradi. Skriptni faqat `--dry-run
    exec bash "<afk.sh ning to'liq yo'li>" <reja fayli> \
      --setup '<buyruq>' \
      --check '<buyruq>' \
+     --pr-check '<e2e buyrug'i, bo'lsa>' \
      "$@"
    ```
    `bash .claude/afk/<nom>.sh --dry-run` bilan tekshir.
@@ -45,7 +47,7 @@ Dry-run `close-milestone.yml` yo'qligini aytsa, `${CLAUDE_SKILL_DIR}/../issues/t
 
 ## Foydalanuvchiga eslat
 
-- Har issue yangi Claude sessiyasida bajariladi, `--timeout` bitta issue uchun. Har issue'dan keyin tekshiruvlar ishlaydi, faza oxirida review ham.
+- Har issue yangi Claude sessiyasida bajariladi, `--timeout` bitta issue uchun. Har issue'dan keyin `--check` lar ishlaydi, faza oxirida `--pr-check` lar (to'liq e2e) va review ham.
 - Faza PR'lari `afk/<nom>` ga merge bo'ladi. `main` ga yakuniy PR ochiladi, uni foydalanuvchi o'zi merge qiladi. Shunda issue'lar yopiladi, `close-milestone.yml` workflow bo'lsa, milestone'lar ham.
 - Tekshiruvlar birinchi sessiyadan oldin `main` dagi kodda sinaladi, o'tmasa loop boshlanmaydi. Reja yiqilgan testlarni tuzatish haqida bo'lsa, `--no-baseline` qo'sh.
 - Kuzatib turish shart emas: faza tugasa, yiqilsa yoki loop to'xtasa, xabar keladi.
