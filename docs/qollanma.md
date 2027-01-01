@@ -169,7 +169,20 @@ Bilib qo'ying:
 | `/expo-architecture [vazifa]` | Expo ilovasiga kod yozish uchun. Expo kodi yozilganda o'zi ham ishga tushadi |
 | `/ui-ux-fix [hisobot yoki ekran]` | UI/UX muammolarini tuzatish uchun, masalan `/ui-ux-fix docs/review-cart.md` yoki `/ui-ux-fix savat ekranida tugmalar kichik` |
 | `/laravel-review`, `/nestjs-review`, `/frontend-review`, `/expo-review` `[papka]` | Kodni tekshirib, `docs/review-<nom>.md` ga yozish uchun. Kodni o'zgartirmaydi. Tuzatish: hisobotni yozish skill'iga bering, masalan `/laravel-architecture docs/review-sales.md`. `--init` ildizga `/code-review` uchun `REVIEW.md` qo'yadi |
+| `/check-agents [papka]` | PR'dan oldin security, change va database reviewer agentlarini parallel ishga tushirish uchun. Bittasi: `/check-agents security` |
+| `/setup-server`, `/new-mcp <nom> <vazifa>` | `server` plugin'i: serverni o'qiydigan MCP'ni sozlash va shablondan yangi MCP yaratish uchun |
+| `/slim-claude [papka]` | CLAUDE.md va `.claude/` ni ixchamlab, token sarfini kamaytirish uchun. Avval jadval bilan taklif beradi, faqat tasdiqlangan bandlarni bajaradi. `/afk` dan oldin ayniqsa foydali: har sessiya bu fayllarni qaytadan yuklaydi. `--report`: faqat tahlil |
 | `/build`, `/test [pattern]` | Build yoki testlarni ishga tushirish uchun, JS va PHP loyihalarda |
+
+Agentlar terminaldan yoki sessiya ichida ishlatiladi:
+
+```bash
+claude --agent common:security-reviewer "joriy branch'ni tekshir"      # butun sessiya shu agent
+claude -p --agent common:database-reviewer "database/migrations ni tekshir"   # javob berib tugaydi
+claude --agent server:server-doctor "API 500 qaytaryapti, sababini top"
+```
+
+Sessiya ichida: `@agent-common:change-reviewer` yoki oddiy so'z bilan "security-reviewer bilan tekshir". O'z agentingiz uchun `plugins/common/agents/` dagi faylni namuna qiling. Reviewer agentlarida `Edit` va `Write` yo'q, lekin `Bash` bor: yozmaslik u yerda ko'rsatma, to'liq to'siq emas.
 
 Avtomatik ishlaydiganlar:
 

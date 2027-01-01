@@ -10,6 +10,7 @@ plugins/
     hooks/hooks.json
     bin/lint-before-pr.sh
     bin/notify-question.sh
+    agents/                      # security-, change- va database-reviewer
     skills/
       git-commit/SKILL.md        # /git-commit — Conventional Commits
       git-pr/SKILL.md            # /git-pr — Structured PR creation
@@ -25,6 +26,8 @@ plugins/
       build/SKILL.md             # /build — Build va xatolari
       test/SKILL.md              # /test — JS va PHP testlari
       ui-ux-fix/SKILL.md         # /ui-ux-fix — UI/UX muammolarini tuzatish
+      check-agents/SKILL.md      # /check-agents — Reviewer agentlarini parallel ishga tushirish
+      slim-claude/SKILL.md       # /slim-claude — CLAUDE.md va .claude'ni ixchamlash
       setup-hooks/SKILL.md       # /setup-hooks — Husky yoki PHP git hook'larini o'rnatish
       setup-permissions/SKILL.md # /setup-permissions — Claude'ni loyiha papkasi bilan cheklash
       setup-statusline/SKILL.md  # /setup-statusline — Status line o'rnatish
@@ -49,6 +52,16 @@ plugins/
     skills/
       nestjs-architecture/SKILL.md   # /nestjs-architecture — NestJS best practice'lari
       nestjs-review/SKILL.md         # /nestjs-review — Tekshirib, hisobot yozish
+
+  server/                        # Backend serverni o'qiydigan MCP'lar
+    .mcp.json
+    servers/info.js                  # Holat, log va health
+    servers/db.js                    # PostgreSQL, faqat o'qish
+    lib/mcp.js                       # MCP protokoli, kutubxonasiz
+    agents/server-doctor.md          # Nosozlik sababini topadigan agent
+    skills/
+      setup-server/SKILL.md          # /setup-server — .claude/server.json yozish
+      new-mcp/SKILL.md               # /new-mcp — Shablondan yangi MCP yaratish
 ```
 
 ## Plugins
@@ -73,6 +86,11 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 | `/build` | Skill | Loyihani build qilib, xatolarini ko'rsatadi. Tuzatmaydi. |
 | `/test [fayl yoki nom]` | Skill | Testlarni ishga tushiradi: Vitest, Jest, Playwright, Pest, PHPUnit, kerak bo'lsa Docker ichida. |
 | `/ui-ux-fix [hisobot yoki ekran]` | Skill | Web va mobil UI/UX muammolarini loyiha dizayni doirasida tuzatadi. [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) o'rnatilgan bo'lsa, undan maslahat oladi. |
+| `/check-agents [qamrov] [security\|change\|database]` | Skill | Reviewer agentlarini parallel ishga tushirib, topilmalarni tasdiqlaydi va bitta xulosa beradi. |
+| `security-reviewer` | Agent | Ruxsat, tenant, injection, maxfiy kalit va paketlar. |
+| `change-reviewer` | Agent | Mantiqiy xato, regressiya va yetishmagan test. |
+| `database-reviewer` | Agent | Migration, indeks, so'rov va tranzaksiya. |
+| `/slim-claude [papka] [--report]` | Skill | CLAUDE.md, rules, skill va agentlar qancha token olishini o'lchab, qaysi qatorni o'chirish, qisqartirish yoki `.claude/rules/` ga ko'chirishni taklif qiladi. Tasdiqdan keyin bajaradi. Monorepo va `~/.claude` da ham ishlaydi. |
 | `/setup-hooks [js\|php]` | Skill | Git hook'larni o'rnatadi: JS/TS uchun Husky va lint-staged, PHP/Laravel uchun Pint. Har loyihada bir marta ishlatiladi. |
 | `/setup-permissions [--strict]` | Skill | Claude Code'ni loyiha papkasi bilan cheklaydi: sandbox, boshqa papkalar va `sudo` yopiq, `.env` uchun so'raydi. Avval farqni ko'rsatadi, zaxira nusxa oladi. Har kompyuterda bir marta ishlatiladi. |
 | `/setup-statusline` | Skill | Gruvbox ranglaridagi status line'ni (papka, git branch, model, kontekst foizi) `~/.claude/` ga o'rnatadi. Har kompyuterda bir marta ishlatiladi. |
@@ -121,6 +139,18 @@ NestJS loyihalar uchun.
 | **Architecture** | `/nestjs-architecture [vazifa]` | Modul, controller, DTO, service, use case, guard, queue va config qoidalari. NestJS kodi yozilganda o'zi ham ishga tushadi. |
 | **Review** | `/nestjs-review [papka] [--init]` | Kodni tekshirib, `docs/review-<nom>.md` ga yozadi. Kodni o'zgartirmaydi. |
 
+### server
+
+Ishlab turgan backend'ni o'qiydigan MCP serverlar: Docker ichida, shu kompyuterda yoki SSH orqali. Alohida plugin, chunki MCP plugin yoqilgan har loyihada ishga tushadi.
+
+| Nima | Turi | Description |
+|---|---|---|
+| `info` | MCP | `targets`, `status`, `logs`, `health`: konteyner va systemd holati, log va health. |
+| `db` | MCP | `tables`, `describe`, `query`: PostgreSQL, faqat o'qish. Superuser bilan ishlamaydi. |
+| `server-doctor` | Agent | Nosozlik sababini holat, log, baza va koddan topadi. |
+| `/setup-server` | Skill | Loyihaga `.claude/server.json` yozadi. Har loyihada bir marta ishlatiladi. |
+| `/new-mcp <nom> <vazifa>` | Skill | Shablondan yangi MCP server yaratib, ulaydi va tekshiradi. |
+
 ### Yozish → review → tuzatish
 
 Yozish skill'lari faqat kod yozadi, review skill'lari faqat hisobot yozadi:
@@ -146,6 +176,7 @@ claude plugin install frontend@ziynatilloh-plugins
 claude plugin install expo@ziynatilloh-plugins
 claude plugin install laravel@ziynatilloh-plugins
 claude plugin install nestjs@ziynatilloh-plugins
+claude plugin install server@ziynatilloh-plugins
 ```
 
 `frontend` and `expo` depend on `common`, which is installed with them.
