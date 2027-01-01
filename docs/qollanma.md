@@ -119,8 +119,8 @@ Kompyuterni qoldirib ketmoqchi bo'lsangiz, 3.5-qadamdan keyin `/implement` o'rni
 
 Skill hammasi tayyorligini tekshiradi, buyruqni `.claude/afk/<nom>.sh` ga yozadi va uni `main` dagi kodda sinab ko'radi. Xato chiqsa, shu yerning o'zida tuzatishni taklif qiladi. Sinov o'tgach, terminalda `bash .claude/afk/<nom>.sh` bilan ishga tushirasiz. Loop'ni o'zi boshlamaydi. Loop har faza uchun:
 
-1. Har issue'ni yangi Claude sessiyasida bajaradi (avval test, keyin kod). Sessiya commit'dan oldin o'z ishini yengil review qilib, xatolarini tuzatadi. Keyin skript testlarni o'zi tekshiradi.
-2. Issue'lar tugagach PR ochadi, CI'ni va alohida sessiyadagi review'ni tekshiradi. Biror qadam o'tmasa, 2 martagacha tuzattiradi, keyin bu fazani chetga qo'yadi va unga bog'liq bo'lmagan fazalarga o'tadi.
+1. Har issue'ni yangi Claude sessiyasida bajaradi (avval test, keyin kod). Sessiya faqat o'zgargan qismning testlarini ishlatadi va commit'dan oldin o'z ishini yengil review qilib, xatolarini tuzatadi. Keyin skript testlarni o'zi tekshiradi.
+2. Issue'lar tugagach PR ochadi, to'liq e2e'ni (`--pr-check`), CI'ni va alohida sessiyadagi review'ni tekshiradi. Biror qadam o'tmasa, 2 martagacha tuzattiradi, keyin bu fazani chetga qo'yadi va unga bog'liq bo'lmagan fazalarga o'tadi.
 3. PR'ni `afk/user-login` branch'iga merge qiladi va keyingi fazaga o'tadi.
 
 Hamma faza tugagach, `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, merge qilasiz, issue va milestone'lar shunda yopiladi.
@@ -130,6 +130,7 @@ Hamma faza tugagach, `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, m
 | `--timeout 90m` | Bitta sessiya (bitta issue) chegarasi (`2m`, `90m`, `3h`). Standart: `2h` |
 | `--fixes 2` | Bitta issue'dagi tuzatish urinishlari soni |
 | `--check '<buyruq>'` | Tekshiruv buyrug'i. Berilmasa, `package.json` dan olinadi |
+| `--pr-check '<buyruq>'` | Sekin tekshiruv, masalan to'liq e2e. Faza oxirida, PR review'idan oldin bir marta ishlaydi |
 | `--setup '<buyruq>'` | Tekshiruvdan oldingi tayyorgarlik, masalan `.env` ni nusxalash |
 | `--mcp <fayl>` | MCP sozlamasi. Standart: loyihadagi `.mcp.json` |
 | `--model <model>` | Issue, uning review'i, PR ochish va tuzatish modeli. Standart: `sonnet` |

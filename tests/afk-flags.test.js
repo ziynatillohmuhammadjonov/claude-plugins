@@ -34,6 +34,30 @@ test('a check script runs the command in the project folder, with extra argument
   assert.equal(run(2).status, 1)
 })
 
+test('slow checks get a script too, and the session is told not to run them in full', () => {
+  const { state, prompt, sandbox } = flags(['npm test', '--pr', 'npm run e2e'])
+  assert.equal(sandbox.excludedCommands.length, 2)
+  assert.match(prompt, /check-1\.sh → npm test$/m)
+  assert.match(prompt, /check-2\.sh → npm run e2e \(sekin/)
+  assert.ok(!fs.existsSync(`${state}/checks/check-3.sh`))
+})
+
+const gate = source.match(/^CHECKED_TREE=""\n[\s\S]*?^\}/m)[0]
+test('slow checks run only for the phase, quick ones are not repeated on the same files', () => {
+  const run = (script) => execFileSync('bash', ['-c', `
+    git init -q; git config user.email a@b; git config user.name a; echo 1 > f; git add f; git commit -qm a
+    say() { :; }; limited() { shift; "$@"; }
+    STATE=${temp()} TRY=0 FAILURE="" SETUP="" SHA=$(git rev-parse HEAD)
+    CHECKS=("echo quick >> $STATE/ran") PR_CHECKS=("echo slow >> $STATE/ran")
+    ${gate}
+    ${script}
+    tr '\\n' ' ' < $STATE/ran`], { cwd: temp(), encoding: 'utf8' }).trim()
+  assert.equal(run('gate_checks; gate_checks pr'), 'quick slow')
+  const changed = 'echo 2 > f; git commit -qam b; SHA=$(git rev-parse HEAD)'
+  assert.equal(run(`gate_checks; ${changed}; gate_checks pr`), 'quick quick slow')
+  assert.equal(run(`CHECKS=(false); gate_checks; CHECKS=("echo quick >> $STATE/ran"); gate_checks pr`), 'quick slow')
+})
+
 test('--probe leaves a mark and does not run the check', () => {
   const { state } = flags(['echo ran'])
   assert.equal(execFileSync('bash', [`${state}/checks/check-1.sh`, '--probe'], { encoding: 'utf8' }), '')
