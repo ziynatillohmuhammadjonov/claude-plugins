@@ -82,7 +82,7 @@ function claude(config, prompt, { model, env = {}, extra = [], json, hooks }) {
   const { dir, settings, rules } = config.sandbox
   const args = ['-p', prompt, '--plugin-dir', PLUGIN_ROOT, '--add-dir', dir, '--max-turns', String(config.maxTurns),
     '--model', model, '--append-system-prompt', `${SANDBOX_RULES}\n\n${rules}`,
-    '--settings', JSON.stringify({ ...settings, ...(hooks ? { hooks } : {}) }), ...(extra.includes('--permission-mode') ? [] : ['--permission-mode', 'auto']),
+    '--settings', JSON.stringify({ ...settings, hooks: { ...settings.hooks, ...hooks } }), ...(extra.includes('--permission-mode') ? [] : ['--permission-mode', 'auto']),
     ...(json ? ['--output-format', 'json', '--json-schema', JSON.stringify(json.schema)] : []), ...extra]
   const run = spawnSync('claude', args, {
     stdio: ['ignore', json ? 'pipe' : 'inherit', 'inherit'],

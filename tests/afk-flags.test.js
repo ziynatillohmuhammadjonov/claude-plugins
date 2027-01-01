@@ -14,8 +14,8 @@ const temp = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'afk-')
 function flags(checks, { noSandbox = 0, state = temp(), tree = temp() } = {}) {
   const out = execFileSync('bash', ['-c', `helper() { node "$HELPER" "$@"; }\n${body}\nCHECKS=("$@"); work_flags; printf '%s\\0' "\${WORK_FLAGS[@]}"`, 'bash', ...checks],
     { env: { ...process.env, PLUGIN_ROOT: plugin, HELPER: helper, STATE: state, TREE: tree, NO_SANDBOX: String(noSandbox) }, encoding: 'utf8' }).split('\0')
-  const { sandbox, permissions } = JSON.parse(out[3])
-  return { state, tree, prompt: out[1], sandbox, permissions, rest: out.slice(4, -1) }
+  const { sandbox, permissions, hooks } = JSON.parse(out[3])
+  return { state, tree, prompt: out[1], sandbox, permissions, hooks, rest: out.slice(4, -1) }
 }
 
 test('only the check scripts leave the sandbox, and they are allowed to run', () => {
@@ -36,6 +36,19 @@ test('a check script runs the command in the project folder, with extra argument
   assert.equal(run(1).stdout, `${tree}|it's|`)
   assert.equal(run(1, '--filter', 'a b; $(id)').stdout, `${tree}|it's|--filter|a b; $(id)|`)
   assert.equal(run(2).status, 1)
+})
+
+test('subagents get the check scripts from a hook', () => {
+  const { state, hooks } = flags(['npm test', "echo it's"], { state: path.join(temp(), "it's here") })
+  const output = JSON.parse(execFileSync('bash', ['-c', hooks.SubagentStart[0].hooks[0].command], { encoding: 'utf8' })).hookSpecificOutput
+  assert.equal(output.hookEventName, 'SubagentStart')
+  assert.ok(output.additionalContext.includes('check-1.sh') && output.additionalContext.includes("→ echo it's"))
+  assert.ok(fs.existsSync(`${state}/checks/subagent.json`))
+})
+
+test('ralph keeps the subagent hook next to its own Stop hook', () => {
+  const ralph = fs.readFileSync(path.join(plugin, 'skills/ralph/scripts/ralph.js'), 'utf8')
+  assert.ok(ralph.includes('hooks: { ...settings.hooks, ...hooks }'))
 })
 
 test('slow checks get a script too, and the session is told not to run them in full', () => {
