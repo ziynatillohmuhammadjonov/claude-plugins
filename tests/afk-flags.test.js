@@ -14,14 +14,16 @@ const temp = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'afk-')
 function flags(checks, { noSandbox = 0, state = temp(), tree = temp() } = {}) {
   const out = execFileSync('bash', ['-c', `helper() { node "$HELPER" "$@"; }\n${body}\nCHECKS=("$@"); work_flags; printf '%s\\0' "\${WORK_FLAGS[@]}"`, 'bash', ...checks],
     { env: { ...process.env, PLUGIN_ROOT: plugin, HELPER: helper, STATE: state, TREE: tree, NO_SANDBOX: String(noSandbox) }, encoding: 'utf8' }).split('\0')
-  return { state, tree, prompt: out[1], sandbox: JSON.parse(out[3]).sandbox }
+  const { sandbox, permissions } = JSON.parse(out[3])
+  return { state, tree, prompt: out[1], sandbox, permissions }
 }
 
-test('only the check scripts leave the sandbox', () => {
+test('only the check scripts leave the sandbox, and they are allowed to run', () => {
   const docker = 'docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/app image php artisan test'
-  const { state, prompt, sandbox } = flags([docker, 'cd web && npm test'])
+  const { state, prompt, sandbox, permissions } = flags([docker, 'cd web && npm test'])
   const scripts = [1, 2].map((n) => `bash ${state}/checks/check-${n}.sh`)
   assert.deepEqual(sandbox, { excludedCommands: scripts.map((s) => `${s} *`) })
+  assert.deepEqual(permissions, { allow: scripts.map((s) => `Bash(${s} *)`) })
   assert.ok(prompt.includes(`- ${scripts[0]} → ${docker}\n`) && prompt.includes(`- ${scripts[1]} → cd web && npm test`))
   assert.match(prompt, /Sandbox yoqilgan/)
 })
@@ -67,7 +69,9 @@ test('--probe leaves a mark and does not run the check', () => {
 })
 
 test('--no-sandbox turns the sandbox off for the sessions', () => {
-  assert.equal(flags(['npm test'], { noSandbox: 1 }).sandbox.enabled, false)
+  const { sandbox, permissions } = flags(['npm test'], { noSandbox: 1 })
+  assert.equal(sandbox.enabled, false)
+  assert.equal(permissions.allow.length, 1)
 })
 
 test('finds out whether the sandbox is on', () => {

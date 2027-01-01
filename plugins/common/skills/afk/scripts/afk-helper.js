@@ -68,7 +68,9 @@ exec bash -c "$command"
 `);
       return `bash ${/^[\w./-]+$/.test(script) ? script : quote(script)}`;
     });
-    console.log(JSON.stringify({ sandbox: { excludedCommands: runs.map((run) => `${run} *`) } }));
+    const rules = runs.map((run) => `${run} *`);
+    // Leaving the sandbox is not a permission: without "allow" the auto mode classifier can still block the script
+    console.log(JSON.stringify({ permissions: { allow: rules.map((rule) => `Bash(${rule})`) }, sandbox: { excludedCommands: rules } }));
     console.log(`Loyihaning tekshiruv buyruqlari skriptga yozilgan. Ular loyiha ildizida va sandbox'dan tashqarida ishlaydi. Har birini aynan shu ko'rinishda, alohida buyruq qilib ber: \`cd\`, \`&&\`, \`|\` yoki faylga yo'naltirish qo'shilsa, sandbox'da qolib ketadi. Oxiriga test fayli yoki filtri qo'shish mumkin. Testlarni topshiriq davomida faqat filtr bilan ishlat: to'liq holda loop o'zi sessiyadan keyin ishga tushiradi.`);
     runs.forEach((run, i) => console.log(`- ${run} → ${list[i]}${slow(i) ? " (sekin: filtrsiz ishga tushirma, to'liq holda loop faza oxirida bir marta ishlatadi)" : ""}`));
   },

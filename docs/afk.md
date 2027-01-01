@@ -52,7 +52,7 @@ bash "$AFK" docs/plan-phase-<nom>.md \
   --dry-run
 ```
 
-`/setup-permissions` yoqilgan bo'lsa, sessiyalar sandbox'da ishlaydi. Har `--check` skriptga (`.claude/afk/<nom>/checks/`) yoziladi va faqat shu skriptlar sandbox'dan tashqarida ishlaydi, shuning uchun buyruq istalgan ko'rinishda bo'lishi mumkin. Boshqa `docker run` yopiq. Ketishdan oldin `--try` bilan sinang.
+`/setup-permissions` yoqilgan bo'lsa, sessiyalar sandbox'da ishlaydi. Har `--check` skriptga (`.claude/afk/<nom>/checks/`) yoziladi va faqat shu skriptlar sandbox'dan tashqarida, ruxsat so'ramasdan ishlaydi, shuning uchun buyruq istalgan ko'rinishda bo'lishi mumkin. Boshqa `docker run` yopiq. Ketishdan oldin `--try` bilan sinang.
 
 Testlarga alohida yoqilgan server yoki ro'yxatda yo'q sayt kerak bo'lsa, `--no-sandbox` bering: faqat loop sessiyalarida sandbox o'chadi, fayl cheklovlari va xavfli buyruqlar taqiqi qoladi. Bu himoyani kamaytiradi, shuning uchun faqat kerak bo'lganda ishlating.
 
