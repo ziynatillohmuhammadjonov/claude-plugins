@@ -16,7 +16,7 @@ usage() {
 Foydalanish: afk.sh <reja fayli> [parametrlar]
 
   --timeout <vaqt>   bitta Claude sessiyasi uchun chegara: 2m, 90m, 3h (standart: 2h)
-  --fixes <son>      bitta topshiriqda xatoni tuzatish urinishlari (standart: 2)
+  --fixes <son>      bitta topshiriqda xatoni tuzatish urinishlari (standart: 4)
   --check <buyruq>   tekshiruv buyrug'i, bir necha marta berish mumkin.
                      Berilmasa, package.json dagi lint, typecheck, test, build olinadi
   --pr-check <buyruq>
@@ -61,7 +61,7 @@ die() {
 
 # --- Arguments ---------------------------------------------------------------
 
-PLAN="" TIMEOUT=2h FIXES=2 SETUP="" MODEL=sonnet REVIEW_MODEL=opus MCP="" DRY_RUN=0 TRY=0 BASELINE=1 NO_SANDBOX=0 CHECKS=() PR_CHECKS=()
+PLAN="" TIMEOUT=2h FIXES=4 SETUP="" MODEL=sonnet REVIEW_MODEL=opus MCP="" DRY_RUN=0 TRY=0 BASELINE=1 NO_SANDBOX=0 CHECKS=() PR_CHECKS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --timeout | --fixes | --check | --pr-check | --setup | --model | --review-model | --mcp)
