@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "info": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/servers/info.js"],
+      "env": { "CLAUDE_PROJECT_DIR": "${CLAUDE_PROJECT_DIR}" }
+    },
+    "db": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/servers/db.js"],
+      "env": { "CLAUDE_PROJECT_DIR": "${CLAUDE_PROJECT_DIR}" }
+    }
+  }
+}
