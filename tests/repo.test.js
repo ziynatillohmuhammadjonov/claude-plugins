@@ -31,6 +31,19 @@ for (const plugin of names) {
   }
 }
 
+for (const plugin of names) {
+  const dir = path.join(root, 'plugins', plugin, 'agents')
+  for (const file of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    test(`${plugin}: agent ${file}`, () => {
+      const head = fs.readFileSync(path.join(dir, file), 'utf8').match(/^---\n([\s\S]*?)\n---/)[1]
+      assert.equal(head.match(/^name: (.+)$/m)?.[1], path.basename(file, '.md'))
+      assert.match(head, /^description: .+$/m)
+      // Claude Code ignores these in plugin agents
+      assert.doesNotMatch(head, /^(hooks|mcpServers|permissionMode|initialPrompt):/m)
+    })
+  }
+}
+
 // Installed copies update only when the version changes
 const base = process.env.BASE_REF
 test('changed plugins have a new version', { skip: base ? false : 'BASE_REF is not set' }, () => {
