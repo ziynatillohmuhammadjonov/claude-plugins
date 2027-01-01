@@ -32,6 +32,9 @@ function phases(text) {
   return list;
 }
 
+// The exact command a session is told to use for a check script
+const checkCall = (script) => `bash ${/^[\w./-]+$/.test(script) ? script : quote(script)}`;
+
 const commands = {
   // number <TAB> open tasks <TAB> done tasks <TAB> needed phases (1,2 or -) <TAB> title
   phases() {
@@ -47,7 +50,9 @@ const commands = {
 
   // checks <folder> <project folder> <command>... [--pr <command>...] Writes one script per check command. With /setup-permissions,
   // Claude Code keeps a command with `$(...)`, `cd`, `|` or `&&` in the sandbox even when it is excluded, and a
-  // script call has none of these. The folder must be one that the session cannot write to.
+  // script call has none of these. Start the session with `--add-dir <folder>`: with
+  // blockReadsOutsideWorkingDirectories an allow rule does not cover a script outside the working directories.
+  // That flag also opens the folder for writing, so the settings close it again.
   // Prints the session settings on the first line, then the rules for the prompt.
   checks() {
     const [dir, tree, ...rest] = process.argv.slice(3);
@@ -66,23 +71,45 @@ command=${quote(command)}
 [ $# -eq 0 ] || command+=" $(printf '%q ' "$@")"
 exec bash -c "$command"
 `);
-      return `bash ${/^[\w./-]+$/.test(script) ? script : quote(script)}`;
+      return checkCall(script);
     });
     const rules = runs.map((run) => `${run} *`);
     // Leaving the sandbox is not a permission: without "allow" the auto mode classifier can still block the script
-    console.log(JSON.stringify({ permissions: { allow: rules.map((rule) => `Bash(${rule})`) }, sandbox: { excludedCommands: rules } }));
+    console.log(JSON.stringify({
+      permissions: { allow: rules.map((rule) => `Bash(${rule})`), deny: [`Edit(/${dir}/**)`] }, // "//" starts an absolute path
+      sandbox: { excludedCommands: rules, filesystem: { denyWrite: [dir] } },
+    }));
     console.log(`Loyihaning tekshiruv buyruqlari skriptga yozilgan. Ular loyiha ildizida va sandbox'dan tashqarida ishlaydi. Har birini aynan shu ko'rinishda, alohida buyruq qilib ber: \`cd\`, \`&&\`, \`|\` yoki faylga yo'naltirish qo'shilsa, sandbox'da qolib ketadi. Oxiriga test fayli yoki filtri qo'shish mumkin. Testlarni topshiriq davomida faqat filtr bilan ishlat: to'liq holda loop o'zi sessiyadan keyin ishga tushiradi.`);
     runs.forEach((run, i) => console.log(`- ${run} → ${list[i]}${slow(i) ? " (sekin: filtrsiz ishga tushirma, to'liq holda loop faza oxirida bir marta ishlatadi)" : ""}`));
   },
 
-  // Exit code 0 when the settings of the user or the project turn the sandbox on
-  sandboxed() {
-    const user = process.env.CLAUDE_CONFIG_DIR || path.join(require("os").homedir(), ".claude");
-    const files = [path.join(user, "settings.json"), ".claude/settings.json", ".claude/settings.local.json"];
-    const on = files.some((f) => {
-      try { return JSON.parse(read(f)).sandbox?.enabled === true; } catch { return false; }
-    });
-    process.exitCode = on ? 0 : 1;
+  // denied <log> <folder>  Check scripts whose last call in the session was refused by the permission system.
+  // A check that ran and failed does not count, nor does a script inside a longer command: that call was wrong.
+  denied() {
+    const dir = process.argv[4];
+    const calls = fs.readdirSync(dir).filter((f) => /^check-\d+\.sh$/.test(f)).sort().map((f) => checkCall(path.join(dir, f)));
+    const asked = new Map(); // tool call -> check script
+    const refused = new Set();
+    for (const line of read(file).split("\n")) {
+      let event;
+      try { event = JSON.parse(line); } catch { continue; }
+      for (const d of (event?.type === "result" && event.permission_denials) || []) refused.add(d.tool_use_id);
+      const content = Array.isArray(event?.message?.content) ? event.message.content : [];
+      for (const block of content) {
+        if (block.type === "tool_use" && block.name === "Bash") {
+          const command = String(block.input?.command || "").trim();
+          const call = calls.find((c) => command === c || command.startsWith(`${c} `));
+          if (call) asked.set(block.id, call);
+        }
+        if (block.type === "tool_result" && block.is_error) {
+          const text = typeof block.content === "string" ? block.content : (block.content || []).map((c) => c.text || "").join(" ");
+          if (/^Permission (for this action was|to use .* has been) denied/.test(text)) refused.add(block.tool_use_id);
+        }
+      }
+    }
+    const last = new Map();
+    for (const [id, call] of asked) last.set(call, refused.has(id));
+    for (const [call, no] of last) if (no) console.log(call);
   },
 
   // Names of the package.json scripts worth running, in order

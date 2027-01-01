@@ -33,8 +33,8 @@ Foydalanish: afk.sh <reja fayli> [parametrlar]
   --telegram-setup   Telegram xabarlarini bir marta sozlaydi va chiqadi
   --dry-run          faqat tekshiradi, hech narsa yaratmaydi
   --try              --setup va hamma --check ni asosiy branch'dagi kodda bajarib ko'radi va chiqadi.
-                     Branch va PR ochilmaydi. Sandbox yoqilgan bo'lsa, bitta qisqa Claude sessiyasi
-                     tekshiruvlarni ishga tushira olishini ham sinaydi
+                     Branch va PR ochilmaydi. Ikkita qisqa Claude sessiyasi bilan tekshiruvlarga
+                     ruxsat borligini ham sinaydi
   --no-sandbox       loop sessiyalari sandbox'siz ishlaydi, boshqa cheklovlar qoladi
                      (masalan, alohida yoqilgan serverga ulanish kerak bo'lsa)
 EOF
@@ -272,7 +272,7 @@ DONE_SCHEMA='{"type":"object","properties":{"status":{"type":"string","enum":["d
 REVIEW_SCHEMA='{"type":"object","properties":{"verdict":{"type":"string","enum":["pass","fail"]},"problems":{"type":"array","items":{"type":"string"}}},"required":["verdict","problems"]}'
 
 # session <label> <schema> <prompt> [claude flags...]
-# Sets S_STATE (ok|error|none|timeout), S_STATUS and S_REASON. Waits out usage limits.
+# Sets S_STATE (ok|error|none|timeout), S_STATUS, S_REASON and S_LOG. Waits out usage limits.
 session() {
   local label=$1 schema=$2 prompt=$3 out code resets now wait_for
   shift 3
@@ -284,6 +284,7 @@ session() {
     limited "$TIMEOUT" claude -p "$prompt" --plugin-dir "$PLUGIN_ROOT" --output-format stream-json --verbose \
       --json-schema "$schema" "$@" > "$out" 2> "$out.err"
     code=$?
+    S_LOG=$out
     heartbeat_stop
     { read -r S_STATE; read -r resets; read -r S_STATUS; read -r S_REASON; } < <(helper result "$out")
     [ -s "$out.err" ] || rm -f "$out.err"
@@ -303,13 +304,14 @@ session() {
 }
 
 # Flags for the sessions that write code. With /setup-permissions they run in the sandbox, and only the
-# check scripts are let out of it. $STATE is outside the worktree, so a session cannot change them.
+# check scripts are let out of it. The settings keep a session from changing them.
 work_flags() {
   local out
   out=$(helper checks "$STATE/checks" "$TREE" "${CHECKS[@]}" ${PR_CHECKS:+--pr "${PR_CHECKS[@]}"}) || die "tekshiruv skriptlari yozilmadi"
   WORK_FLAGS=(
     --append-system-prompt "$(cat "$PLUGIN_ROOT/skills/setup-permissions/references/unattended.md")"$'\n\n'"${out#*$'\n'}"
     --settings "${out%%$'\n'*}"
+    --add-dir "$STATE/checks"
   )
   [ "$NO_SANDBOX" -eq 0 ] || WORK_FLAGS[3]=$(node -e 'const s = JSON.parse(process.argv[1]); s.sandbox.enabled = false; console.log(JSON.stringify(s))' "${WORK_FLAGS[3]}")
 }
@@ -453,7 +455,7 @@ restore() {
 # Returns 1 when this phase cannot be finished. Problems that would hit every phase stop the loop.
 run_phase() {
   local n=$1 title=$2 branch="feat/$NAME-faza-$1" attempt=1 code prompt label session_state
-  local max=$((FIXES + 1)) left total what
+  local max=$((FIXES + 1)) left total what denied
   say "--- $title ---"
   if [ "$(git branch --show-current)" != "$branch" ]; then
     [ -z "$(git status --porcelain)" ] || die "$TREE da boshqa ishning commit qilinmagan o'zgarishlari bor"
@@ -485,7 +487,15 @@ run_phase() {
       [ "$attempt" -eq 1 ] || prompt+=" --fix .claude/afk/failure.md"
       session "$label-urinish-$attempt" "$DONE_SCHEMA" "$prompt" --permission-mode auto --model "$MODEL" "${WORK_FLAGS[@]}" ${MCP:+--mcp-config "$MCP"}
       session_state=$S_STATE
-      if [ "$S_STATE" = ok ] && [ "$S_STATUS" = blocked ]; then PHASE_ERROR="$what: Claude davom eta olmadi: $S_REASON"; return 1; fi
+      if [ "$S_STATE" = ok ] && [ "$S_STATUS" = blocked ]; then
+        # The checks are the same in every phase. check_base cannot see this: it runs them without Claude.
+        denied=$(helper denied "$S_LOG" "$STATE/checks") || die "sessiya log'i o'qilmadi: $S_LOG"
+        if [ -n "$denied" ]; then
+          set_aside "$n" # so that --try works after the fix; the next run restores it
+          die "$title: Claude'ga tekshiruvni ishga tushirishga ruxsat berilmadi, keyingi fazalarda ham shunday bo'ladi: ${denied//$'\n'/, }. Ruxsat sozlamalarini tuzatib, --try bilan sinang. Yarim qolgan ish saqlandi. Sabab: $S_REASON"
+        fi
+        PHASE_ERROR="$what: Claude davom eta olmadi: $S_REASON"; return 1
+      fi
       [ "$S_STATE" != error ] || { say "Sessiya xatosi: $S_REASON"; pause "${AFK_ERROR_PAUSE:-60}"; }
       [ "$S_STATE" != timeout ] || say "Sessiya $TIMEOUT ichida tugamadi"
     fi
@@ -547,17 +557,21 @@ check_base() {
   die "tekshiruv $2 ning o'zida o'tmadi, hamma fazada ham shunday bo'ladi. Buyruqni yoki $2 dagi kodni tuzating. $FAILURE"
 }
 
-# The checks above ran outside the sandbox. Shows that a session can start them too. The proof is a
-# file that a sandboxed command cannot create, not what Claude says.
-try_sandbox() {
-  local script prompt="Bu ruxsatlar sinovi. Quyidagi buyruqlarni aynan yozilgandek, har birini alohida Bash chaqiruvida bajar. Xato chiqsa, boshqa yo'l qidirma. Boshqa hech narsa qilma."
-  if [ "$NO_SANDBOX" -eq 1 ] || ! helper sandboxed; then return 0; fi
+# The checks above ran without Claude. Shows that a session may start them too. The proof is a file
+# that a sandboxed command cannot create, not what Claude says.
+# dontAsk comes first: it runs only what a rule allows, so the classifier cannot hide a rule that does not work.
+# auto is the mode that the loop uses.
+try_permissions() {
+  local mode script prompt="Bu ruxsatlar sinovi. Quyidagi buyruqlarni aynan yozilgandek, har birini alohida Bash chaqiruvida bajar. Xato chiqsa, boshqa yo'l qidirma. Boshqa hech narsa qilma."
   for script in "$STATE"/checks/check-*.sh; do prompt+=$'\n'"- bash $(printf %q "$script") --probe"; done
-  say "Sandbox yoqilgan: Claude tekshiruvlarni ishga tushira oladimi, sinayapman"
-  session sinov "$DONE_SCHEMA" "$prompt" --permission-mode auto --model "$MODEL" "${WORK_FLAGS[@]}"
-  [ "$S_STATE" = ok ] || die "sinov sessiyasi ishlamadi ($S_STATE): ${S_REASON:-log: $STATE}"
-  for script in "$STATE"/checks/check-*.sh; do
-    [ -e "$script.ok" ] || die "Claude $script ni sandbox'dan tashqarida ishga tushira olmadi: ${S_REASON:-}. Loop bu holatda to'xtab qoladi. Yechim: --no-sandbox"
+  for mode in dontAsk auto; do
+    say "Claude tekshiruvlarni ishga tushira oladimi, sinayapman ($mode)"
+    rm -f "$STATE"/checks/check-*.sh.ok
+    session "sinov-$mode" "$DONE_SCHEMA" "$prompt" --permission-mode "$mode" --model "$MODEL" "${WORK_FLAGS[@]}"
+    [ "$S_STATE" = ok ] || die "sinov sessiyasi ishlamadi ($S_STATE): ${S_REASON:-log: $S_LOG}"
+    for script in "$STATE"/checks/check-*.sh; do
+      [ -e "$script.ok" ] || die "Claude $script ni ishga tushira olmadi ($mode): ${S_REASON:-}. Loop bu holatda to'xtab qoladi. Ruxsat rad etilgan yoki skript sandbox'da qolgan, log: $S_LOG"
+    done
   done
 }
 
@@ -565,7 +579,7 @@ if [ "$TRY" -eq 1 ]; then
   [ "$LEFT" -gt 0 ] || { say "Hamma faza bajarilgan, sinaydigan narsa yo'q"; exit 0; }
   [ -z "$(git status --porcelain)" ] || die "$TREE da yarim qolgan ish bor, sinov uni o'chirib yuborardi. Loop'ni davom ettiring"
   check_base "Buyruqlarni $START dagi kodda sinayapman" "$START"
-  try_sandbox
+  try_permissions
   say "=== Sinov o'tdi: hamma buyruq $START da ishlaydi ==="
   exit 0
 fi

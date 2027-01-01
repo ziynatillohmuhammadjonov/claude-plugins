@@ -42,7 +42,8 @@ Sozlama foydalanuvchining `~/.claude/settings.json` fayliga yoziladi va hamma lo
 
 - **To'liq himoya emas.** `docker compose` sandbox'dan tashqarida ishlaydi va Docker'ga ruxsat kompyuterga to'liq ruxsatga teng: `compose.yml` uy papkasini konteynerga ulay oladi. MCP serverlar va hook'lar ham sandbox'dan tashqarida.
 - **`.env` ni Bash o'qiy oladi**, aks holda build va testlar ishlamaydi. Loyiha ichida production kaliti saqlamasin.
-- **`/afk`** da so'raladigan ish rad etiladi. `--check` da berilgan buyruqlar sandbox'dan tashqarida ishlaydi, boshqa `docker run` yopiq. Loyiha papkasidan tashqaridagi fayl yoki boshqa sayt kerak bo'lsa, ketishdan oldin ruxsat ro'yxatiga qo'sh va `--try` bilan sina. Loop ishlab turganda bu sozlamani o'zgartirma: keyingi sessiya uni darhol oladi.
+- **`/afk`** da so'raladigan ish rad etiladi. `--check` da berilgan buyruqlar sandbox'dan tashqarida ishlaydi, boshqa `docker run` yopiq. Ularning skriptlari papkasini afk va ralph har sessiyaga o'zi ochadi (`--add-dir`, faqat ishga tushirish uchun), umumiy sozlamaga qo'shish kerak emas. Loyiha papkasidan tashqaridagi fayl yoki boshqa sayt kerak bo'lsa, ketishdan oldin ruxsat ro'yxatiga qo'sh va `--try` bilan sina. Loop ishlab turganda bu sozlamani o'zgartirma: keyingi sessiya uni darhol oladi.
+- **Loyihadan tashqaridagi skript** `permissions.allow` da bo'lsa ham o'tmaydi: papkasi ham ochiq bo'lishi kerak. Bir sessiya uchun `/add-dir <papka>` yoki `--add-dir`, doimiy kerak bo'lsa `permissions.additionalDirectories`. Bu papkaga yozishni ham ochadi, shuning uchun eng tor papkani ber.
 - **pnpm** kompyuter yoqilgandan keyin birinchi marta sandbox ichida xato bersa, uni bir marta oddiy terminalda ishlatish kifoya.
 - **Qaytarish:** zaxira nusxani `settings.json` ustiga ko'chirish.
 

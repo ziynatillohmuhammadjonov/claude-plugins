@@ -27,7 +27,7 @@ bash "$AFK" docs/plan-phase-<nom>.md
 
 Dry-run oxirida `Dry-run: hammasi joyida` chiqishi kerak. Undan oldingi ro'yxatda fazalar, qolgan topshiriqlar soni va tekshiruv buyruqlari to'g'riligini ko'ring.
 
-`--dry-run` buyruqlarni **ko'rsatadi, lekin bajarmaydi**. Ularni bajarib ko'rish uchun `--try` bering: `--setup` va hamma `--check` `main` dagi kodda ishlaydi, barcha xatolar birdaniga chiqadi. Sandbox yoqilgan bo'lsa, oxirida bitta qisqa Claude sessiyasi tekshiruvlarni ishga tushira olishi ham sinaladi. Claude ichidagi `/common:afk` buni o'zi qiladi va xato chiqsa, tuzatishni taklif qiladi.
+`--dry-run` buyruqlarni **ko'rsatadi, lekin bajarmaydi**. Ularni bajarib ko'rish uchun `--try` bering: `--setup` va hamma `--check` `main` dagi kodda ishlaydi, barcha xatolar birdaniga chiqadi. Oxirida ikkita qisqa Claude sessiyasi bilan tekshiruvlarga ruxsat borligi ham sinaladi. Claude ichidagi `/common:afk` buni o'zi qiladi va xato chiqsa, tuzatishni taklif qiladi.
 
 Haqiqiy ishga tushirishda ular birinchi Claude sessiyasidan oldin `main` dagi kodda sinab ko'riladi: biror buyruq yiqilsa, loop token sarflamay to'xtaydi. Reja aynan yiqilgan testlarni tuzatish haqida bo'lsa, `--no-baseline` qo'shing.
 
@@ -153,7 +153,7 @@ tail -n 40 .claude/afk/$N/check.log
 
 ### Xabarlar
 
-Log'ni kuzatib turish shart emas. Loop faza tugaganda, yiqilganda, limit tugaganda va to'xtaganda o'zi xabar beradi. Sessiya uzoq davom etsa, log'ga har 10 daqiqada `... ishlayapti` qatori yoziladi. Faza yiqilsa, loop tekshiruvlarni `afk/<nom>` ning o'zida ham sinaydi: u yerda ham o'tmasa, sabab umumiy, shuning uchun keyingi fazaga token sarflamay to'xtaydi.
+Log'ni kuzatib turish shart emas. Loop faza tugaganda, yiqilganda, limit tugaganda va to'xtaganda o'zi xabar beradi. Sessiya uzoq davom etsa, log'ga har 10 daqiqada `... ishlayapti` qatori yoziladi. Faza yiqilsa, loop tekshiruvlarni `afk/<nom>` ning o'zida ham sinaydi: u yerda ham o'tmasa, sabab umumiy, shuning uchun keyingi fazaga token sarflamay to'xtaydi. Claude'ga tekshiruvni ishga tushirishga ruxsat berilmasa ham darhol to'xtaydi, yarim qolgan ish saqlanadi va keyingi ishga tushirishda qaytariladi.
 
 ### Xabarlarni Telegram'da olish
 
@@ -184,6 +184,7 @@ Ba'zi fazalar yiqilsa, yakuniy PR ochilmaydi. Jurnal oxiridagi `✗` sababini ha
 | `ANTHROPIC_API_KEY ... o'rnatilgan` | `unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN` |
 | `ichida satr uzilishi bor` | Buyruqni bir qatorga keltiring yoki faylga yozib ishga tushiring |
 | `tekshiruv ... ning o'zida o'tmadi` | `--try` da yoki ishga tushirishda chiqadi. Xabar ostidagi xatoni tuzating: buyruqda yoki ko'rsatilgan branch'dagi kodda |
+| `ruxsat berilmadi` yoki `ishga tushira olmadi` | Xabardagi sabab yoki log'ga qarab ruxsat sozlamalarini (`deny`, `ask`, `autoMode`) tuzating va `--try` bilan sinang |
 | `ga PR ochiq` | Shu fazaning eski PR'ini merge qiling yoki yoping |
 | `gh repo'ni o'qiy olmadi` | `gh auth login` |
 

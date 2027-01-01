@@ -72,15 +72,15 @@ function writeCheck(config) {
   process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }))
   const helper = path.join(PLUGIN_ROOT, 'skills/afk/scripts/afk-helper.js')
   const [settings, ...rules] = execFileSync('node', [helper, 'checks', dir, process.cwd(), config.check], { encoding: 'utf8' }).split('\n')
-  return { settings: JSON.parse(settings), rules: rules.join('\n') }
+  return { dir, settings: JSON.parse(settings), rules: rules.join('\n') }
 }
 
 const SANDBOX_RULES = fs.readFileSync(path.join(PLUGIN_ROOT, 'skills/setup-permissions/references/unattended.md'), 'utf8')
 
 // Xato matnini yoki null qaytaradi. `json` berilsa, sxemaga mos javob `json.result` ga yoziladi.
 function claude(config, prompt, { model, env = {}, extra = [], json, hooks }) {
-  const { settings, rules } = config.sandbox
-  const args = ['-p', prompt, '--plugin-dir', PLUGIN_ROOT, '--max-turns', String(config.maxTurns),
+  const { dir, settings, rules } = config.sandbox
+  const args = ['-p', prompt, '--plugin-dir', PLUGIN_ROOT, '--add-dir', dir, '--max-turns', String(config.maxTurns),
     '--model', model, '--append-system-prompt', `${SANDBOX_RULES}\n\n${rules}`,
     '--settings', JSON.stringify({ ...settings, ...(hooks ? { hooks } : {}) }), ...(extra.includes('--permission-mode') ? [] : ['--permission-mode', 'auto']),
     ...(json ? ['--output-format', 'json', '--json-schema', JSON.stringify(json.schema)] : []), ...extra]
