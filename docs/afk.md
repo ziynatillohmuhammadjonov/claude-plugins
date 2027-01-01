@@ -78,7 +78,7 @@ bash "$AFK" docs/plan-phase-<nom>.md \
 - **To'liq e2e'ni `--pr-check` ga bering**, `--check` ga emas. Har issue'da sessiya faqat o'zgargan qismning spec'larini ishlatadi, to'liq e2e esa faza oxirida, PR review'idan oldin bir marta ishlaydi. Uni skript bajaradi, token sarflanmaydi. Kamchiligi: boshqa joyda buzilgan narsa faza oxirida bilinadi.
 - **Testlarni parallel qiling:** Playwright'da `fullyParallel: true` va `workers`, Laravel'da `php artisan test --parallel` (`brianium/paratest` va baza foydalanuvchisiga `CREATEDB` kerak).
 - **E2e'ni o'z porti bilan, tayyor build'da ishlating.** Dev server sahifalarni testlar paytida yig'adi, ochiq turgan boshqa server esa boshqa kodni tekshirtirib qo'yishi mumkin.
-- **Qoidani loyihaning `CLAUDE.md` fayliga ham yozing:** `code-review` alohida agentda ishlaydi va skill qoidalarini ko'rmaydi, `CLAUDE.md` ni ko'radi.
+- **Qoidani loyihaning `CLAUDE.md` fayliga ham yozing:** `code-review` alohida agentda ishlaydi va skill qoidalarini ko'rmaydi, `CLAUDE.md` ni ko'radi. Tekshiruv skriptlarini unga loop o'zi aytadi.
 - **Kompyuterni zaryadga ulang**, `performance` rejimini yoqing. Batareyada testlar ikki baravargacha sekinlashishi mumkin.
 
 ## 4. Buyruq yozishdagi tuzoqlar

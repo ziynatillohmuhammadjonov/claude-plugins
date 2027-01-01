@@ -74,13 +74,24 @@ exec bash -c "$command"
       return checkCall(script);
     });
     const rules = runs.map((run) => `${run} *`);
+    const text = [
+      `Loyihaning tekshiruv buyruqlari skriptga yozilgan. Ular loyiha ildizida va sandbox'dan tashqarida ishlaydi. Har birini aynan shu ko'rinishda, alohida buyruq qilib ber: \`cd\`, \`&&\`, \`|\` yoki faylga yo'naltirish qo'shilsa, sandbox'da qolib ketadi. Oxiriga test fayli yoki filtri qo'shish mumkin. Testlarni topshiriq davomida faqat filtr bilan ishlat: to'liq holda loop o'zi sessiyadan keyin ishga tushiradi.`,
+      ...runs.map((run, i) => `- ${run} → ${list[i]}${slow(i) ? " (sekin: filtrsiz ishga tushirma, to'liq holda loop faza oxirida bir marta ishlatadi)" : ""}`),
+    ].join("\n");
+    // A subagent, such as the one that runs code-review, does not get the appended system prompt
+    const forSubagents = `Sen odamsiz ishlayotgan loop sessiyasining yordamchi agentisan.
+${text}
+Faqat senga berilgan o'zgarish doirasida ishla. Rejadagi boshqa topshiriq yoki issue'ga tegishli kodni yozma, uni hisobotda ayt.
+Hisobotni oddiy matnli oxirgi javob qilib ber. StructuredOutput'ni chaqirma: undagi matn asosiy sessiyaga yetib bormaydi.`;
+    const context = path.join(dir, "subagent.json");
+    fs.writeFileSync(context, JSON.stringify({ hookSpecificOutput: { hookEventName: "SubagentStart", additionalContext: forSubagents } }));
     // Leaving the sandbox is not a permission: without "allow" the auto mode classifier can still block the script
     console.log(JSON.stringify({
       permissions: { allow: rules.map((rule) => `Bash(${rule})`), deny: [`Edit(/${dir}/**)`] }, // "//" starts an absolute path
       sandbox: { excludedCommands: rules, filesystem: { denyWrite: [dir] } },
+      hooks: { SubagentStart: [{ hooks: [{ type: "command", command: `cat ${quote(context)}` }] }] },
     }));
-    console.log(`Loyihaning tekshiruv buyruqlari skriptga yozilgan. Ular loyiha ildizida va sandbox'dan tashqarida ishlaydi. Har birini aynan shu ko'rinishda, alohida buyruq qilib ber: \`cd\`, \`&&\`, \`|\` yoki faylga yo'naltirish qo'shilsa, sandbox'da qolib ketadi. Oxiriga test fayli yoki filtri qo'shish mumkin. Testlarni topshiriq davomida faqat filtr bilan ishlat: to'liq holda loop o'zi sessiyadan keyin ishga tushiradi.`);
-    runs.forEach((run, i) => console.log(`- ${run} → ${list[i]}${slow(i) ? " (sekin: filtrsiz ishga tushirma, to'liq holda loop faza oxirida bir marta ishlatadi)" : ""}`));
+    console.log(text);
   },
 
   // denied <log> <folder>  Check scripts whose last call in the session was refused by the permission system.
