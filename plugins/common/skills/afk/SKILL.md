@@ -55,5 +55,6 @@ Dry-run `close-milestone.yml` yo'qligini aytsa, `${CLAUDE_SKILL_DIR}/../issues/t
 - Faza yiqilsa, unga bog'liq bo'lmagan fazalar davom etadi. Sabab umumiy bo'lsa (tekshiruv `afk/<nom>` ning o'zida ham o'tmasa yoki Claude'ga uni ishga tushirishga ruxsat berilmasa), loop to'xtaydi. `**Bog'liqlik:**` maydoni yo'q eski rejada har faza oldingilariga bog'liq deb olinadi.
 - Hamma faza tugamaguncha yakuniy PR ochilmaydi. Buyruq qayta berilsa, faqat qolganlari bajariladi.
 - To'xtatish: `Ctrl+C`. O'sha buyruq qayta berilsa, to'xtagan joyidan davom etadi.
+- Loop `<loyiha>-afk-<nom>` papkasini o'zi o'chirmaydi. Hamma faza tugagach, o'chirish buyrug'ini chiqaradi, uni foydalanuvchi o'zi bajaradi.
 - Obuna limiti tugasa, loop yangilanishini kutadi.
 - Log: `.claude/afk/<nom>/afk.log`. Token sarfi: `.claude/afk/<nom>/usage.tsv`.

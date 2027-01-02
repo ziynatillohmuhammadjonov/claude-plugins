@@ -644,8 +644,16 @@ fi
 
 # --- Final PR, left for the user to merge ------------------------------------------
 
+# The worktree is no longer needed, but deleting it is left to the user. No --force:
+# git then refuses when something in it is not committed.
+cleanup_hint() {
+  say "Vaqtinchalik papka endi kerak emas: $TREE"
+  say "O'chirish uchun: git -C $(printf %q "$ROOT") worktree remove $(printf %q "$TREE")"
+}
+
 if git diff --quiet "origin/$MAIN...origin/$BASE"; then
   say "=== Tugadi: $BASE da $MAIN ga qo'shiladigan o'zgarish yo'q ==="
+  cleanup_hint
   exit 0
 fi
 URL=$(gh pr list --head "$BASE" --base "$MAIN" --state open --json url --jq '.[0].url // empty') || die "yakuniy PR o'qilmadi"
@@ -663,4 +671,5 @@ if [ -z "$URL" ]; then
   URL=$(gh pr create --head "$BASE" --base "$MAIN" --title "feat: $NAME" --body-file "$STATE/final-pr.md") || die "yakuniy PR ochilmadi"
 fi
 say "=== Tugadi. Ko'rib, merge qiling: $URL ==="
+cleanup_hint
 notify "Tugadi: $URL"

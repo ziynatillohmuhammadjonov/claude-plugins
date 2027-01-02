@@ -150,7 +150,7 @@ Bilib qo'ying:
 - MCP: loyihadagi `.mcp.json` serverlari (masalan, Playwright) AFK'da ham ishlaydi. Baza MCP'sini production'ga ulamang.
 - Log: `.claude/afk/<nom>/afk.log`. Har sessiyaning token sarfi: `.claude/afk/<nom>/usage.tsv`.
 - Terminal buyruqlari, Laravel va monorepo misollari, tuzoqlar: [AFK qo'llanmasi](afk.md).
-- Yakuniy PR merge bo'lgach, tozalash: `git worktree remove ../<repo>-afk-<nom>`.
+- Hamma faza tugagach, loop vaqtinchalik papkani o'chirish buyrug'ini chiqaradi, uni o'zingiz bajarasiz: `git worktree remove ../<repo>-afk-<nom>`.
 - Birinchi marta kichik reja bilan, kompyuter yonida turib sinang.
 - Zaxira variant: Stop hook'li klassik loop, [`/ralph`](ralph.md).
 
