@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Notification hook: sends a system notification with a sound when Claude needs the user
 # Receives JSON on stdin from Claude Code's Notification event
+# In tmux nothing is sent while the user is looking at this very pane
 # CLAUDE_NOTIFY_SOUND: path to another sound file (Linux), or "off"
 
 set -euo pipefail
@@ -32,6 +33,20 @@ play_sound() {
     return 0
   done
 }
+
+# True when this pane is the one on screen and its terminal window has the keyboard focus.
+# The terminal tells tmux about the focus only with `set -g focus-events on`; without that option,
+# outside tmux or on any error the answer is no, so that no question is missed.
+user_is_here() {
+  [ -n "${TMUX:-}" ] && [ -n "${TMUX_PANE:-}" ] || return 1
+  [ "$(timeout 2 tmux show-options -gv focus-events 2> /dev/null)" = on ] || return 1
+  [ "$(timeout 2 tmux display-message -p -t "$TMUX_PANE" '#{window_active}#{pane_active}' 2> /dev/null)" = 11 ] || return 1
+  timeout 2 tmux list-clients -t "$TMUX_PANE" -F ',#{client_flags},' 2> /dev/null | grep ',focused,' > /dev/null
+}
+if user_is_here; then
+  echo '{"suppressOutput": true}'
+  exit 0
+fi
 
 MESSAGE=$(field message)
 MESSAGE="${MESSAGE:-Claude is waiting for your input}"
