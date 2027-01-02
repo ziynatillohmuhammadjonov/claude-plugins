@@ -32,6 +32,28 @@ function phases(text) {
   return list;
 }
 
+// Every task ends with these. A force push is left out: guard-command.js refuses it on purpose.
+const gitSteps = (command) => [...command.matchAll(/(?:^|&&|\|\||[;\n])\s*(git (?:commit|push))\b([^;&|\n]*)/g)]
+  .filter(([, , args]) => !/\s(--force|-f\b|\+)/.test(args)).map(([, step]) => step);
+
+// Whether a permission rule covers a Bash command
+function covers(rule, command) {
+  const pattern = rule.match(/^Bash\((.*)\)$/)?.[1].replace(/:\*$/, " *");
+  if (pattern === undefined) return rule === "Bash";
+  const source = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/ \*$/, "( .*)?").replace(/(?<!\.)\*/g, ".*");
+  return new RegExp(`^${source}$`).test(command);
+}
+
+const stopsGit = (rule) => ["git commit -m x", "git push -u origin HEAD"].some((command) => covers(rule, command));
+
+// Lists are joined, for single values b wins
+function merge(a, b) {
+  if (Array.isArray(a) && Array.isArray(b)) return [...new Set([...a, ...b])];
+  const plain = (v) => v && typeof v === "object" && !Array.isArray(v);
+  if (!plain(a) || !plain(b)) return b === undefined ? a : b;
+  return Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, merge(a[k], b[k])]));
+}
+
 // The exact command a session is told to use for a check script
 const checkCall = (script) => `bash ${/^[\w./-]+$/.test(script) ? script : quote(script)}`;
 
@@ -94,12 +116,54 @@ Hisobotni oddiy matnli oxirgi javob qilib ber. StructuredOutput'ni chaqirma: und
     console.log(text);
   },
 
-  // denied <log> <folder>  Check scripts whose last call in the session was refused by the permission system.
+  // git_rules <settings.json or ->  Rules that stop a session from committing or pushing: nobody is there to answer an "ask"
+  git_rules() {
+    const text = read(file);
+    const permissions = (text.trim() && JSON.parse(text).permissions) || {};
+    for (const kind of ["deny", "ask"])
+      for (const rule of permissions[kind] || [])
+        if (stopsGit(rule)) console.log(`${kind}: ${rule}`);
+  },
+
+  // profile <session settings> <plan name> <main branch> <base branch>, project settings on stdin
+  // Prints the settings of a loop session, then the project rules that were left out. The project file itself is
+  // hidden from the session: an "ask" or "deny" in it wins over every "allow", and it differs from branch to branch.
+  // Only the rules that stop a commit or a push are left out, the rest of the file still applies.
+  profile() {
+    const [session, name, ...branches] = process.argv.slice(3);
+    const text = read("-");
+    const project = text.trim() ? JSON.parse(text) : {};
+    const left = [];
+    for (const kind of ["deny", "ask"]) {
+      if (!project.permissions?.[kind]) continue;
+      left.push(...project.permissions[kind].filter(stopsGit).map((rule) => `${kind}: ${rule}`));
+      project.permissions[kind] = project.permissions[kind].filter((rule) => !stopsGit(rule));
+    }
+    const push = ["", "-u "].flatMap((u) => ["HEAD", `feat/${name}-*`].map((to) => `git push ${u}origin ${to}`));
+    const loop = {
+      permissions: {
+        allow: ["git add *", "git commit *", "git fetch *", ...push, "gh pr create *", "gh pr edit *", "gh pr view *", "gh pr list *", "gh issue list *", "gh issue view *"].map((c) => `Bash(${c})`),
+        // The loop merges, after its own checks
+        deny: ["gh pr merge *", "git push --force*", "git push -f *", ...branches.flatMap((b) => [`git push * ${b}`, `git push * ${b} *`, `git push *:${b}`, `git push *refs/heads/${b}`])].map((c) => `Bash(${c})`),
+      },
+      sandbox: { excludedCommands: ["gh *", "git push *", "git pull *", "git fetch *", "git ls-remote *", "git status *"] },
+    };
+    console.log(JSON.stringify(merge(merge(project, loop), JSON.parse(session))));
+    for (const rule of left) console.log(rule);
+  },
+
+  // limits <settings.json>  The part of the user settings that decides what a session may do
+  limits() {
+    const { permissions, sandbox, autoMode, hooks } = JSON.parse(read(file));
+    console.log(JSON.stringify({ permissions, sandbox, autoMode, hooks }));
+  },
+
+  // denied <log> <folder>  Check scripts, git commit and git push whose last call in the session was refused by the permission system.
   // A check that ran and failed does not count, nor does a script inside a longer command: that call was wrong.
   denied() {
     const dir = process.argv[4];
     const calls = fs.readdirSync(dir).filter((f) => /^check-\d+\.sh$/.test(f)).sort().map((f) => checkCall(path.join(dir, f)));
-    const asked = new Map(); // tool call -> check script
+    const asked = new Map(); // tool call -> check script or git steps
     const refused = new Set();
     for (const line of read(file).split("\n")) {
       let event;
@@ -110,7 +174,7 @@ Hisobotni oddiy matnli oxirgi javob qilib ber. StructuredOutput'ni chaqirma: und
         if (block.type === "tool_use" && block.name === "Bash") {
           const command = String(block.input?.command || "").trim();
           const call = calls.find((c) => command === c || command.startsWith(`${c} `));
-          if (call) asked.set(block.id, call);
+          asked.set(block.id, call ? [call] : gitSteps(command));
         }
         if (block.type === "tool_result" && block.is_error) {
           const text = typeof block.content === "string" ? block.content : (block.content || []).map((c) => c.text || "").join(" ");
@@ -119,7 +183,7 @@ Hisobotni oddiy matnli oxirgi javob qilib ber. StructuredOutput'ni chaqirma: und
       }
     }
     const last = new Map();
-    for (const [id, call] of asked) last.set(call, refused.has(id));
+    for (const [id, steps] of asked) for (const step of steps) last.set(step, refused.has(id));
     for (const [call, no] of last) if (no) console.log(call);
   },
 

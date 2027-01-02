@@ -32,13 +32,14 @@ Loop'ni foydalanuvchi o'z terminalida ishga tushiradi. Skriptni faqat `--dry-run
      "$@"
    ```
    `bash .claude/afk/<nom>.sh --dry-run` bilan tekshir.
-6. **Buyruqlarni sinab ko'r.** `bash .claude/afk/<nom>.sh --try` ni fonda ishga tushir (`run_in_background`), testlar 10 daqiqadan uzoq davom etishi mumkin. U `--setup` va hamma `--check` ni alohida papkada, asosiy branch'dagi kodda bajaradi. Branch va PR ochmaydi. Oxirida ikkita qisqa Claude sessiyasi bilan tekshiruvlarga ruxsat borligini ham sinaydi: biri faqat ruxsat qoidasiga tayanadi (`dontAsk`), biri loop'dagidek (`auto`). Oldin `--check` lar dev yoki production bazaga ulanmaganini tekshir: testlar bazani tozalashi mumkin. Aniq bo'lmasa, avval so'ra.
+6. **Buyruqlarni sinab ko'r.** `bash .claude/afk/<nom>.sh --try` ni fonda ishga tushir (`run_in_background`), testlar 10 daqiqadan uzoq davom etishi mumkin. U `--setup` va hamma `--check` ni alohida papkada, asosiy branch'dagi kodda bajaradi. Keyin repetitsiya qiladi: haqiqiy sessiya `feat/<nom>-sinov` branch'ida commit, push va draft PR qiladi, skript ularni yopib, o'chiradi (repo'da yopilgan PR qoladi, buni foydalanuvchiga oldindan ayt). Oxirida rejada loop'ni to'xtatadigan joylarni qidiradi. Oldin `--check` lar dev yoki production bazaga ulanmaganini tekshir: testlar bazani tozalashi mumkin. Aniq bo'lmasa, avval so'ra.
 
    O'tmasa, har bir xatoning sababini top:
    - **Buyruqda bo'lsa** (yo'l, parametr, yetishmagan `.env` yoki paket): faylni tuzat va qayta sina.
    - **Loyiha kodida yoki testida bo'lsa:** sababini va tuzatish yo'lini tushuntir, tuzatishni taklif qil. Rozi bo'lsa, alohida branch'da tuzatib, PR och. Loop kodni GitHub'dan oladi, shuning uchun PR merge bo'lgach, qayta sina. Test o'tishi uchun testni o'chirma yoki yumshatma, `--check` ni olib tashlama.
    - **Reja aynan shu xatoni tuzatish haqida bo'lsa:** `--no-baseline` ni taklif qil.
    - **Claude tekshiruvni ishga tushira olmasa:** log'dan rad etish sababini top. Ruxsat rad etilgan bo'lsa, sozlamadagi `deny`, `ask` yoki `autoMode.classifyAllShell` ni foydalanuvchiga ko'rsat, o'zing o'zgartirma. `--no-sandbox` bunda yordam bermaydi.
+   - **Reja tekshiruvi kamchilik topsa:** har birini rejadan va koddan tekshirib, foydalanuvchiga yechimi bilan ko'rsat. `--accept-plan` ni faqat u shu holicha boshlashga rozi bo'lsa qo'sh.
    - **Sandbox xalaqit bersa:** `--no-sandbox` ni taklif qil va himoya kamayishini ayt. Foydalanuvchi rozi bo'lmasa, qo'shma.
 
    Uch marta tuzatib ham o'tmasa, to'xta va nima qolganini ayt.
@@ -52,7 +53,7 @@ Dry-run `close-milestone.yml` yo'qligini aytsa, `${CLAUDE_SKILL_DIR}/../issues/t
 - Faza PR'lari `afk/<nom>` ga merge bo'ladi. `main` ga yakuniy PR ochiladi, uni foydalanuvchi o'zi merge qiladi. Shunda issue'lar yopiladi, `close-milestone.yml` workflow bo'lsa, milestone'lar ham.
 - Tekshiruvlar birinchi sessiyadan oldin `main` dagi kodda sinaladi, o'tmasa loop boshlanmaydi. Reja yiqilgan testlarni tuzatish haqida bo'lsa, `--no-baseline` qo'sh.
 - Kuzatib turish shart emas: faza tugasa, yiqilsa yoki loop to'xtasa, xabar keladi.
-- Faza yiqilsa, unga bog'liq bo'lmagan fazalar davom etadi. Sabab umumiy bo'lsa (tekshiruv `afk/<nom>` ning o'zida ham o'tmasa yoki Claude'ga uni ishga tushirishga ruxsat berilmasa), loop to'xtaydi. `**Bog'liqlik:**` maydoni yo'q eski rejada har faza oldingilariga bog'liq deb olinadi.
+- Faza yiqilsa, unga bog'liq bo'lmagan fazalar davom etadi. Sabab umumiy bo'lsa (tekshiruv `afk/<nom>` ning o'zida ham o'tmasa yoki Claude'ga uni, `git commit` yoki `git push` ni ishga tushirishga ruxsat berilmasa), loop to'xtaydi. `**Bog'liqlik:**` maydoni yo'q eski rejada har faza oldingilariga bog'liq deb olinadi.
 - Hamma faza tugamaguncha yakuniy PR ochilmaydi. Buyruq qayta berilsa, faqat qolganlari bajariladi.
 - To'xtatish: `Ctrl+C`. O'sha buyruq qayta berilsa, to'xtagan joyidan davom etadi.
 - Loop `<loyiha>-afk-<nom>` papkasini o'zi o'chirmaydi. Hamma faza tugagach, o'chirish buyrug'ini chiqaradi, uni foydalanuvchi o'zi bajaradi.

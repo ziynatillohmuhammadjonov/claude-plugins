@@ -137,7 +137,8 @@ Hamma faza tugagach, `main` ga bitta yakuniy PR ochiladi. Uni o'zingiz ko'rib, m
 | `--review-model <model>` | PR review'i modeli. Standart: `opus` |
 | `--no-baseline` | Tekshiruvlar loop boshlanishidan oldin o'tishi shart emas |
 | `--telegram-setup` | Telegram xabarlarini bir marta sozlaydi |
-| `--try` | `--setup` va `--check` larni bajarib ko'radi, loop'ni boshlamaydi |
+| `--try` | `--setup` va `--check` larni, commit'dan PR'gacha yo'lni va rejani sinaydi, loop'ni boshlamaydi |
+| `--accept-plan` | reja tekshiruvi topgan kamchiliklar bilan ham boshlaydi |
 | `--no-sandbox` | Loop sessiyalari sandbox'siz ishlaydi. Faqat sandbox testlarga xalaqit bersa |
 | `--dry-run` | Faqat tekshiradi, buyruqlarni bajarmaydi |
 
@@ -188,7 +189,7 @@ Avtomatik ishlaydiganlar:
 
 - **PR oldidan linter:** loyihada linter (ESLint, Biome, Pint, PHPStan) bo'lsa, `gh pr create` dan oldin ishga tushadi. Xato chiqsa, PR ochilmaydi.
 - **Xavfli buyruq himoyasi:** `migrate:fresh`, `db:wipe`, `prisma migrate reset`, `docker compose down -v`, `git push --force`, `git reset --hard` kabi buyruqlardan oldin sizdan ruxsat so'raydi. `/afk` va `/ralph` da butunlay rad etadi. Skript ichidagi buyruqni (`npm run db:reset`) ko'rmaydi.
-- **Bildirishnoma:** Claude sizdan javob kutsa, desktop'da ovozli xabar chiqadi. Linux'da ruxsat so'rovi yopilmaguncha ekranda turadi. Ovozni `CLAUDE_NOTIFY_SOUND` o'zgartiradi: ovoz fayli yo'li yoki `off`.
+- **Bildirishnoma:** Claude sizdan javob kutsa, desktop'da ovozli xabar chiqadi. Linux'da ruxsat so'rovi yopilmaguncha ekranda turadi. Ovozni `CLAUDE_NOTIFY_SOUND` o'zgartiradi: ovoz fayli yo'li yoki `off`. tmux'da (`set -g focus-events on` bilan) siz aynan shu Claude oynasiga qarab turgan bo'lsangiz, xabar kelmaydi.
 
 ## 5. Qaysi yo'lni tanlash
 

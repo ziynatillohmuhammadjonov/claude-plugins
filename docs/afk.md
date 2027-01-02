@@ -27,7 +27,12 @@ bash "$AFK" docs/plan-phase-<nom>.md
 
 Dry-run oxirida `Dry-run: hammasi joyida` chiqishi kerak. Undan oldingi ro'yxatda fazalar, qolgan topshiriqlar soni va tekshiruv buyruqlari to'g'riligini ko'ring.
 
-`--dry-run` buyruqlarni **ko'rsatadi, lekin bajarmaydi**. Ularni bajarib ko'rish uchun `--try` bering: `--setup` va hamma `--check` `main` dagi kodda ishlaydi, barcha xatolar birdaniga chiqadi. Oxirida ikkita qisqa Claude sessiyasi bilan tekshiruvlarga ruxsat borligi ham sinaladi. Claude ichidagi `/common:afk` buni o'zi qiladi va xato chiqsa, tuzatishni taklif qiladi.
+`--dry-run` buyruqlarni **ko'rsatadi, lekin bajarmaydi**. Ularni bajarib ko'rish uchun `--try` bering: `--setup` va hamma `--check` `main` dagi kodda ishlaydi, barcha xatolar birdaniga chiqadi. Keyin ikkita narsa qo'shiladi:
+
+- **Repetitsiya.** Haqiqiy Claude sessiyasi vaqtinchalik `feat/<nom>-sinov` branch'ida butun yo'lni bosib o'tadi: fayl, tekshiruv, commit, push va draft PR. Natija GitHub'dan tekshiriladi, so'ng PR yopilib, branch o'chiriladi. Repo'da yopilgan PR qoladi.
+- **Reja tekshiruvi.** Claude hamma fazani o'qib, loop'ni keyinroq to'xtatadigan joylarni ro'yxat qiladi: yo'q API shartnomasi, maxfiy kalit, tekshiruv muhitida yo'q baza, odam qiladigan ish.
+
+Birinchi ishga tushirishda ikkalasi `--try` siz ham o'tkaziladi, natija eslab qolinadi va buyruq, reja yoki ruxsatlar o'zgarsagina takrorlanadi. Rejadagi kamchiliklarni bilib turib boshlash uchun `--accept-plan` qo'shing. Claude ichidagi `/common:afk` buni o'zi qiladi va xato chiqsa, tuzatishni taklif qiladi.
 
 Haqiqiy ishga tushirishda ular birinchi Claude sessiyasidan oldin `main` dagi kodda sinab ko'riladi: biror buyruq yiqilsa, loop token sarflamay to'xtaydi. Reja aynan yiqilgan testlarni tuzatish haqida bo'lsa, `--no-baseline` qo'shing.
 
@@ -80,6 +85,12 @@ bash "$AFK" docs/plan-phase-<nom>.md \
 - **E2e'ni o'z porti bilan, tayyor build'da ishlating.** Dev server sahifalarni testlar paytida yig'adi, ochiq turgan boshqa server esa boshqa kodni tekshirtirib qo'yishi mumkin.
 - **Qoidani loyihaning `CLAUDE.md` fayliga ham yozing:** `code-review` alohida agentda ishlaydi va skill qoidalarini ko'rmaydi, `CLAUDE.md` ni ko'radi. Tekshiruv skriptlarini unga loop o'zi aytadi.
 - **Kompyuterni zaryadga ulang**, `performance` rejimini yoqing. Batareyada testlar ikki baravargacha sekinlashishi mumkin.
+
+### Ruxsatlar qayerdan olinadi
+
+Loop ruxsatlarini o'zi beradi, loyihadagi `.claude/settings.json` ga `git commit` yoki `git push` ni qo'shish shart emas. Bu fayl loop papkasida yashiriladi (git'da o'zgarmaydi), mazmuni esa sessiyaga loop orqali beriladi. Undan faqat commit va push'ni to'sadigan `ask` va `deny` qoidalari olib tashlanadi, qaysilari ekani log'da yoziladi. Boshqa qoidalar, hook va plugin'lar qoladi.
+
+Sessiya faqat `feat/<nom>-*` branch'lariga push qila oladi: asosiy branch'ga push, force push va PR merge yopiq. Foydalanuvchi sozlamangiz (`~/.claude/settings.json`) to'liq kuchda qoladi: u commit yoki push'ni to'ssa, loop boshlanmaydi.
 
 ## 4. Buyruq yozishdagi tuzoqlar
 
@@ -153,7 +164,7 @@ tail -n 40 .claude/afk/$N/check.log
 
 ### Xabarlar
 
-Log'ni kuzatib turish shart emas. Loop faza tugaganda, yiqilganda, limit tugaganda va to'xtaganda o'zi xabar beradi. Sessiya uzoq davom etsa, log'ga har 10 daqiqada `... ishlayapti` qatori yoziladi. Faza yiqilsa, loop tekshiruvlarni `afk/<nom>` ning o'zida ham sinaydi: u yerda ham o'tmasa, sabab umumiy, shuning uchun keyingi fazaga token sarflamay to'xtaydi. Claude'ga tekshiruvni ishga tushirishga ruxsat berilmasa ham darhol to'xtaydi, yarim qolgan ish saqlanadi va keyingi ishga tushirishda qaytariladi.
+Log'ni kuzatib turish shart emas. Loop faza tugaganda, yiqilganda, limit tugaganda va to'xtaganda o'zi xabar beradi. Sessiya uzoq davom etsa, log'ga har 10 daqiqada `... ishlayapti` qatori yoziladi. Faza yiqilsa, loop tekshiruvlarni `afk/<nom>` ning o'zida ham sinaydi: u yerda ham o'tmasa, sabab umumiy, shuning uchun keyingi fazaga token sarflamay to'xtaydi. Claude'ga tekshiruv, `git commit` yoki `git push` ga ruxsat berilmasa ham darhol to'xtaydi, yarim qolgan ish saqlanadi va keyingi ishga tushirishda qaytariladi.
 
 ### Xabarlarni Telegram'da olish
 
@@ -186,6 +197,9 @@ Ba'zi fazalar yiqilsa, yakuniy PR ochilmaydi. Jurnal oxiridagi `✗` sababini ha
 | `ichida satr uzilishi bor` | Buyruqni bir qatorga keltiring yoki faylga yozib ishga tushiring |
 | `tekshiruv ... ning o'zida o'tmadi` | `--try` da yoki ishga tushirishda chiqadi. Xabar ostidagi xatoni tuzating: buyruqda yoki ko'rsatilgan branch'dagi kodda |
 | `ruxsat berilmadi` yoki `ishga tushira olmadi` | Xabardagi sabab yoki log'ga qarab ruxsat sozlamalarini (`deny`, `ask`, `autoMode`) tuzating va `--try` bilan sinang |
+| `git commit yoki push'ga yo'l qo'ymaydi` | Xabarda ko'rsatilgan `ask` yoki `deny` qoidasini `~/.claude/settings.json` dan oling |
+| `repetitsiya o'tmadi` | Qavs ichida qaysi qadam o'tmagani yozilgan. Sababini tuzatib, `--try` bilan sinang |
+| `Rejada loop'ni to'xtatadigan joylar bor` | Ro'yxatdagilarni hal qilib, `main` ga (yoki bor bo'lsa, `afk/<nom>` ga) merge qiling, yoki `--accept-plan` bilan boshlang |
 | `ga PR ochiq` | Shu fazaning eski PR'ini merge qiling yoki yoping |
 | `gh repo'ni o'qiy olmadi` | `gh auth login` |
 
