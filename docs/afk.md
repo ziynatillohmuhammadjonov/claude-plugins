@@ -167,10 +167,11 @@ Tokenni chatga yozmang va repo'ga qo'shmang. U `~/.config/afk/telegram` da, faqa
 ## 7. Tugagandan keyin
 
 1. `main` ga ochilgan yakuniy PR'ni ko'rib chiqing va o'zingiz merge qiling. Issue'lar shunda yopiladi.
-2. Vaqtinchalik papkani o'chiring:
+2. Vaqtinchalik `<loyiha>-afk-<nom>` papkasini o'chiring. Loop uni o'zi o'chirmaydi, hamma faza tugagach, tayyor buyruqni jurnal oxirida chiqaradi:
    ```bash
    git worktree remove ../<loyiha>-afk-<nom>
    ```
+   Papkada commit qilinmagan o'zgarish bo'lsa, git o'chirmaydi va xabar beradi.
 
 Ba'zi fazalar yiqilsa, yakuniy PR ochilmaydi. Jurnal oxiridagi `✗` sababini hal qilib, buyruqni qayta bering.
 

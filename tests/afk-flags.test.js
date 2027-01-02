@@ -147,3 +147,21 @@ test('the flags are set after the function and before the first session', () => 
   assert.ok(defined >= 0 && defined < called && called < used)
   for (const name of ['PLUGIN_ROOT', 'STATE', 'TREE']) assert.ok(source.search(new RegExp(`^${name}=`, 'm')) < called)
 })
+
+test('the printed cleanup command removes the worktree, but not unfinished work', () => {
+  const root = path.join(temp(), "my app's")
+  const tree = `${root}-afk-x`
+  const git = (...args) => execFileSync('git', ['-C', root, '-c', 'user.email=a@b', '-c', 'user.name=a', ...args], { stdio: 'pipe' })
+  fs.mkdirSync(root)
+  git('init', '-q')
+  git('commit', '-q', '--allow-empty', '-m', 'a')
+  git('worktree', 'add', '-q', '--detach', tree)
+  const command = shell(`${fn('cleanup_hint')}\ncleanup_hint`, { ROOT: root, TREE: tree }).stdout.match(/uchun: (.*)/)[1]
+  assert.ok(fs.existsSync(tree), 'the hint itself deletes nothing')
+  fs.writeFileSync(`${tree}/new.txt`, '')
+  assert.notEqual(shell(command).status, 0)
+  assert.ok(fs.existsSync(tree))
+  fs.rmSync(`${tree}/new.txt`)
+  assert.equal(shell(command).status, 0)
+  assert.ok(!fs.existsSync(tree))
+})
