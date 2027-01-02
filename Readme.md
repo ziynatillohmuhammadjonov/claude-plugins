@@ -96,7 +96,7 @@ Har qanday loyihada ishlaydigan umumiy toollar.
 | `/setup-statusline` | Skill | Gruvbox ranglaridagi status line'ni (papka, git branch, model, kontekst foizi) `~/.claude/` ga o'rnatadi. Har kompyuterda bir marta ishlatiladi. |
 | Lint before PR | Hook | Runs the project's linters before `gh pr create`: the `lint` script, ESLint or Biome, and Pint and PHPStan for PHP (on the host or in a running compose service). Blocks PR if one fails. |
 | Command guard | Hook | Asks before `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `db:wipe`, `prisma migrate reset`, `docker compose down -v`, `git push --force` and `git reset --hard`. `/afk` and `/ralph` sessions get a refusal instead. It cannot see inside scripts, so it does not replace permission rules. |
-| Notification | Hook | Desktop notification (Linux/macOS/WSL) when Claude asks a question. |
+| Notification | Hook | Desktop notification (Linux/macOS/WSL) with a sound (Linux/macOS) when Claude needs you. On Linux a permission request stays on screen until closed. `CLAUDE_NOTIFY_SOUND`: another sound file (Linux), or `off`. |
 
 Feature ustida ishlash tartibi: `/prd` → `/plan-phase` → `/research` → `/issues` → `/implement` (har bir faza uchun) yoki `/afk` (hammasi birdaniga).
 
@@ -191,7 +191,7 @@ To set up the status line on a new machine, run `/common:setup-statusline` once 
 - `node` (used by the hooks, `/afk` and `/ralph`)
 - `gh` CLI, authenticated (for `/git-pr`, `/issues`, `/implement`, and `/afk`)
 - `timeout` and `flock` (for `/afk`)
-- `notify-send` (Linux), `osascript` (macOS), or `powershell.exe` (WSL) for desktop notifications
+- `notify-send` (Linux), `osascript` (macOS), or `powershell.exe` (WSL) for desktop notifications; `paplay`, `pw-play` or `ffplay` for the sound on Linux
 
 ## Development
 
